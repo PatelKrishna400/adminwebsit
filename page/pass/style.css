@@ -1,4 +1,93 @@
-/* Pass Manage & Circle Event Gifts Page Styles */
+.pass-tier-jump-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pass-tier-range-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 0.75rem;
+}
+
+#passMilestonesPreviewGrid.pass-milestones-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+  gap: 8px;
+  max-height: 520px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.pass-tier-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  padding: 0.6rem 0.65rem;
+  border-radius: 12px;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(15, 23, 42, 0.88);
+  color: #f8fafc;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.pass-tier-box:hover {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.16);
+}
+
+.pass-tier-box.is-custom {
+  border: 1.5px solid rgba(250, 204, 21, 0.7);
+  background: rgba(234, 179, 8, 0.12);
+}
+
+.pass-tier-box-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.pass-tier-box-lvl {
+  font-weight: 900;
+  font-size: 0.84rem;
+  color: #ffffff;
+}
+
+.pass-tier-box-badge {
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.18);
+  color: #7dd3fc;
+}
+
+.pass-tier-box.is-custom .pass-tier-box-badge {
+  background: rgba(250, 204, 21, 0.22);
+  color: #fde047;
+}
+
+.pass-tier-box-reward {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #fde047;
+  margin-bottom: 2px;
+}
+
+.pass-tier-box-task {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #34d399;
+}
+
+
 /* ==========================================================================
    ADMIN EVENT PAGE TABS & EDITORS (PRO TASKS • PASS • LEADERBOARD)
    ========================================================================== */

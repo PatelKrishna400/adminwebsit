@@ -13,9 +13,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Admin Control Portal — Pass Manage</title>
-  <link rel="icon" href="../../assets/icon.png?v=20261214p" type="image/png">
-  <link rel="stylesheet" href="../../style.css?v=20261214p">
-  <link rel="stylesheet" href="style.css?v=20261214p">
+  <link rel="icon" href="../../assets/icon.png?v=20261214q" type="image/png">
+  <link rel="stylesheet" href="../../style.css?v=20261214q">
+  <link rel="stylesheet" href="style.css?v=20261214q">
   <link rel="dns-prefetch" href="https://telegram.org">
   <script async src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -50,14 +50,7 @@
       <span class="admin-nav-counter" id="adminMenuPendingCount" style="background: #f59e0b;">0</span>
     </button>
 
-    <button type="button" class="admin-menu-item" id="adminMenuWallet" onclick="switchAdminSubView('wallet')" title="Wallet Manage">
-      <div class="menu-icon-wrap">
-        <img src="../../assets/menu/nav-wallet.png?v=20261214l" alt="Wallet" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
-      </div>
-      <span class="menu-label">Wallet</span>
-    </button>
-
-    <button type="button" class="admin-menu-item active" id="adminMenuPass" onclick="switchAdminSubView('pass')" title="Pass Manage">
+<button type="button" class="admin-menu-item active" id="adminMenuPass" onclick="switchAdminSubView('pass')" title="Pass Manage">
       <div class="menu-icon-wrap">
         <img src="../../assets/menu/nav-pass.png?v=20261214l" alt="Pass" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
       </div>
@@ -94,7 +87,7 @@
     <header class="home-header" id="adminTopHeaderBar" style="gap: 0.45rem;">
       <div class="header-user" style="min-width: 0; flex: 1;">
         <div class="user-avatar" style="background: transparent; border: none; border-radius: 0; flex-shrink: 0; padding: 0;">
-          <img src="../../assets/icon.png?v=20261214p" alt="Admin" style="width: 34px; height: 34px; object-fit: contain; display: block;" decoding="async" />
+          <img src="../../assets/icon.png?v=20261214q" alt="Admin" style="width: 34px; height: 34px; object-fit: contain; display: block;" decoding="async" />
         </div>
         <div class="user-meta" style="min-width: 0;">
           <span class="user-name" id="adminActivePageTitle" style="display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">🎫 Pass Manage</span>
@@ -328,14 +321,22 @@
           </div>
 
           <div class="admin-event-panel admin-event-card pass-milestones-card" id="adminEventPanelPassMilestones" style="display: block; margin-top: 0.85rem;">
-            <div class="admin-event-section-head">
+            <div class="admin-event-section-head" style="flex-wrap: wrap; gap: 8px;">
               <div>
-                <div class="admin-event-section-kicker">🏁 Track Progression</div>
-                <div class="section-title" style="margin: 0;">500 Levels Track Milestones (Fixed)</div>
+                <div class="admin-event-section-kicker">🏁 Track Progression (Click Any Box 1–500 to Edit Reward &amp; Task)</div>
+                <div class="section-title" style="margin: 0;">Levels 1–500 Reward &amp; Task Editor</div>
               </div>
-              <button type="button" class="admin-event-action-chip" onclick="openRoadmapModal()">
-                Full Preview ↗
-              </button>
+              <div class="pass-tier-jump-row">
+                <input type="number" id="passTierJumpInput" min="1" max="500" placeholder="Lvl 1-500" class="admin-form-input" style="width: 92px; padding: 5px 8px; font-size: 0.76rem; font-weight: 800;" />
+                <button type="button" class="admin-event-action-chip" onclick="jumpAndEditPassTier()">✏️ Edit Level</button>
+              </div>
+            </div>
+            <div class="pass-tier-range-tabs" id="passTierRangeTabs">
+              <button type="button" class="filter-pill active" data-range="1" onclick="setPassTierRange(1, this)">1–100</button>
+              <button type="button" class="filter-pill" data-range="101" onclick="setPassTierRange(101, this)">101–200</button>
+              <button type="button" class="filter-pill" data-range="201" onclick="setPassTierRange(201, this)">201–300</button>
+              <button type="button" class="filter-pill" data-range="301" onclick="setPassTierRange(301, this)">301–400</button>
+              <button type="button" class="filter-pill" data-range="401" onclick="setPassTierRange(401, this)">401–500</button>
             </div>
             <div class="pass-milestones-preview-grid" id="passMilestonesPreviewGrid"></div>
           </div>
@@ -533,12 +534,71 @@
     </div>
   </div>
 
+  <!-- Admin Modal: Edit Single Pass Level (1-500 Reward & Task) -->
+  <div class="admin-modal-overlay" id="adminPassTierEditModalOverlay" onclick="if(event.target===this)closePassTierEditModal()" style="display: none;">
+    <div class="admin-modal-card" onclick="event.stopPropagation()" style="max-width: 460px;">
+      <div class="admin-modal-header">
+        <h3 class="admin-modal-title" style="color: #fde047; display: flex; align-items: center; gap: 6px;">
+          <span>🎯</span> Edit Pass <span id="editPassTierNumLabel">Level 1</span>
+        </h3>
+        <button type="button" class="admin-modal-close" onclick="closePassTierEditModal()">✕</button>
+      </div>
+      <form id="adminPassTierEditForm" onsubmit="handleSavePassTierForm(event); return false;" class="admin-modal-body" novalidate>
+        <input type="hidden" id="editPassTierNum" value="1" />
+        <div class="admin-form-group">
+          <label class="admin-form-label" for="editPassTierRewardType">Reward Type / Currency</label>
+          <select id="editPassTierRewardType" class="admin-form-input font-bold">
+            <option value="coins">🪙 Coins</option>
+            <option value="tickets">🎟️ Tickets</option>
+            <option value="diamonds">💎 Diamonds</option>
+            <option value="stars">⭐ Stars</option>
+          </select>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="editPassTierFreeReward">Free Track Reward</label>
+            <input type="number" id="editPassTierFreeReward" class="admin-form-input font-bold" min="0" value="50" style="color: #38bdf8;" />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="editPassTierPassReward">VIP Pass Reward</label>
+            <input type="number" id="editPassTierPassReward" class="admin-form-input font-bold" min="0" value="100" style="color: #fde047;" />
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px;">
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="editPassTierTasksRequired">Tasks Required</label>
+            <input type="number" id="editPassTierTasksRequired" class="admin-form-input font-bold" min="1" value="1" style="color: #34d399;" />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="editPassTierTaskTitle">Task Label / Note (Optional)</label>
+            <input type="text" id="editPassTierTaskTitle" class="admin-form-input" placeholder="e.g. Complete 1 Task" />
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px;">
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="editPassTierTaskLink">Task Link (Optional)</label>
+            <input type="url" id="editPassTierTaskLink" class="admin-form-input font-mono" placeholder="https://..." />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="editPassTierVerifyCode">Verify Code (a-z, A-Z, 0-9)</label>
+            <input type="text" id="editPassTierVerifyCode" class="admin-form-input font-mono font-bold" maxlength="32" placeholder="Optional code" />
+          </div>
+        </div>
+        <div class="admin-modal-footer" style="gap: 8px;">
+          <button type="button" onclick="resetPassTierToDefault()" class="btn-admin-modal-cancel" style="color: #fda4af; border-color: rgba(244,63,94,0.4);">Reset Default</button>
+          <button type="button" onclick="closePassTierEditModal()" class="btn-admin-modal-cancel">Cancel</button>
+          <button type="submit" class="btn-admin-modal-submit">💾 Save Level ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   
     </main>
   </div><!-- /.mobile-container -->
 
-  <script type="module" src="../../firebase-config.js?v=20261214p"></script>
-  <script src="../../admin-common.js?v=20261214p" defer></script>
-  <script src="script.js?v=20261214p" defer></script>
+  <script type="module" src="../../firebase-config.js?v=20261214q"></script>
+  <script src="../../admin-common.js?v=20261214q" defer></script>
+  <script src="script.js?v=20261214q" defer></script>
 </body>
 </html>

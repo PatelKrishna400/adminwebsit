@@ -138,10 +138,10 @@ function getInlineCatConfig(cat) {
     premium: { title: 'Add Star Task', rewLabel: 'Reward Star (⭐)', showReward: true, defRew: 20, showCost: true, costLabel: 'Unlock Cost (💎 Diamonds)', defCost: 1, costCurr: 'diamonds' },
     pro: { title: 'Add Pro Task', rewLabel: 'Reward Star Win (⭐)', showReward: true, defRew: 1000, showCost: true, costLabel: 'Unlock Cost (🪙 Coins)', defCost: 5000, costCurr: 'coins' },
     ultra: { title: 'Add Ultra Task', rewLabel: 'Reward Star (⭐)', showReward: true, defRew: 2000, showCost: true, costLabel: 'Unlock Cost (⭐ Stars)', defCost: 1000, costCurr: 'stars' },
-    quiz: { title: 'Add Quiz Task & MCQ JSON', rewLabel: 'Reward Bronze Coin (🥉)', showReward: true, defRew: 0, showCost: true, costLabel: 'Unlock Cost (🥉 Bronze)', defCost: 1, costCurr: 'bronze_coins' },
+    quiz: { title: 'Add Quiz Task & MCQ JSON', rewLabel: 'Reward Bronze Coin (🥉)', showReward: true, defRew: 1, showCost: true, costLabel: 'Unlock Cost (🥉 Bronze)', defCost: 1, costCurr: 'bronze_coins' },
     diamond: { title: 'Add Diamond Task', rewLabel: 'Reward Diamond (💎)', showReward: true, defRew: 1, showCost: true, costLabel: 'Unlock Cost (🪙 Coins)', defCost: 0, costCurr: 'coins' },
-    story: { title: 'Add Story (Audio) Task', rewLabel: '', showReward: false, defRew: 0, showCost: true, costLabel: 'Unlock Cost (🪙 Coins)', defCost: 0, costCurr: 'coins' },
-    video: { title: 'Add Video Task', rewLabel: '', showReward: false, defRew: 0, showCost: true, costLabel: 'Unlock Cost (🪙 Coins)', defCost: 0, costCurr: 'coins' }
+    story: { title: 'Add Story (Audio) Task', rewLabel: 'Reward Silver Coin (🥈)', showReward: true, defRew: 1, showCost: true, costLabel: 'Unlock Cost (🪙 Coins)', defCost: 0, costCurr: 'coins' },
+    video: { title: 'Add Video Task', rewLabel: 'Reward Silver Coin (🥈)', showReward: true, defRew: 1, showCost: true, costLabel: 'Unlock Cost (🪙 Coins)', defCost: 0, costCurr: 'coins' }
   };
   return map[c] || map.common;
 }
@@ -162,6 +162,14 @@ function syncInlineCategoryFormUI(cat) {
   const titleEl = document.getElementById('inlineTaskTitle');
   const urlEl = document.getElementById('inlineTaskUrl');
 
+  const titleUrlRow = document.getElementById('inlineTaskTitleUrlRow');
+  const popCodeWrap = document.getElementById('inlineTaskPopupCodeWrap');
+  const verCodeWrap = document.getElementById('inlineTaskVerifyCodeWrap');
+  const isQuiz = c === 'quiz';
+  if (titleUrlRow) titleUrlRow.style.display = isQuiz ? 'none' : 'grid';
+  if (popCodeWrap) popCodeWrap.style.display = isQuiz ? 'none' : 'block';
+  if (verCodeWrap) verCodeWrap.style.display = isQuiz ? 'none' : 'block';
+
   if (heading) heading.textContent = `➕ ${cfg.title}`;
   if (rewWrap) rewWrap.style.display = cfg.showReward !== false ? 'block' : 'none';
   if (rewLabel) rewLabel.textContent = cfg.rewLabel || 'Reward Win';
@@ -172,8 +180,8 @@ function syncInlineCategoryFormUI(cat) {
   if (quizSec) quizSec.style.display = c === 'quiz' ? 'block' : 'none';
   if (titleEl) titleEl.value = c === 'quiz' ? 'Quiz Mission' : 'Webtask';
   if (urlEl) urlEl.value = c === 'video' ? 'https://youtube.com/' : 'https://google.com/';
-  if (popCode) popCode.value = Math.floor(100000 + Math.random() * 900000).toString();
-  if (verCode) verCode.value = Math.floor(100000 + Math.random() * 900000).toString();
+  if (popCode) popCode.value = generateRandomAlnumCode(6);
+  if (verCode) verCode.value = generateRandomAlnumCode(6);
   if (c === 'quiz') {
     updateInlineQuizBankSavedCount();
     const ta = document.getElementById('inlineQuizMcqJson');
@@ -259,6 +267,8 @@ function handleSaveInlineCategoryTask(e) {
     rewardStars: ['premium', 'pro', 'ultra'].includes(cat) ? rewardVal : 0,
     rewardBronzeCoins: cat === 'quiz' ? rewardVal : 0,
     bronzeReward: cat === 'quiz' ? rewardVal : 0,
+    rewardSilverCoins: (cat === 'story' || cat === 'video') ? rewardVal : 0,
+    silverReward: (cat === 'story' || cat === 'video') ? rewardVal : 0,
     rewardDiamonds: cat === 'diamond' ? rewardVal : 0,
     diamondReward: cat === 'diamond' ? rewardVal : 0,
     timer: cat === 'quiz' ? 300 : 0,
@@ -296,7 +306,10 @@ function saveInlineListTask(taskId) {
   const nextPopup = normalizeTaskSecretCode(q('popupCode')?.value || task.popupCode);
   const nextVerify = normalizeTaskSecretCode(q('verifyCode')?.value || task.verificationCode || task.code);
   const nextReward = Math.max(0, parseInt(q('reward')?.value ?? '0', 10) || 0);
+  const costInpEl = q('cost');
+  const nextCost = costInpEl ? Math.max(0, parseInt(costInpEl.value ?? '0', 10) || 0) : null;
   const cat = normalizeAdminTaskCategory(task.category, task);
+  const cfg = getInlineCatConfig(cat);
 
   task.title = nextTitle;
   task.url = nextUrl;
@@ -321,6 +334,8 @@ function saveInlineListTask(taskId) {
     task.rewardCoins = 0;
     task.reward = 0;
     task.coins = 0;
+    task.rewardSilverCoins = nextReward;
+    task.silverReward = nextReward;
   } else if (['premium', 'pro', 'ultra'].includes(cat)) {
     task.rewardStars = nextReward;
   } else if (cat === 'diamond') {
@@ -331,6 +346,18 @@ function saveInlineListTask(taskId) {
   } else if (cat === 'quiz') {
     task.rewardBronzeCoins = nextReward;
     task.bronzeReward = nextReward;
+  }
+
+  if (nextCost !== null && cfg.showCost) {
+    const cCurr = task.unlockCurrency || cfg.costCurr || 'coins';
+    task.unlockCurrency = cCurr;
+    task.unlockCost = nextCost;
+    task.ticketCost = cCurr === 'tickets' ? nextCost : 0;
+    task.coinCost = cCurr === 'coins' ? nextCost : 0;
+    task.starCost = cCurr === 'stars' ? nextCost : 0;
+    task.diamondCost = cCurr === 'diamonds' ? nextCost : 0;
+    task.bronzeCost = cCurr === 'bronze_coins' ? nextCost : 0;
+    task.silverCost = cCurr === 'silver_coins' ? nextCost : 0;
   }
 
   saveTasksAndSync();
@@ -602,7 +629,7 @@ function openAddCategoryTaskPopup() {
       document.getElementById('popupCommonEditId').value = '';
       document.getElementById('popupCommonTitle').value = 'Webtask';
       document.getElementById('popupCommonRewardTickets').value = '50';
-      document.getElementById('popupCommonCode').value = Math.floor(100000 + Math.random() * 900000).toString();
+      document.getElementById('popupCommonCode').value = generateRandomAlnumCode(6);
       document.getElementById('btnSavePopupCommon').textContent = 'Save Common Task ✓';
       switchPopupCommonMode('single');
     }
@@ -616,7 +643,7 @@ function openAddCategoryTaskPopup() {
       document.getElementById('popupCoinTicketCost').value = '100';
       document.getElementById('popupCoinRewardCoins').value = '150';
       if (document.getElementById('popupCoinLevel')) document.getElementById('popupCoinLevel').value = '1';
-      document.getElementById('popupCoinCode').value = Math.floor(100000 + Math.random() * 900000).toString();
+      document.getElementById('popupCoinCode').value = generateRandomAlnumCode(6);
       document.getElementById('btnSavePopupCoin').textContent = 'Save Coin Task ✓';
     }
   } else if (cat === 'premium') {
@@ -631,7 +658,7 @@ function openAddCategoryTaskPopup() {
       const defDia = Math.max(0, parseInt((s.starUnlock && s.starUnlock.diamondCostPerTask) ?? '1', 10) || 0);
       const dCostEl = document.getElementById('popupStarDiamondCost');
       if (dCostEl) dCostEl.value = String(defDia);
-      document.getElementById('popupStarCode').value = Math.floor(100000 + Math.random() * 900000).toString();
+      document.getElementById('popupStarCode').value = generateRandomAlnumCode(6);
       document.getElementById('btnSavePopupStar').textContent = 'Save Star Task ✓';
     }
   } else if (cat === 'pro') {
@@ -645,9 +672,9 @@ function openAddCategoryTaskPopup() {
       document.getElementById('popupProTask1Title').value = 'Webtask 1';
       document.getElementById('popupProTask2Title').value = 'Webtask 2';
       document.getElementById('popupProTask3Title').value = 'Webtask 3';
-      document.getElementById('popupProTask1Code').value = Math.floor(100000 + Math.random() * 900000).toString();
-      document.getElementById('popupProTask2Code').value = Math.floor(100000 + Math.random() * 900000).toString();
-      document.getElementById('popupProTask3Code').value = Math.floor(100000 + Math.random() * 900000).toString();
+      document.getElementById('popupProTask1Code').value = generateRandomAlnumCode(6);
+      document.getElementById('popupProTask2Code').value = generateRandomAlnumCode(6);
+      document.getElementById('popupProTask3Code').value = generateRandomAlnumCode(6);
       setProEventDurationHours(24);
       document.getElementById('btnSavePopupPro').textContent = 'Save Pro Package ✓';
     }
@@ -661,7 +688,7 @@ function openAddCategoryTaskPopup() {
       const rewardStarsEl = document.getElementById('popupUltraRewardStars');
       if (starCostEl) { starCostEl.value = '1000'; starCostEl.readOnly = false; }
       if (rewardStarsEl) { rewardStarsEl.value = '2000'; rewardStarsEl.readOnly = false; }
-      document.getElementById('popupUltraCode').value = Math.floor(100000 + Math.random() * 900000).toString();
+      document.getElementById('popupUltraCode').value = generateRandomAlnumCode(6);
       document.getElementById('btnSavePopupUltra').textContent = 'Save Ultra Task ✓';
     }
   } else if (cat === 'quiz') {
@@ -671,7 +698,7 @@ function openAddCategoryTaskPopup() {
       document.getElementById('popupQuizEditId').value = '';
       document.getElementById('popupQuizTitle').value = 'Quiz Mission';
       document.getElementById('popupQuizUrl').value = 'https://google.com/';
-      document.getElementById('popupQuizCode').value = Math.floor(100000 + Math.random() * 900000).toString();
+      document.getElementById('popupQuizCode').value = generateRandomAlnumCode(6);
       const startEl = document.getElementById('popupQuizStartTime');
       if (startEl) startEl.value = formatLocalDtInput(Date.now());
       if (document.getElementById('popupQuizTargetCommon')) document.getElementById('popupQuizTargetCommon').value = '0';
@@ -693,7 +720,7 @@ function openAddCategoryTaskPopup() {
       if (document.getElementById('popupDiamondReward')) document.getElementById('popupDiamondReward').value = '1';
       if (document.getElementById('popupDiamondUnlockCurrency')) document.getElementById('popupDiamondUnlockCurrency').value = 'coins';
       if (document.getElementById('popupDiamondUnlockCost')) document.getElementById('popupDiamondUnlockCost').value = '0';
-      if (document.getElementById('popupDiamondCode')) document.getElementById('popupDiamondCode').value = Math.floor(100000 + Math.random() * 900000).toString();
+      if (document.getElementById('popupDiamondCode')) document.getElementById('popupDiamondCode').value = generateRandomAlnumCode(6);
       if (document.getElementById('popupDiamondActive')) document.getElementById('popupDiamondActive').checked = true;
       if (document.getElementById('btnSavePopupDiamond')) document.getElementById('btnSavePopupDiamond').textContent = 'Save Diamond Task ✓';
     }
@@ -708,7 +735,7 @@ function openAddCategoryTaskPopup() {
       if (document.getElementById('popupStoryUnlockCurrency')) document.getElementById('popupStoryUnlockCurrency').value = 'coins';
       if (document.getElementById('popupStoryUnlockCost')) document.getElementById('popupStoryUnlockCost').value = '0';
       if (document.getElementById('popupStoryTimer')) document.getElementById('popupStoryTimer').value = '0';
-      if (document.getElementById('popupStoryCode')) document.getElementById('popupStoryCode').value = Math.floor(100000 + Math.random() * 900000).toString();
+      if (document.getElementById('popupStoryCode')) document.getElementById('popupStoryCode').value = generateRandomAlnumCode(6);
       if (document.getElementById('popupStoryActive')) document.getElementById('popupStoryActive').checked = true;
       if (document.getElementById('btnSavePopupStory')) document.getElementById('btnSavePopupStory').textContent = 'Save Story Task ✓';
     }
@@ -723,7 +750,7 @@ function openAddCategoryTaskPopup() {
       if (document.getElementById('popupVideoUnlockCurrency')) document.getElementById('popupVideoUnlockCurrency').value = 'coins';
       if (document.getElementById('popupVideoUnlockCost')) document.getElementById('popupVideoUnlockCost').value = '0';
       if (document.getElementById('popupVideoTimer')) document.getElementById('popupVideoTimer').value = '0';
-      if (document.getElementById('popupVideoCode')) document.getElementById('popupVideoCode').value = Math.floor(100000 + Math.random() * 900000).toString();
+      if (document.getElementById('popupVideoCode')) document.getElementById('popupVideoCode').value = generateRandomAlnumCode(6);
       if (document.getElementById('popupVideoActive')) document.getElementById('popupVideoActive').checked = true;
       if (document.getElementById('btnSavePopupVideo')) document.getElementById('btnSavePopupVideo').textContent = 'Save Video Task ✓';
     }
@@ -741,7 +768,7 @@ function openAddCategoryTaskPopup() {
       if (document.getElementById('popupUltraProWalletCredit')) document.getElementById('popupUltraProWalletCredit').value = '1';
       if (document.getElementById('popupUltraProRewardCoins')) document.getElementById('popupUltraProRewardCoins').value = '0';
       if (document.getElementById('popupUltraProRewardStars')) document.getElementById('popupUltraProRewardStars').value = '0';
-      if (document.getElementById('popupUltraProCode')) document.getElementById('popupUltraProCode').value = Math.floor(100000 + Math.random() * 900000).toString();
+      if (document.getElementById('popupUltraProCode')) document.getElementById('popupUltraProCode').value = generateRandomAlnumCode(6);
       if (document.getElementById('popupUltraProActive')) document.getElementById('popupUltraProActive').checked = true;
       if (document.getElementById('btnSavePopupUltraPro')) document.getElementById('btnSavePopupUltraPro').textContent = 'Save Ultra Pro Task ✓';
     }
@@ -825,7 +852,7 @@ function autoFillUniversalBulkCodes(targetId) {
   const count = customQty > 0 ? customQty : Math.max(urls.length, pop.length, ver.length, 5);
   const out = [];
   for (let i = 0; i < count; i++) {
-    out.push(Math.floor(100000 + Math.random() * 900000).toString());
+    out.push(generateRandomAlnumCode(6));
   }
   const ta = document.getElementById(targetId);
   if (ta) ta.value = out.join('\n');
@@ -901,8 +928,10 @@ function handleSaveUniversalBulkTasks(e) {
       reward: cat === 'simple' ? rewardVal : 0,
       coins: cat === 'simple' ? rewardVal : 0,
       rewardStars: ['premium', 'pro', 'ultra'].includes(cat) ? rewardVal : 0,
-      rewardBronzeCoins: 0,
-      bronzeReward: 0,
+      rewardBronzeCoins: cat === 'quiz' ? rewardVal : 0,
+      bronzeReward: cat === 'quiz' ? rewardVal : 0,
+      rewardSilverCoins: (cat === 'story' || cat === 'video') ? rewardVal : 0,
+      silverReward: (cat === 'story' || cat === 'video') ? rewardVal : 0,
       rewardDiamonds: cat === 'diamond' ? rewardVal : 0,
       diamondReward: cat === 'diamond' ? rewardVal : 0,
       timer: cat === 'quiz' ? 300 : 0,
@@ -1113,7 +1142,7 @@ function openAdminAllTasksEditorPage(catArg) {
               <div>
                 <label style="font-size:0.6rem;color:#94a3b8;">🔑 6-Digit Code</label>
                 <div style="display:flex;gap:4px;">
-                  <input type="text" maxlength="6" data-slot-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(stCode)}" style="font-size:0.72rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
+                  <input type="text" maxlength="32" data-slot-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(stCode)}" style="font-size:0.72rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
                   <button type="button" onclick="generatePackSlotCode(this)" title="Randomize Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
                 </div>
               </div>
@@ -1235,7 +1264,7 @@ function openAdminAllTasksEditorPage(catArg) {
           <div>
             <label style="font-size:0.64rem;color:#94a3b8;">2. Verify Code</label>
             <div style="display:flex;gap:4px;">
-              <input type="text" maxlength="6" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
+              <input type="text" maxlength="32" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
               <button type="button" onclick="generateEditorRowCode(this)" title="Randomize Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
             </div>
           </div>
@@ -1254,7 +1283,7 @@ function openAdminAllTasksEditorPage(catArg) {
           <div>
             <label style="font-size:0.64rem;color:#94a3b8;">2. Verify Code</label>
             <div style="display:flex;gap:4px;">
-              <input type="text" maxlength="6" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
+              <input type="text" maxlength="32" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
               <button type="button" onclick="generateEditorRowCode(this)" title="Randomize Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
             </div>
           </div>
@@ -1269,7 +1298,7 @@ function openAdminAllTasksEditorPage(catArg) {
           <div>
             <label style="font-size:0.64rem;color:#94a3b8;">2. Verify Code</label>
             <div style="display:flex;gap:4px;">
-              <input type="text" maxlength="6" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
+              <input type="text" maxlength="32" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
               <button type="button" onclick="generateEditorRowCode(this)" title="Randomize Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
             </div>
           </div>
@@ -1279,7 +1308,7 @@ function openAdminAllTasksEditorPage(catArg) {
         <div style="margin-bottom:0.4rem;">
           <label style="font-size:0.64rem;color:#fde047;">2. Verify Code (6-Digit)</label>
           <div style="display:flex;gap:4px;">
-            <input type="text" maxlength="6" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
+            <input type="text" maxlength="32" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
             <button type="button" onclick="generateEditorRowCode(this)" title="Randomize Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
           </div>
         </div>`;
@@ -1293,7 +1322,7 @@ function openAdminAllTasksEditorPage(catArg) {
           <div>
             <label style="font-size:0.64rem;color:#94a3b8;">2. Verify Code</label>
             <div style="display:flex;gap:4px;">
-              <input type="text" maxlength="6" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
+              <input type="text" maxlength="32" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
               <button type="button" onclick="generateEditorRowCode(this)" title="Randomize Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
             </div>
           </div>
@@ -1308,7 +1337,7 @@ function openAdminAllTasksEditorPage(catArg) {
           <div>
             <label style="font-size:0.64rem;color:#94a3b8;">2. Verify Code</label>
             <div style="display:flex;gap:4px;">
-              <input type="text" maxlength="6" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
+              <input type="text" maxlength="32" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
               <button type="button" onclick="generateEditorRowCode(this)" title="Randomize Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
             </div>
           </div>
@@ -1349,8 +1378,8 @@ function openAdminAllTasksEditorPage(catArg) {
         <div style="margin-bottom:0.4rem;">
           <label style="font-size:0.64rem;color:#7dd3fc;">1. Popup Code (Shown in User Popup)</label>
           <div style="display:flex;gap:4px;">
-            <input type="text" maxlength="6" data-ed-field="popupCode" class="admin-form-input font-mono font-bold" value="${escapeHtml(normalizeTaskSecretCode(t.popupCode || t.popupSecretCode || ''))}" style="font-size:0.75rem;padding:4px 6px;color:#7dd3fc;flex:1;min-width:0;">
-            <button type="button" onclick="const inp=this.previousElementSibling;if(inp)inp.value=Math.floor(100000+Math.random()*900000).toString();" title="Randomize Popup Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
+            <input type="text" maxlength="32" data-ed-field="popupCode" class="admin-form-input font-mono font-bold" value="${escapeHtml(normalizeTaskSecretCode(t.popupCode || t.popupSecretCode || ''))}" style="font-size:0.75rem;padding:4px 6px;color:#7dd3fc;flex:1;min-width:0;">
+            <button type="button" onclick="const inp=this.previousElementSibling;if(inp)inp.value=generateRandomAlnumCode(6);" title="Randomize Popup Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
           </div>
         </div>
         ${middleGridHtml}
@@ -1446,7 +1475,7 @@ function autoFillBatchEditCodes(targetId) {
   const count = Math.max(targets.length, 5);
   const out = [];
   for (let i = 0; i < count; i++) {
-    out.push(Math.floor(100000 + Math.random() * 900000).toString());
+    out.push(generateRandomAlnumCode(6));
   }
   const ta = document.getElementById(targetId);
   if (ta) ta.value = out.join('\n');
@@ -1511,19 +1540,19 @@ window.applyBatchEditsToEditorRows = applyBatchEditsToEditorRows;
 function generateEditorRowCode(btnEl) {
   const row = btnEl && btnEl.closest ? btnEl.closest('.admin-task-editor-row') : null;
   const inp = row ? row.querySelector('[data-ed-field="code"]') : null;
-  if (inp) inp.value = Math.floor(100000 + Math.random() * 900000).toString();
+  if (inp) inp.value = generateRandomAlnumCode(6);
 }
 
 function generatePackSlotCode(btnEl) {
   const slot = btnEl && btnEl.closest ? btnEl.closest('.admin-pro-pack-slot') : null;
   const inp = slot ? slot.querySelector('[data-slot-field="code"]') : null;
-  if (inp) inp.value = Math.floor(100000 + Math.random() * 900000).toString();
+  if (inp) inp.value = generateRandomAlnumCode(6);
 }
 
 function autoFillEditorRandomCodes() {
   const inputs = document.querySelectorAll('#adminAllTasksEditorList [data-ed-field="code"], #adminAllTasksEditorList [data-slot-field="code"]');
   inputs.forEach((inp) => {
-    inp.value = Math.floor(100000 + Math.random() * 900000).toString();
+    inp.value = generateRandomAlnumCode(6);
   });
   showToast(`🎲 Generated fresh 6-digit codes for ${inputs.length} task(s)! Click Save All ✓ to apply.`);
 }
@@ -1648,12 +1677,12 @@ function applyEditorRowToTask(rowEl, taskObj, cat) {
     taskObj.url = nextUrl;
     taskObj.link = nextUrl;
   }
-  if (/^\d{4,6}$/.test(nextCode)) {
+  if (/^[a-zA-Z0-9]{1,32}$/.test(nextCode)) {
     taskObj.verificationCode = nextCode;
     taskObj.code = nextCode;
     taskObj.secretCode = nextCode;
   }
-  if (/^\d{4,6}$/.test(nextPopupCode)) {
+  if (/^[a-zA-Z0-9]{1,32}$/.test(nextPopupCode)) {
     taskObj.popupCode = nextPopupCode;
     taskObj.popupSecretCode = nextPopupCode;
   }
@@ -1727,6 +1756,8 @@ function applyEditorRowToTask(rowEl, taskObj, cat) {
     taskObj.rewardCoins = 0;
     taskObj.reward = 0;
     taskObj.coins = 0;
+    taskObj.rewardBronzeCoins = Math.max(0, nextReward || 0);
+    taskObj.bronzeReward = Math.max(0, nextReward || 0);
     taskObj.targetCommonTasks = tCommon;
     taskObj.commonTarget = tCommon;
     taskObj.unlockCurrency = qCurr;
@@ -1752,6 +1783,8 @@ function applyEditorRowToTask(rowEl, taskObj, cat) {
     taskObj.rewardCoins = 0;
     taskObj.reward = 0;
     taskObj.coins = 0;
+    taskObj.rewardSilverCoins = Math.max(0, nextReward || 0);
+    taskObj.silverReward = Math.max(0, nextReward || 0);
     taskObj.rewardStars = 0;
     taskObj.rewardTickets = 0;
   } else if (cat === 'pro') {
@@ -2098,7 +2131,7 @@ function handleSlideUpModalBackdropClick(e) {
 window.handleSlideUpModalBackdropClick = handleSlideUpModalBackdropClick;
 
 function generatePopupSingleCode(targetInputId) {
-  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  const code = generateRandomAlnumCode(6);
   const input = document.getElementById(targetInputId);
   if (input) input.value = code;
   return code;
@@ -2187,7 +2220,7 @@ function autoGeneratePopupCommonBulkCodes() {
     showToast('Please paste target URLs first so codes match each link!');
     return;
   }
-  const codes = urls.map(() => Math.floor(100000 + Math.random() * 900000).toString());
+  const codes = urls.map(() => generateRandomAlnumCode(6));
   const box = document.getElementById('popupCommonBulkCodes');
   if (box) box.value = codes.join('\n');
   updatePopupCommonBulkCounter();
@@ -3061,7 +3094,7 @@ function renderAdminTasksList() {
           <div class="admin-task-view-top" style="align-items: center;">
             <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; flex: 1;">
               <h4 class="admin-task-view-title" style="margin: 0;">💎 Pro Package #${packIdx + 1} (${packTasks.length} Tasks)</h4>
-              <span style="color: #fbbf24; font-weight: 900; font-size: 0.72rem; background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.35); padding: 2px 8px; border-radius: 999px; white-space: nowrap;">+${totalStars.toLocaleString()} ⭐</span>
+              <span style="color: #fbbf24; font-weight: 900; font-size: 0.72rem; background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.35); padding: 2px 8px; border-radius: 999px; white-space: nowrap;">⭐ +${totalStars.toLocaleString()} Stars</span>
               <span class="count-badge" style="background: rgba(168, 85, 247, 0.2); color: #c084fc; font-size: 0.66rem; padding: 2px 7px;">Cost: ${costLabel}</span>
             </div>
             <span style="font-size: 0.65rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; background: ${isActive ? 'rgba(52, 211, 153, 0.16)' : 'rgba(148, 163, 184, 0.15)'}; border: 1px solid ${isActive ? 'rgba(52, 211, 153, 0.4)' : 'rgba(148, 163, 184, 0.3)'}; color: ${isActive ? '#34d399' : '#94a3b8'};">
@@ -3085,7 +3118,7 @@ function renderAdminTasksList() {
 
     let catBadge = '📋 Common Task';
     let borderColor = '#38bdf8';
-    let rewardLabel = `+${task.rewardTickets ?? 50} 🎟️`;
+    let rewardLabel = `🎟️ +${task.rewardTickets ?? 50} Tickets`;
     let costLabel = '';
     const normCat = normalizeAdminTaskCategory(task.category, task);
     const showLevel = !['common', 'pro', 'ultra', 'quiz', 'diamond', 'story', 'video', 'ultra_pro'].includes(normCat);
@@ -3093,17 +3126,18 @@ function renderAdminTasksList() {
     if (normCat === 'quiz') {
       catBadge = '🧠 Quiz Task';
       borderColor = '#10b981';
-      rewardLabel = '🧠 No Reward • Pass +1';
+      const qRew = Math.max(0, parseInt(task.rewardBronzeCoins ?? task.bronzeReward ?? 1, 10) || 0);
+      rewardLabel = `🥉 +${qRew} Bronze`;
       const qCurr = task.unlockCurrency || 'bronze_coins';
       const qCst = Math.max(0, parseInt(task.unlockCost ?? task.diamondCost ?? task.bronzeCost ?? 1, 10) || 0);
-      costLabel = `Unlock: ${qCst} ${currIconMap[qCurr] || '🥉'}`;
+      costLabel = `Unlock: ${qCst} ${currIconMap[qCurr] || '🥉 Bronze'}`;
     } else if (normCat === 'ultra') {
       catBadge = '⚡ Ultra Task';
       borderColor = '#d946ef';
       const uRew = Math.max(0, parseInt(task.rewardStars ?? 2000, 10) || 0);
       const uCost = Math.max(0, parseInt(task.starCost ?? task.unlockCost ?? 1000, 10) || 0);
-      rewardLabel = `⚡ +${uRew.toLocaleString()} ⭐ • ⏱️ 24h`;
-      costLabel = `Unlock: ${uCost.toLocaleString()} ⭐`;
+      rewardLabel = `⭐ +${uRew.toLocaleString()} Stars • ⏱️ 24h`;
+      costLabel = `Unlock: ${uCost.toLocaleString()} ⭐ Stars`;
     } else if (normCat === 'ultra_pro') {
       catBadge = '👑 Ultra Pro';
       borderColor = '#e879f9';
@@ -3115,42 +3149,44 @@ function renderAdminTasksList() {
     } else if (normCat === 'story') {
       catBadge = '🎧 Story Task';
       borderColor = '#818cf8';
+      const sRew = Math.max(0, parseInt(task.rewardSilverCoins ?? task.silverReward ?? 1, 10) || 0);
       const sCost = Math.max(0, parseInt(task.unlockCost ?? 0, 10) || 0);
-      rewardLabel = `🎧 Story • 3+3 → 5 🥈`;
-      costLabel = sCost > 0 ? `Cost: ${sCost} ${currIconMap[task.unlockCurrency || 'coins'] || '🪙'}` : 'Free Audio';
+      rewardLabel = `🥈 +${sRew} Silver`;
+      costLabel = sCost > 0 ? `Cost: ${sCost} ${currIconMap[task.unlockCurrency || 'coins'] || '🪙 Coins'}` : 'Free Audio';
     } else if (normCat === 'video') {
       catBadge = '🎬 Video Task';
       borderColor = '#fb7185';
+      const vRew = Math.max(0, parseInt(task.rewardSilverCoins ?? task.silverReward ?? 1, 10) || 0);
       const vCost = Math.max(0, parseInt(task.unlockCost ?? 0, 10) || 0);
-      rewardLabel = `🎬 Video • 3+3 → 5 🥈`;
-      costLabel = vCost > 0 ? `Cost: ${vCost} ${currIconMap[task.unlockCurrency || 'coins'] || '🪙'}` : 'Free Video';
+      rewardLabel = `🥈 +${vRew} Silver`;
+      costLabel = vCost > 0 ? `Cost: ${vCost} ${currIconMap[task.unlockCurrency || 'coins'] || '🪙 Coins'}` : 'Free Video';
     } else if (normCat === 'diamond') {
       catBadge = '💎 Diamond Task';
       borderColor = '#22d3ee';
       const dRew = Math.max(0, parseInt(task.rewardDiamonds ?? task.diamondReward ?? 1, 10) || 0);
       const dCost = Math.max(0, parseInt(task.unlockCost ?? 0, 10) || 0);
-      rewardLabel = `💎 +${dRew}`;
-      costLabel = dCost > 0 ? `Cost: ${dCost} ${currIconMap[task.unlockCurrency || 'coins'] || '🪙'}` : 'Free Entry';
+      rewardLabel = `💎 +${dRew} Diamonds`;
+      costLabel = dCost > 0 ? `Cost: ${dCost} ${currIconMap[task.unlockCurrency || 'coins'] || '🪙 Coins'}` : 'Free Entry';
     } else if (normCat === 'pro') {
       catBadge = '💎 Pro Task';
       borderColor = '#34d399';
-      rewardLabel = `+${task.rewardStars || 1000} ⭐`;
+      rewardLabel = `⭐ +${task.rewardStars || 1000} Stars`;
       const pCost = task.groupCostAmount !== undefined ? Number(task.groupCostAmount) : Number(task.coinCost || 5000);
-      costLabel = `Group: ${pCost} ${currIconMap[task.groupCostCurrency || task.unlockCurrency || 'coins'] || '🪙'}`;
+      costLabel = `Cost: ${pCost} ${currIconMap[task.groupCostCurrency || task.unlockCurrency || 'coins'] || '🪙 Coins'}`;
     } else if (normCat === 'premium') {
       catBadge = '⭐ Star Task';
       borderColor = '#a855f7';
-      rewardLabel = `+${task.rewardStars ?? 20} ⭐`;
+      rewardLabel = `⭐ +${task.rewardStars ?? 20} Stars`;
       const _cfgS = (window.TapEmpireUtils && window.TapEmpireUtils.getAppSettings && window.TapEmpireUtils.getAppSettings()) || {};
       const _diaDef = Math.max(0, parseInt((_cfgS.starUnlock && _cfgS.starUnlock.diamondCostPerTask) ?? '1', 10) || 0);
       const sCost = task.diamondCost !== undefined ? Number(task.diamondCost) : (task.unlockCost !== undefined ? Number(task.unlockCost) : _diaDef);
-      costLabel = `Unlock: 💎 ${sCost}`;
+      costLabel = `Unlock: ${sCost} 💎 Diamonds`;
     } else if (normCat === 'simple') {
       catBadge = '🪙 Coin Task';
       borderColor = '#fbbf24';
-      rewardLabel = `+${task.rewardCoins ?? 150} 🪙`;
+      rewardLabel = `🪙 +${task.rewardCoins ?? 150} Coins`;
       const cCost = task.unlockCost !== undefined ? Number(task.unlockCost) : Number(task.ticketCost !== undefined ? task.ticketCost : 100);
-      costLabel = `Cost: ${cCost} ${currIconMap[task.unlockCurrency || 'tickets'] || '🎟️'}`;
+      costLabel = `Cost: ${cCost} ${currIconMap[task.unlockCurrency || 'tickets'] || '🎟️ Tickets'}`;
     }
 
     const popupCodeVal = normalizeTaskSecretCode(task.popupCode || task.popupSecretCode || taskCode);
@@ -3164,15 +3200,25 @@ function renderAdminTasksList() {
           : (normCat === 'diamond'
             ? Math.max(0, parseInt(task.rewardDiamonds ?? task.diamondReward ?? 1, 10) || 0)
             : (normCat === 'quiz'
-              ? Math.max(0, parseInt(task.rewardBronzeCoins ?? task.bronzeReward ?? 0, 10) || 0)
-              : 0))));
-    const showInlineRewardInput = !['story', 'video'].includes(normCat);
+              ? Math.max(0, parseInt(task.rewardBronzeCoins ?? task.bronzeReward ?? 1, 10) || 0)
+              : (['story', 'video'].includes(normCat)
+                ? Math.max(0, parseInt(task.rewardSilverCoins ?? task.silverReward ?? 1, 10) || 0)
+                : 0)))));
+    const showInlineRewardInput = true;
     const inlineRewardLabelTxt = normCat === 'common' ? 'Reward Ticket (🎟️)'
       : (normCat === 'simple' ? 'Reward Coin (🪙)'
       : (normCat === 'diamond' ? 'Reward Diamond (💎)'
       : (normCat === 'pro' ? 'Reward Star Win (⭐)'
       : (normCat === 'quiz' ? 'Reward Bronze Coin (🥉)'
-      : 'Reward Star (⭐)'))));
+      : (['story', 'video'].includes(normCat) ? 'Reward Silver Coin (🥈)'
+      : 'Reward Star (⭐)')))));
+    const inlineCfg = getInlineCatConfig(normCat);
+    const inlineCostVal = Math.max(0, parseInt(
+      task.unlockCost !== undefined ? task.unlockCost
+        : (normCat === 'simple' ? (task.ticketCost ?? 100)
+          : (normCat === 'premium' ? (task.diamondCost ?? 1)
+            : (normCat === 'ultra' ? (task.starCost ?? 1000)
+              : (normCat === 'quiz' ? (task.bronzeCost ?? 1) : 0)))), 10) || 0);
     const rawMcqArr = (Array.isArray(task.mcqQuestions) && task.mcqQuestions.length > 0)
       ? task.mcqQuestions
       : (Array.isArray(task.questions) ? task.questions : []);
@@ -3217,16 +3263,21 @@ function renderAdminTasksList() {
           </div>
           <div>
             <label style="font-size: 0.62rem; color: #7dd3fc; font-weight: 800;">1. Popup Code</label>
-            <input type="text" maxlength="6" data-inline-field="popupCode" class="admin-form-input font-mono font-bold" value="${escapeHtml(popupCodeVal)}" style="font-size: 0.75rem; padding: 5px 8px; color: #7dd3fc;" />
+            <input type="text" maxlength="32" data-inline-field="popupCode" class="admin-form-input font-mono font-bold" value="${escapeHtml(popupCodeVal)}" style="font-size: 0.75rem; padding: 5px 8px; color: #7dd3fc;" />
           </div>
           <div>
             <label style="font-size: 0.62rem; color: #fde047; font-weight: 800;">2. Verify Code</label>
-            <input type="text" maxlength="6" data-inline-field="verifyCode" class="admin-form-input font-mono font-bold" value="${escapeHtml(verifyCodeVal)}" style="font-size: 0.75rem; padding: 5px 8px; color: #fde047;" />
+            <input type="text" maxlength="32" data-inline-field="verifyCode" class="admin-form-input font-mono font-bold" value="${escapeHtml(verifyCodeVal)}" style="font-size: 0.75rem; padding: 5px 8px; color: #fde047;" />
           </div>
           ${showInlineRewardInput ? `
           <div>
             <label style="font-size: 0.62rem; color: #34d399; font-weight: 800;">${inlineRewardLabelTxt}</label>
             <input type="number" min="0" data-inline-field="reward" class="admin-form-input font-bold" value="${inlineRewardVal}" style="font-size: 0.75rem; padding: 5px 8px; color: #34d399;" />
+          </div>` : ''}
+          ${inlineCfg.showCost ? `
+          <div>
+            <label style="font-size: 0.62rem; color: #c084fc; font-weight: 800;">${inlineCfg.costLabel}</label>
+            <input type="number" min="0" data-inline-field="cost" class="admin-form-input font-bold" value="${inlineCostVal}" style="font-size: 0.75rem; padding: 5px 8px; color: #c084fc;" />
           </div>` : ''}
         </div>
 
@@ -3263,7 +3314,7 @@ function handleTaskModalBackdropClick(e) {
 window.handleTaskModalBackdropClick = handleTaskModalBackdropClick;
 
 function generateRandomTaskCode() {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return generateRandomAlnumCode(6);
 }
 window.generateRandomTaskCode = generateRandomTaskCode;
 
@@ -3278,7 +3329,7 @@ function updateBulkTaskCounter() {
 window.updateBulkTaskCounter = updateBulkTaskCounter;
 
 function generateRandomSingleCode() {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+  return generateRandomAlnumCode(6);
 }
 window.generateRandomSingleCode = generateRandomSingleCode;
 
@@ -3472,7 +3523,7 @@ function setSharedPopupLinkSettings(task) {
   if (codeEl) {
     codeEl.value = task && (task.popupCode || task.popupSecretCode)
       ? normalizeTaskSecretCode(task.popupCode || task.popupSecretCode)
-      : Math.floor(100000 + Math.random() * 900000).toString();
+      : generateRandomAlnumCode(6);
   }
   if (msgEl) msgEl.value = task && task.popupMessage ? String(task.popupMessage) : '';
 }

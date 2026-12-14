@@ -150,6 +150,7 @@ function loadAdminAppSettingsUI() {
   setVal('cfgWalletDailyLimit', wdRules.dailyWithdrawLimit ?? s.dailyWithdrawLimit ?? 3);
   setVal('cfgWalletProcessingNote', wdRules.withdrawProcessingNote || s.withdrawProcessingNote || 'Processing (Up to 10 Days)');
   setChk('cfgWalletWithdrawEnabled', (wdRules.withdrawalsEnabled !== undefined ? wdRules.withdrawalsEnabled : s.withdrawalsEnabled) !== false);
+  setVal('cfgTelegramBotLink', s.telegramBotLink || '');
   if (typeof populatePassMegaEventsInputs === "function") populatePassMegaEventsInputs(s);
 }
 
@@ -249,6 +250,8 @@ async function handleSaveAdminAppSettings(e) {
       withdrawalsEnabled
     },
     quizBank: Array.isArray(existingCfg.quizBank) ? existingCfg.quizBank : [],
+    passLevels: (existingCfg.passLevels && typeof existingCfg.passLevels === 'object') ? existingCfg.passLevels : {},
+    telegramBotLink: document.getElementById('cfgTelegramBotLink') ? (document.getElementById('cfgTelegramBotLink').value || '').trim() : (existingCfg.telegramBotLink || ''),
     walletOffers: {
       oneTimeOffer: { enabled: false },
       ultraMilestones: []

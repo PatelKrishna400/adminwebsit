@@ -13,9 +13,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Admin Control Portal — Tasks Manager</title>
-  <link rel="icon" href="../../assets/icon.png?v=20261214p" type="image/png">
-  <link rel="stylesheet" href="../../style.css?v=20261214p">
-  <link rel="stylesheet" href="style.css?v=20261214p">
+  <link rel="icon" href="../../assets/icon.png?v=20261214q" type="image/png">
+  <link rel="stylesheet" href="../../style.css?v=20261214q">
+  <link rel="stylesheet" href="style.css?v=20261214q">
   <link rel="dns-prefetch" href="https://telegram.org">
   <script async src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -50,14 +50,7 @@
       <span class="admin-nav-counter" id="adminMenuPendingCount" style="background: #f59e0b;">0</span>
     </button>
 
-    <button type="button" class="admin-menu-item" id="adminMenuWallet" onclick="switchAdminSubView('wallet')" title="Wallet Manage">
-      <div class="menu-icon-wrap">
-        <img src="../../assets/menu/nav-wallet.png?v=20261214l" alt="Wallet" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
-      </div>
-      <span class="menu-label">Wallet</span>
-    </button>
-
-    <button type="button" class="admin-menu-item" id="adminMenuPass" onclick="switchAdminSubView('pass')" title="Pass Manage">
+<button type="button" class="admin-menu-item" id="adminMenuPass" onclick="switchAdminSubView('pass')" title="Pass Manage">
       <div class="menu-icon-wrap">
         <img src="../../assets/menu/nav-pass.png?v=20261214l" alt="Pass" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
       </div>
@@ -94,7 +87,7 @@
     <header class="home-header" id="adminTopHeaderBar" style="gap: 0.45rem;">
       <div class="header-user" style="min-width: 0; flex: 1;">
         <div class="user-avatar" style="background: transparent; border: none; border-radius: 0; flex-shrink: 0; padding: 0;">
-          <img src="../../assets/icon.png?v=20261214p" alt="Admin" style="width: 34px; height: 34px; object-fit: contain; display: block;" decoding="async" />
+          <img src="../../assets/icon.png?v=20261214q" alt="Admin" style="width: 34px; height: 34px; object-fit: contain; display: block;" decoding="async" />
         </div>
         <div class="user-meta" style="min-width: 0;">
           <span class="user-name" id="adminActivePageTitle" style="display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">🛡️ Admin Panel</span>
@@ -362,7 +355,7 @@
                   </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.55rem; margin-bottom: 0.55rem;">
+                <div id="inlineTaskTitleUrlRow" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.55rem; margin-bottom: 0.55rem;">
                   <div>
                     <label class="admin-form-label" for="inlineTaskTitle" style="font-size: 0.66rem;">Task Title (Optional)</label>
                     <input type="text" id="inlineTaskTitle" class="admin-form-input font-bold" placeholder="Webtask" />
@@ -374,19 +367,19 @@
                 </div>
 
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.55rem; margin-bottom: 0.55rem;">
-                  <div>
+                  <div id="inlineTaskPopupCodeWrap">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
                       <label class="admin-form-label" for="inlineTaskPopupCode" style="font-size: 0.66rem; color: #7dd3fc; margin: 0;">1. Popup Code</label>
                       <button type="button" onclick="generatePopupSingleCode('inlineTaskPopupCode')" class="btn-ctrl-code" style="padding: 1px 6px; font-size: 0.66rem;">🎲</button>
                     </div>
-                    <input type="text" id="inlineTaskPopupCode" class="admin-form-input font-mono font-bold" maxlength="6" placeholder="Auto 6-digit" style="color: #7dd3fc;" />
+                    <input type="text" id="inlineTaskPopupCode" class="admin-form-input font-mono font-bold" maxlength="32" placeholder="Auto (a-z, A-Z, 0-9)" style="color: #7dd3fc;" />
                   </div>
-                  <div>
+                  <div id="inlineTaskVerifyCodeWrap">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
                       <label class="admin-form-label" for="inlineTaskVerifyCode" style="font-size: 0.66rem; color: #fde047; margin: 0;">2. Verify Code</label>
                       <button type="button" onclick="generatePopupSingleCode('inlineTaskVerifyCode')" class="btn-ctrl-code" style="padding: 1px 6px; font-size: 0.66rem;">🎲</button>
                     </div>
-                    <input type="text" id="inlineTaskVerifyCode" class="admin-form-input font-mono font-bold" maxlength="6" placeholder="Auto 6-digit" style="color: #fde047;" />
+                    <input type="text" id="inlineTaskVerifyCode" class="admin-form-input font-mono font-bold" maxlength="32" placeholder="Auto (a-z, A-Z, 0-9)" style="color: #fde047;" />
                   </div>
                   <div id="inlineTaskRewardWrap">
                     <label class="admin-form-label" for="inlineTaskReward" id="inlineTaskRewardLabel" style="font-size: 0.66rem; color: #34d399;">Reward Coin / Win</label>
@@ -570,7 +563,7 @@
                       <label class="admin-form-label" for="popupSharedPopupCode" style="margin-bottom: 0; color: #7dd3fc;">1. Popup Code (6-Digit — Shown in User Popup) *</label>
                       <button type="button" onclick="generatePopupSingleCode('popupSharedPopupCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
                     </div>
-                    <input type="text" id="popupSharedPopupCode" class="admin-form-input font-mono font-bold" maxlength="6" placeholder="e.g. 123456" style="font-size: 0.84rem; padding: 6px 8px; color: #fde047;" />
+                    <input type="text" id="popupSharedPopupCode" class="admin-form-input font-mono font-bold" maxlength="32" placeholder="e.g. 123456" style="font-size: 0.84rem; padding: 6px 8px; color: #fde047;" />
                   </div>
                   <input type="text" id="popupSharedPopupMessage" class="admin-form-input" placeholder="Popup instruction (e.g. Copy popup code &amp; enter verification code)" style="margin-top: 6px; font-size: 0.72rem; padding: 5px 8px;" />
                 </div>
@@ -703,7 +696,7 @@
                       <label class="admin-form-label" for="popupCommonCode" style="margin-bottom: 0;">6-Digit Verification Code *</label>
                       <button type="button" onclick="generatePopupSingleCode('popupCommonCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
                     </div>
-                    <input type="text" id="popupCommonCode" class="admin-form-input font-mono font-bold" maxlength="6" value="583921" />
+                    <input type="text" id="popupCommonCode" class="admin-form-input font-mono font-bold" maxlength="32" value="583921" />
                   </div>
 
                   <!-- Bulk Codes Group -->
@@ -790,7 +783,7 @@
                       <label class="admin-form-label" for="popupCoinCode" style="margin-bottom: 0;">6-Digit Verification Code *</label>
                       <button type="button" onclick="generatePopupSingleCode('popupCoinCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
                     </div>
-                    <input type="text" id="popupCoinCode" class="admin-form-input font-mono font-bold" maxlength="6" value="193820" />
+                    <input type="text" id="popupCoinCode" class="admin-form-input font-mono font-bold" maxlength="32" value="193820" />
                   </div>
 
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
@@ -853,7 +846,7 @@
                       <label class="admin-form-label" for="popupStarCode" style="margin-bottom: 0;">6-Digit Verification Code *</label>
                       <button type="button" onclick="generatePopupSingleCode('popupStarCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
                     </div>
-                    <input type="text" id="popupStarCode" class="admin-form-input font-mono font-bold" maxlength="6" value="829103" />
+                    <input type="text" id="popupStarCode" class="admin-form-input font-mono font-bold" maxlength="32" value="829103" />
                   </div>
 
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
@@ -929,7 +922,7 @@
                       <div style="font-weight: 800; font-size: 0.78rem; color: #34d399; margin-bottom: 0.35rem;">Task 1 of 3 (Webtask 1)</div>
                       <div style="display: flex; gap: 0.4rem; margin-bottom: 0.35rem;">
                         <input type="text" id="popupProTask1Title" class="admin-form-input font-bold" value="Webtask 1" placeholder="Title" style="flex: 2;">
-                        <input type="text" id="popupProTask1Code" class="admin-form-input font-mono font-bold" value="583921" placeholder="Code 1" maxlength="6" style="flex: 1; color: #facc15;">
+                        <input type="text" id="popupProTask1Code" class="admin-form-input font-mono font-bold" value="583921" placeholder="Code 1" maxlength="32" style="flex: 1; color: #facc15;">
                         <button type="button" onclick="generatePopupSingleCode('popupProTask1Code')" class="btn-ctrl-code">🎲</button>
                       </div>
                       <input type="url" id="popupProTask1Url" class="admin-form-input font-mono" value="https://youtube.com/" placeholder="Target Link 1">
@@ -940,7 +933,7 @@
                       <div style="font-weight: 800; font-size: 0.78rem; color: #34d399; margin-bottom: 0.35rem;">Task 2 of 3 (Webtask 2)</div>
                       <div style="display: flex; gap: 0.4rem; margin-bottom: 0.35rem;">
                         <input type="text" id="popupProTask2Title" class="admin-form-input font-bold" value="Webtask 2" placeholder="Title" style="flex: 2;">
-                        <input type="text" id="popupProTask2Code" class="admin-form-input font-mono font-bold" value="749201" placeholder="Code 2" maxlength="6" style="flex: 1; color: #facc15;">
+                        <input type="text" id="popupProTask2Code" class="admin-form-input font-mono font-bold" value="749201" placeholder="Code 2" maxlength="32" style="flex: 1; color: #facc15;">
                         <button type="button" onclick="generatePopupSingleCode('popupProTask2Code')" class="btn-ctrl-code">🎲</button>
                       </div>
                       <input type="url" id="popupProTask2Url" class="admin-form-input font-mono" value="https://telegram.org/" placeholder="Target Link 2">
@@ -951,7 +944,7 @@
                       <div style="font-weight: 800; font-size: 0.78rem; color: #34d399; margin-bottom: 0.35rem;">Task 3 of 3 (Webtask 3)</div>
                       <div style="display: flex; gap: 0.4rem; margin-bottom: 0.35rem;">
                         <input type="text" id="popupProTask3Title" class="admin-form-input font-bold" value="Webtask 3" placeholder="Title" style="flex: 2;">
-                        <input type="text" id="popupProTask3Code" class="admin-form-input font-mono font-bold" value="382910" placeholder="Code 3" maxlength="6" style="flex: 1; color: #facc15;">
+                        <input type="text" id="popupProTask3Code" class="admin-form-input font-mono font-bold" value="382910" placeholder="Code 3" maxlength="32" style="flex: 1; color: #facc15;">
                         <button type="button" onclick="generatePopupSingleCode('popupProTask3Code')" class="btn-ctrl-code">🎲</button>
                       </div>
                       <input type="url" id="popupProTask3Url" class="admin-form-input font-mono" value="https://google.com/" placeholder="Target Link 3">
@@ -1010,7 +1003,7 @@
                       <label class="admin-form-label" for="popupUltraCode" style="margin-bottom: 0;">6-Digit Verification Code *</label>
                       <button type="button" onclick="generatePopupSingleCode('popupUltraCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
                     </div>
-                    <input type="text" id="popupUltraCode" class="admin-form-input font-mono font-bold" maxlength="6" value="992812" />
+                    <input type="text" id="popupUltraCode" class="admin-form-input font-mono font-bold" maxlength="32" value="992812" />
                   </div>
 
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
@@ -1047,7 +1040,7 @@
                       <label class="admin-form-label" for="popupQuizCode" style="margin-bottom: 0;">3. Verification Code (6-Digit) *</label>
                       <button type="button" onclick="generatePopupSingleCode('popupQuizCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
                     </div>
-                    <input type="text" id="popupQuizCode" class="admin-form-input font-mono font-bold" maxlength="6" value="482910" />
+                    <input type="text" id="popupQuizCode" class="admin-form-input font-mono font-bold" maxlength="32" value="482910" />
                   </div>
 
                   <!-- 4. Starting date and time & Timer duration -->
@@ -1160,7 +1153,7 @@
                       <label class="admin-form-label" for="popupDiamondCode" style="margin-bottom: 0;">6-Digit Verification Code *</label>
                       <button type="button" onclick="generatePopupSingleCode('popupDiamondCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
                     </div>
-                    <input type="text" id="popupDiamondCode" class="admin-form-input font-mono font-bold" maxlength="6" value="739201" />
+                    <input type="text" id="popupDiamondCode" class="admin-form-input font-mono font-bold" maxlength="32" value="739201" />
                   </div>
 
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
@@ -1217,7 +1210,7 @@
                       <label class="admin-form-label" for="popupStoryCode" style="margin-bottom: 0;">6-Digit Verification Code *</label>
                       <button type="button" onclick="generatePopupSingleCode('popupStoryCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
                     </div>
-                    <input type="text" id="popupStoryCode" class="admin-form-input font-mono font-bold" maxlength="6" value="648291" />
+                    <input type="text" id="popupStoryCode" class="admin-form-input font-mono font-bold" maxlength="32" value="648291" />
                   </div>
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
                     <label style="font-size: 0.78rem; font-weight: 800; color: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 6px;">
@@ -1273,7 +1266,7 @@
                       <label class="admin-form-label" for="popupVideoCode" style="margin-bottom: 0;">6-Digit Verification Code *</label>
                       <button type="button" onclick="generatePopupSingleCode('popupVideoCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
                     </div>
-                    <input type="text" id="popupVideoCode" class="admin-form-input font-mono font-bold" maxlength="6" value="372914" />
+                    <input type="text" id="popupVideoCode" class="admin-form-input font-mono font-bold" maxlength="32" value="372914" />
                   </div>
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
                     <label style="font-size: 0.78rem; font-weight: 800; color: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 6px;">
@@ -1373,7 +1366,7 @@
               </div>
               <div style="display: flex; gap: 0.5rem;">
                 <input type="url" id="profileEventTask1Url" class="admin-form-input font-mono" placeholder="Target URL" value="https://youtube.com/" style="flex: 2;">
-                <input type="text" id="profileEventTask1Code" class="admin-form-input font-mono font-bold" placeholder="6-Digit Code" maxlength="6" value="583921" style="flex: 1; color: #facc15;">
+                <input type="text" id="profileEventTask1Code" class="admin-form-input font-mono font-bold" placeholder="6-Digit Code" maxlength="32" value="583921" style="flex: 1; color: #facc15;">
               </div>
             </div>
 
@@ -1386,7 +1379,7 @@
               </div>
               <div style="display: flex; gap: 0.5rem;">
                 <input type="url" id="profileEventTask2Url" class="admin-form-input font-mono" placeholder="Target URL" value="https://telegram.org/" style="flex: 2;">
-                <input type="text" id="profileEventTask2Code" class="admin-form-input font-mono font-bold" placeholder="6-Digit Code" maxlength="6" value="749201" style="flex: 1; color: #facc15;">
+                <input type="text" id="profileEventTask2Code" class="admin-form-input font-mono font-bold" placeholder="6-Digit Code" maxlength="32" value="749201" style="flex: 1; color: #facc15;">
               </div>
             </div>
 
@@ -1399,7 +1392,7 @@
               </div>
               <div style="display: flex; gap: 0.5rem;">
                 <input type="url" id="profileEventTask3Url" class="admin-form-input font-mono" placeholder="Target URL" value="https://google.com/" style="flex: 2;">
-                <input type="text" id="profileEventTask3Code" class="admin-form-input font-mono font-bold" placeholder="6-Digit Code" maxlength="6" value="382910" style="flex: 1; color: #facc15;">
+                <input type="text" id="profileEventTask3Code" class="admin-form-input font-mono font-bold" placeholder="6-Digit Code" maxlength="32" value="382910" style="flex: 1; color: #facc15;">
               </div>
             </div>
           </div>
@@ -1483,7 +1476,7 @@
             <label class="admin-form-label" for="taskInputSecret" style="margin-bottom: 0;">6-Digit Verification Code *</label>
             <button type="button" onclick="generateRandomSingleCode()" class="btn-ctrl-code" title="Generate random 6-digit code">🎲 Auto-Generate</button>
           </div>
-          <input type="text" id="taskInputSecret" class="admin-form-input font-mono font-bold" maxlength="6" pattern="[0-9]{6}" placeholder="e.g. 583921" />
+          <input type="text" id="taskInputSecret" class="admin-form-input font-mono font-bold" maxlength="32" pattern="[0-9]{6}" placeholder="e.g. 583921" />
         </div>
 
         <!-- 5b. Multiple 6-Digit Verification Codes (Shown in Bulk Mode) -->
@@ -1520,8 +1513,8 @@
     </main>
   </div><!-- /.mobile-container -->
 
-  <script type="module" src="../../firebase-config.js?v=20261214p"></script>
-  <script src="../../admin-common.js?v=20261214p" defer></script>
-  <script src="script.js?v=20261214p" defer></script>
+  <script type="module" src="../../firebase-config.js?v=20261214q"></script>
+  <script src="../../admin-common.js?v=20261214q" defer></script>
+  <script src="script.js?v=20261214q" defer></script>
 </body>
 </html>

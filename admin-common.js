@@ -107,9 +107,19 @@ function filterTasksForAdminCat(cat) {
 }
 
 /** Preserve valid 4-6 digit verification codes; generate a random 6-digit fallback otherwise. */
+function generateRandomAlnumCode(len = 6) {
+  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let out = '';
+  for (let i = 0; i < len; i++) {
+    out += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return out;
+}
+window.generateRandomAlnumCode = generateRandomAlnumCode;
+
 function normalizeTaskSecretCode(raw) {
-  const s = String(raw || '').trim();
-  return /^\d{4,6}$/.test(s) ? s : Math.floor(100000 + Math.random() * 900000).toString();
+  const s = String(raw || '').replace(/\s+/g, '');
+  return /^[a-zA-Z0-9]{1,32}$/.test(s) ? s : generateRandomAlnumCode(6);
 }
 
 // Initialize BroadcastChannel & cross-tab storage real-time sync
@@ -424,7 +434,6 @@ const ADMIN_PAGE_FOLDER_MAP = {
   users: 'users',
   withdraw: 'requests',
   requests: 'requests',
-  wallet: 'wallet',
   pass: 'pass',
   event: 'pass',
   events: 'pass',
@@ -437,7 +446,6 @@ const ADMIN_PAGE_TITLES = {
   tasks: '🛡️ Admin Panel',
   users: '👥 Registered Players',
   withdraw: '💸 Wallet Requests',
-  wallet: '💳 Wallet Manage',
   pass: '🎫 Pass Manage',
   settings: '⚙️ Task Limit & Settings',
   ads: '📺 Ads Manager',
@@ -480,7 +488,6 @@ function switchAdminSubView(viewKey) {
     tasks: document.getElementById('adminSubTasks'),
     users: document.getElementById('adminSubUsers'),
     withdraw: document.getElementById('adminSubWithdraw'),
-    wallet: document.getElementById('adminSubWallet'),
     pass: document.getElementById('adminSubPass'),
     settings: document.getElementById('adminSubSettings'),
     ads: document.getElementById('adminSubAds'),
@@ -497,7 +504,6 @@ function switchAdminSubView(viewKey) {
     tasks: document.getElementById('adminMenuTasks'),
     users: document.getElementById('adminMenuUsers'),
     withdraw: document.getElementById('adminMenuWithdraw'),
-    wallet: document.getElementById('adminMenuWallet'),
     pass: document.getElementById('adminMenuPass'),
     settings: document.getElementById('adminMenuSettings'),
     ads: document.getElementById('adminMenuAds'),
@@ -534,10 +540,7 @@ function renderCurrentAdminSubView() {
   if (k === 'tasks' && typeof window.renderAdminTasksList === 'function') window.renderAdminTasksList();
   else if (k === 'users' && typeof window.renderAdminUsersList === 'function') window.renderAdminUsersList();
   else if (k === 'withdraw' && typeof window.renderAdminWithdrawalsList === 'function') window.renderAdminWithdrawalsList();
-  else if (k === 'wallet') {
-    if (typeof window.loadAdminWalletSettingsUI === 'function') window.loadAdminWalletSettingsUI();
-    else if (typeof window.loadAdminAppSettingsUI === 'function') window.loadAdminAppSettingsUI();
-  } else if (k === 'settings') {
+  else if (k === 'settings') {
     if (typeof window.loadAdminAppSettingsUI === 'function') window.loadAdminAppSettingsUI();
   } else if (k === 'pass') {
     if (typeof window.renderAdminPassPanel === 'function') window.renderAdminPassPanel();
@@ -566,7 +569,7 @@ function loadAllAdminData() {
     tasksData = tasksData.filter(t => t && t.id && !t.isDemo && !legacyDemoRe.test(String(t.id || '')) && !String(t.id || '').toLowerCase().includes('demo'));
     tasksData.forEach(t => {
       if (!t.verificationCode && !t.code && !t.secretCode) {
-        const gen = Math.floor(100000 + Math.random() * 900000).toString();
+        const gen = generateRandomAlnumCode(6);
         t.verificationCode = gen;
         t.code = gen;
         t.secretCode = gen;

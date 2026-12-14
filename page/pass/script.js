@@ -732,39 +732,7 @@ function renderAdminPassPanel() {
 
   const milestonesContainer = document.getElementById('passMilestonesPreviewGrid');
   if (milestonesContainer) {
-    const currentLvl = parseInt(localStorage.getItem('task_pass_level') || '0', 10);
-    const milestones = [
-      { lvl: 2, reward: '🎟️ 5 Tickets' },
-      { lvl: 3, reward: '🪙 1,000 Coins' },
-      { lvl: 4, reward: '🎟️ 5 Tickets' },
-      { lvl: 5, reward: '🪙 1,000 Coins' },
-      { lvl: 6, reward: '🎟️ 5 Tickets' },
-      { lvl: 10, reward: '⭐ 100 Stars (Fixed)' },
-      { lvl: 50, reward: '⭐ 200 Stars (Fixed)' },
-      { lvl: 100, reward: '⭐ 325 Stars (Fixed)' },
-      { lvl: 500, reward: '⭐ 1,325 Stars (Fixed)' }
-    ];
-
-    milestonesContainer.innerHTML = milestones.map(m => {
-      let statusHtml = '';
-      let borderStyle = 'border: 1px solid rgba(56, 189, 248, 0.25);';
-      if (m.lvl < currentLvl) {
-        statusHtml = '<span style="font-size: 0.65rem; color: #34d399; font-weight: 800;">✓ Won</span>';
-        borderStyle = 'border: 1.5px solid rgba(52, 211, 153, 0.5); background: rgba(16, 185, 129, 0.1);';
-      } else if (m.lvl === currentLvl) {
-        statusHtml = '<span style="font-size: 0.65rem; color: #38bdf8; font-weight: 800;">🎯 Active Target</span>';
-        borderStyle = 'border: 2px solid #38bdf8; background: rgba(14, 165, 233, 0.15); box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);';
-      } else {
-        statusHtml = '<span style="font-size: 0.65rem; color: #94a3b8; font-weight: 700;">🔒 Fixed Tier</span>';
-      }
-      return `
-        <div class="pass-milestone-card" style="${borderStyle}">
-          <div style="font-weight: 900; color: #ffffff; font-size: 0.85rem; margin-bottom: 2px;">Level ${m.lvl}</div>
-          <div style="font-size: 0.75rem; color: #fde047; font-weight: 800; margin-bottom: 4px;">${m.reward}</div>
-          ${statusHtml}
-        </div>
-      `;
-    }).join('');
+    renderPassLevelsGrid(currentPassTierRangeStart);
   }
 }
 
@@ -1114,3 +1082,170 @@ document.addEventListener('DOMContentLoaded', () => {
   loadPassPageSettingsBridge();
 });
 window.addEventListener('settings:changed', loadPassPageSettingsBridge);
+
+let currentPassTierRangeStart = 1;
+const PASS_REWARD_EMOJI = { coins: '🪙', tickets: '🎟️', diamonds: '💎', stars: '⭐' };
+
+function getDefaultPassTierConfig(tier) {
+  const t = Math.max(1, Math.min(500, parseInt(tier, 10) || 1));
+  const bandIndex = Math.floor((t - 1) / 10);
+  if (t % 10 === 0) {
+    const milestoneIndex = Math.floor(t / 10);
+    const passAmount = t >= 500 ? 500 : Math.max(1, Math.round((100 + (milestoneIndex - 1) * 25) / 10));
+    const freeAmount = Math.max(1, Math.floor(passAmount / 2));
+    return { tier: t, rewardType: 'stars', freeReward: freeAmount, passReward: passAmount, tasksRequired: 1, taskTitle: `Complete ${t === 1 ? '1 Task' : 'Tasks'}`, taskLink: '', verifyCode: '' };
+  }
+  if (t % 2 === 0) {
+    const passAmount = 5 + bandIndex * 5;
+    const freeAmount = Math.max(1, Math.floor(passAmount / 2));
+    const rewardType = (t % 10 === 4 || t % 10 === 8) ? 'diamonds' : 'tickets';
+    return { tier: t, rewardType, freeReward: freeAmount, passReward: passAmount, tasksRequired: 1, taskTitle: '', taskLink: '', verifyCode: '' };
+  }
+  const passAmount = 100 + bandIndex * 10;
+  const freeAmount = Math.round(passAmount / 2);
+  return { tier: t, rewardType: 'coins', freeReward: freeAmount, passReward: passAmount, tasksRequired: 1, taskTitle: '', taskLink: '', verifyCode: '' };
+}
+
+function getPassLevelsOverrides() {
+  const s = (window.TapEmpireUtils && typeof window.TapEmpireUtils.getAppSettings === 'function')
+    ? window.TapEmpireUtils.getAppSettings()
+    : {};
+  return (s && s.passLevels && typeof s.passLevels === 'object') ? s.passLevels : {};
+}
+
+function renderPassLevelsGrid(rangeStart = currentPassTierRangeStart) {
+  const grid = document.getElementById('passMilestonesPreviewGrid');
+  if (!grid) return;
+  const start = Math.max(1, Math.min(401, parseInt(rangeStart, 10) || 1));
+  const end = Math.min(500, start + 99);
+  currentPassTierRangeStart = start;
+  const overrides = getPassLevelsOverrides();
+
+  const html = [];
+  for (let tier = start; tier <= end; tier++) {
+    const ov = overrides[String(tier)];
+    const cfg = ov ? { ...getDefaultPassTierConfig(tier), ...ov, tier } : getDefaultPassTierConfig(tier);
+    const emoji = PASS_REWARD_EMOJI[cfg.rewardType] || '🪙';
+    const isCustom = !!ov;
+    const taskCount = Math.max(1, parseInt(cfg.tasksRequired, 10) || 1);
+    const taskTxt = cfg.taskTitle ? `${taskCount} Task • ${escapeHtml(cfg.taskTitle)}` : `${taskCount} Task${taskCount > 1 ? 's' : ''}`;
+    html.push(`
+      <button type="button" class="pass-tier-box${isCustom ? ' is-custom' : ''}" data-pass-tier="${tier}" onclick="openPassTierEditModal(${tier})">
+        <div class="pass-tier-box-head">
+          <span class="pass-tier-box-lvl">Level ${tier}</span>
+          <span class="pass-tier-box-badge">${isCustom ? '✏️ Custom' : 'Edit'}</span>
+        </div>
+        <div class="pass-tier-box-reward">${emoji} ${Number(cfg.freeReward || 0).toLocaleString()} / ${Number(cfg.passReward || 0).toLocaleString()}</div>
+        <div class="pass-tier-box-task">📋 ${taskTxt}</div>
+      </button>
+    `);
+  }
+  grid.innerHTML = html.join('');
+}
+
+function setPassTierRange(startVal, btnEl) {
+  currentPassTierRangeStart = Math.max(1, Math.min(401, parseInt(startVal, 10) || 1));
+  const tabs = document.getElementById('passTierRangeTabs');
+  if (tabs) {
+    tabs.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+  }
+  if (btnEl) btnEl.classList.add('active');
+  renderPassLevelsGrid(currentPassTierRangeStart);
+}
+
+function jumpAndEditPassTier() {
+  const inp = document.getElementById('passTierJumpInput');
+  const tier = Math.max(1, Math.min(500, parseInt(inp && inp.value, 10) || 1));
+  const rangeStart = Math.floor((tier - 1) / 100) * 100 + 1;
+  const tabBtn = document.querySelector(`#passTierRangeTabs .filter-pill[data-range="${rangeStart}"]`);
+  setPassTierRange(rangeStart, tabBtn);
+  openPassTierEditModal(tier);
+}
+
+function openPassTierEditModal(tier) {
+  const t = Math.max(1, Math.min(500, parseInt(tier, 10) || 1));
+  const overrides = getPassLevelsOverrides();
+  const cfg = overrides[String(t)] ? { ...getDefaultPassTierConfig(t), ...overrides[String(t)], tier: t } : getDefaultPassTierConfig(t);
+
+  document.getElementById('editPassTierNum').value = String(t);
+  document.getElementById('editPassTierNumLabel').textContent = `Level ${t}`;
+  document.getElementById('editPassTierRewardType').value = cfg.rewardType || 'coins';
+  document.getElementById('editPassTierFreeReward').value = String(cfg.freeReward ?? 0);
+  document.getElementById('editPassTierPassReward').value = String(cfg.passReward ?? 0);
+  document.getElementById('editPassTierTasksRequired').value = String(Math.max(1, parseInt(cfg.tasksRequired, 10) || 1));
+  document.getElementById('editPassTierTaskTitle').value = cfg.taskTitle || '';
+  document.getElementById('editPassTierTaskLink').value = cfg.taskLink || '';
+  document.getElementById('editPassTierVerifyCode').value = cfg.verifyCode || '';
+
+  const overlay = document.getElementById('adminPassTierEditModalOverlay');
+  if (overlay) {
+    overlay.style.display = 'flex';
+    overlay.classList.add('active');
+  }
+}
+
+function closePassTierEditModal() {
+  const overlay = document.getElementById('adminPassTierEditModalOverlay');
+  if (overlay) {
+    overlay.classList.remove('active');
+    overlay.style.display = 'none';
+  }
+}
+
+async function handleSavePassTierForm(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const tier = Math.max(1, Math.min(500, parseInt(document.getElementById('editPassTierNum')?.value, 10) || 1));
+  const rewardType = document.getElementById('editPassTierRewardType')?.value || 'coins';
+  const freeReward = Math.max(0, parseInt(document.getElementById('editPassTierFreeReward')?.value || '0', 10) || 0);
+  const passReward = Math.max(0, parseInt(document.getElementById('editPassTierPassReward')?.value || '0', 10) || 0);
+  const tasksRequired = Math.max(1, parseInt(document.getElementById('editPassTierTasksRequired')?.value || '1', 10) || 1);
+  const taskTitle = (document.getElementById('editPassTierTaskTitle')?.value || '').trim();
+  const taskLink = (document.getElementById('editPassTierTaskLink')?.value || '').trim();
+  const verifyRaw = (document.getElementById('editPassTierVerifyCode')?.value || '').replace(/\s+/g, '');
+  const verifyCode = /^[a-zA-Z0-9]{1,32}$/.test(verifyRaw) ? verifyRaw : '';
+
+  const nextLevels = { ...getPassLevelsOverrides() };
+  nextLevels[String(tier)] = {
+    tier,
+    rewardType,
+    freeReward,
+    passReward,
+    tasksRequired,
+    taskTitle,
+    taskLink,
+    verifyCode,
+    updatedAt: Date.now()
+  };
+
+  persistAppSettingsLocally({ passLevels: nextLevels });
+  renderPassLevelsGrid(currentPassTierRangeStart);
+  closePassTierEditModal();
+
+  let syncNote = '';
+  if (window.TapEmpireUtils && typeof window.TapEmpireUtils.saveAppSettingsToCloud === 'function') {
+    const res = await runCloudSaveWithTimeout(() => window.TapEmpireUtils.saveAppSettingsToCloud({ passLevels: nextLevels }), 2500);
+    if (res.offline || res.timedOut) syncNote = ' (saved locally; cloud sync pending)';
+  }
+  showToast(`🎯 Pass Level ${tier} updated!${syncNote}`);
+}
+
+async function resetPassTierToDefault() {
+  const tier = Math.max(1, Math.min(500, parseInt(document.getElementById('editPassTierNum')?.value, 10) || 1));
+  const nextLevels = { ...getPassLevelsOverrides() };
+  delete nextLevels[String(tier)];
+  persistAppSettingsLocally({ passLevels: nextLevels });
+  renderPassLevelsGrid(currentPassTierRangeStart);
+  closePassTierEditModal();
+  if (window.TapEmpireUtils && typeof window.TapEmpireUtils.saveAppSettingsToCloud === 'function') {
+    await runCloudSaveWithTimeout(() => window.TapEmpireUtils.saveAppSettingsToCloud({ passLevels: nextLevels }), 2500);
+  }
+  showToast(`↩️ Pass Level ${tier} reset to default.`);
+}
+
+window.renderPassLevelsGrid = renderPassLevelsGrid;
+window.setPassTierRange = setPassTierRange;
+window.jumpAndEditPassTier = jumpAndEditPassTier;
+window.openPassTierEditModal = openPassTierEditModal;
+window.closePassTierEditModal = closePassTierEditModal;
+window.handleSavePassTierForm = handleSavePassTierForm;
+window.resetPassTierToDefault = resetPassTierToDefault;
