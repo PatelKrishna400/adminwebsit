@@ -5474,7 +5474,8 @@ html, body.admin-standalone-body {
    DESKTOP & MOBILE RESPONSIVE ADMIN LAYOUT
    ============================================================ */
 @media (max-width: 767px) {
-  .mobile-container.admin-panel-wrapper {
+  .mobile-container.admin-panel-wrapper,
+  .mobile-container.admin-standalone-shell {
     max-width: 100%;
     border-left: none;
     border-right: none;
@@ -5542,7 +5543,8 @@ html, body.admin-standalone-body {
     justify-content: flex-start !important;
   }
 
-  .mobile-container.admin-panel-wrapper {
+  .mobile-container.admin-panel-wrapper,
+  .mobile-container.admin-standalone-shell {
     width: calc(100% - 220px) !important;
     max-width: none !important;
     margin-left: 220px !important;
@@ -5552,11 +5554,13 @@ html, body.admin-standalone-body {
     border-right: none;
   }
 
-  .mobile-container.admin-panel-wrapper > .home-header {
+  .mobile-container.admin-panel-wrapper > .home-header,
+  .mobile-container.admin-standalone-shell > .home-header {
     padding: 0.95rem 1.5rem;
   }
 
-  .mobile-container.admin-panel-wrapper > .page-content {
+  .mobile-container.admin-panel-wrapper > .page-content,
+  .mobile-container.admin-standalone-shell > .page-content {
     padding: 1.1rem 1.5rem 32px 1.5rem !important;
   }
 

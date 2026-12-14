@@ -222,10 +222,24 @@ async function releaseSingleAdminLock(sessTok) {
 
 function listenToAdminLock(cb) {
   if (typeof cb !== 'function') return () => {};
-  const unsub = onSnapshot(doc(db, 'system', 'admin_lock'), (snap) => {
-    if (snap.exists()) cb(snap.data());
+  let latestLockTs = 0;
+  const emitLock = (data) => {
+    if (!data || typeof data !== 'object') return;
+    const ts = Number(data.updatedAt || 0) || 0;
+    if (latestLockTs > 0 && ts < latestLockTs) return;
+    if (ts > latestLockTs) latestLockTs = ts;
+    cb(data);
+  };
+  const unsubFs = onSnapshot(doc(db, 'system', 'admin_lock'), (snap) => {
+    if (snap.exists()) emitLock(snap.data());
   }, () => {});
-  return unsub;
+  const unsubRtdb = onValue(ref(rtdb, 'system/admin_lock'), (snap) => {
+    if (snap.exists()) emitLock(snap.val());
+  }, () => {});
+  return () => {
+    try { unsubFs(); } catch (e) {}
+    try { unsubRtdb(); } catch (e) {}
+  };
 }
 
 function extractTasksArrayFromCloudPayload(data) {
@@ -326,14 +340,23 @@ async function saveTasksToCloud(tasks, clientTs) {
   let fsOk = results[0].status === 'fulfilled' || results[2].status === 'fulfilled';
   let rtdbOk = results[1].status === 'fulfilled' || results[3].status === 'fulfilled';
 
-  if (!fsOk) {
+  if (!fsOk || !rtdbOk) {
     try {
       await ensureAdminLock(true);
-      const retryFs = await Promise.allSettled([
-        setDoc(doc(db, 'system', 'tasks_config'), sysPayload, { merge: true }),
-        setDoc(doc(db, 'referral_codes', 'GLOBAL_TASKS'), globalPayload, { merge: true })
-      ]);
-      fsOk = retryFs.some(r => r.status === 'fulfilled');
+      if (!fsOk) {
+        const retryFs = await Promise.allSettled([
+          setDoc(doc(db, 'system', 'tasks_config'), sysPayload, { merge: true }),
+          setDoc(doc(db, 'referral_codes', 'GLOBAL_TASKS'), globalPayload, { merge: true })
+        ]);
+        fsOk = retryFs.some(r => r.status === 'fulfilled');
+      }
+      if (!rtdbOk) {
+        const retryRtdb = await Promise.allSettled([
+          rtdbSet(ref(rtdb, 'system/tasks_config'), sysPayload),
+          rtdbSet(ref(rtdb, 'referral_codes/GLOBAL_TASKS'), globalPayload)
+        ]);
+        rtdbOk = retryRtdb.some(r => r.status === 'fulfilled');
+      }
     } catch (e) {}
   }
 
@@ -348,44 +371,75 @@ async function writeWithLockRetry(fsWriteFn, rtdbWriteFn) {
   const results = await Promise.allSettled(jobs);
   let fsOk = typeof fsWriteFn === 'function' ? results[0]?.status === 'fulfilled' : true;
   const rtdbIdx = typeof fsWriteFn === 'function' ? 1 : 0;
-  const rtdbOk = typeof rtdbWriteFn === 'function' ? results[rtdbIdx]?.status === 'fulfilled' : true;
-  if (!fsOk && typeof fsWriteFn === 'function') {
+  let rtdbOk = typeof rtdbWriteFn === 'function' ? results[rtdbIdx]?.status === 'fulfilled' : true;
+  if ((!fsOk && typeof fsWriteFn === 'function') || (!rtdbOk && typeof rtdbWriteFn === 'function')) {
     try {
       await ensureAdminLock(true);
-      await fsWriteFn();
-      fsOk = true;
+      if (!fsOk && typeof fsWriteFn === 'function') {
+        await fsWriteFn();
+        fsOk = true;
+      }
+      if (!rtdbOk && typeof rtdbWriteFn === 'function') {
+        await rtdbWriteFn();
+        rtdbOk = true;
+      }
     } catch (e) {}
   }
   return { ok: (typeof fsWriteFn === 'function' && fsOk) || (typeof rtdbWriteFn === 'function' && rtdbOk), fsOk, rtdbOk };
 }
 
+function mergeDualCloudRecords(fsList, rtdbList) {
+  const byId = new Map();
+  const upsert = (item) => {
+    if (!item || !item.id) return;
+    const prev = byId.get(item.id);
+    if (!prev) {
+      byId.set(item.id, item);
+      return;
+    }
+    const prevTs = Number(prev.updatedAt || prev.createdAt || prev.timestamp || 0) || 0;
+    const nextTs = Number(item.updatedAt || item.createdAt || item.timestamp || 0) || 0;
+    byId.set(item.id, nextTs >= prevTs ? { ...prev, ...item } : { ...item, ...prev });
+  };
+  (Array.isArray(fsList) ? fsList : []).forEach(upsert);
+  (Array.isArray(rtdbList) ? rtdbList : []).forEach(upsert);
+  return Array.from(byId.values());
+}
+
 function listenToCloudUsers(cb) {
   if (typeof cb !== 'function') return () => {};
-  let fsResponded = false;
+  let fsList = [];
+  let rtdbList = [];
+  let fsReady = false;
+  let rtdbReady = false;
   let cancelled = false;
   let unsubFs = () => {};
   let unsubRtdb = () => {};
 
+  const emit = () => {
+    if (!fsReady && !rtdbReady) return;
+    cb(mergeDualCloudRecords(fsList, rtdbList));
+  };
+
   ensureAdminLock().then(() => {
     if (cancelled) return;
     unsubFs = onSnapshot(collection(db, 'users'), (snap) => {
-      fsResponded = true;
+      fsReady = true;
       const list = [];
       snap.forEach((d) => {
         list.push({ id: d.id, ...d.data() });
       });
-      cb(list);
+      fsList = list;
+      emit();
     }, () => {});
 
     unsubRtdb = onValue(ref(rtdb, 'users'), (snap) => {
-      if (fsResponded) return;
+      rtdbReady = true;
       const val = snap.val();
-      if (val && typeof val === 'object') {
-        const list = Object.entries(val).map(([id, data]) => ({ id, ...(data || {}) }));
-        cb(list);
-      } else {
-        cb([]);
-      }
+      rtdbList = (val && typeof val === 'object')
+        ? Object.entries(val).map(([id, data]) => ({ id, ...(data || {}) }))
+        : [];
+      emit();
     }, () => {});
   });
 
@@ -416,10 +470,20 @@ async function isPlayerNameTaken(name, excludeUid) {
     snap.forEach((d) => {
       if (d.id !== excludeUid) taken = true;
     });
-    return taken;
-  } catch (e) {
-    return false;
-  }
+    if (taken) return true;
+  } catch (e) {}
+  try {
+    const rSnap = await rtdbGet(ref(rtdb, 'users'));
+    const rVal = rSnap.val();
+    if (rVal && typeof rVal === 'object') {
+      for (const [uid, data] of Object.entries(rVal)) {
+        if (uid === excludeUid || !data) continue;
+        const dn = String(data.displayNameLower || data.displayName || data.name || '').trim().toLowerCase();
+        if (dn === target) return true;
+      }
+    }
+  } catch (e) {}
+  return false;
 }
 
 function cacheCompactUsersSummary(users) {
@@ -531,29 +595,36 @@ function resetLocalPlayerSessionKeys() {
 
 function listenToCloudWithdrawals(cb) {
   if (typeof cb !== 'function') return () => {};
-  let fsResponded = false;
+  let fsList = [];
+  let rtdbList = [];
+  let fsReady = false;
+  let rtdbReady = false;
   let cancelled = false;
   let unsubFs = () => {};
   let unsubRtdb = () => {};
 
+  const emit = () => {
+    if (!fsReady && !rtdbReady) return;
+    cb(mergeDualCloudRecords(fsList, rtdbList));
+  };
+
   ensureAdminLock().then(() => {
     if (cancelled) return;
     unsubFs = onSnapshot(collection(db, 'withdrawals'), (snap) => {
-      fsResponded = true;
+      fsReady = true;
       const list = [];
       snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-      cb(list);
+      fsList = list;
+      emit();
     }, () => {});
 
     unsubRtdb = onValue(ref(rtdb, 'withdrawals'), (snap) => {
-      if (fsResponded) return;
+      rtdbReady = true;
       const val = snap.val();
-      if (val && typeof val === 'object') {
-        const list = Object.entries(val).map(([id, data]) => ({ id, ...(data || {}) }));
-        cb(list);
-      } else {
-        cb([]);
-      }
+      rtdbList = (val && typeof val === 'object')
+        ? Object.entries(val).map(([id, data]) => ({ id, ...(data || {}) }))
+        : [];
+      emit();
     }, () => {});
   });
 
@@ -619,7 +690,10 @@ async function updateWithdrawalDeliveryInCloud(opts = {}) {
 
 function listenToCloudFeedbacks(cb) {
   if (typeof cb !== 'function') return () => {};
-  let fsResponded = false;
+  let fsList = [];
+  let rtdbList = [];
+  let fsReady = false;
+  let rtdbReady = false;
   let cancelled = false;
   let unsubFs = () => {};
   let unsubRtdb = () => {};
@@ -633,24 +707,28 @@ function listenToCloudFeedbacks(cb) {
     cb(list);
   };
 
+  const emit = () => {
+    if (!fsReady && !rtdbReady) return;
+    applyList(mergeDualCloudRecords(fsList, rtdbList));
+  };
+
   ensureAdminLock().then(() => {
     if (cancelled) return;
     unsubFs = onSnapshot(collection(db, 'feedbacks'), (snap) => {
-      fsResponded = true;
+      fsReady = true;
       const list = [];
       snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-      applyList(list);
+      fsList = list;
+      emit();
     }, () => {});
 
     unsubRtdb = onValue(ref(rtdb, 'feedbacks'), (snap) => {
-      if (fsResponded) return;
+      rtdbReady = true;
       const val = snap.val();
-      if (val && typeof val === 'object') {
-        const list = Object.entries(val).map(([id, data]) => ({ id, ...(data || {}) }));
-        applyList(list);
-      } else {
-        applyList([]);
-      }
+      rtdbList = (val && typeof val === 'object')
+        ? Object.entries(val).map(([id, data]) => ({ id, ...(data || {}) }))
+        : [];
+      emit();
     }, () => {});
   });
 
