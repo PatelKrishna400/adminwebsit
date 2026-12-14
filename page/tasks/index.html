@@ -403,6 +403,7 @@
                       <label for="inlineQuizJsonAppendFile" class="btn-ctrl-code" style="cursor: pointer; margin: 0; font-size: 0.68rem; border-color: rgba(52, 211, 153, 0.5); color: #6ee7b7;" title="Add questions from JSON file onto existing questions">➕ Append .json</label>
                       <input type="file" id="inlineQuizJsonAppendFile" accept=".json,application/json" style="display: none;" onchange="handleInlineQuizJsonUpload(event, true)" />
                       <button type="button" onclick="loadSampleInlineQuizJson()" class="btn-ctrl-code" style="font-size: 0.68rem;">✨ Sample</button>
+                      <button type="button" onclick="randomizeQuizDraftOptions('inline')" class="btn-ctrl-code" style="font-size: 0.68rem; border-color: rgba(250, 204, 21, 0.45); color: #fde047;" title="Shuffle options A-D so correct answers are randomized">🔀 Randomize Opts</button>
                       <button type="button" onclick="addQuizMcqRow('inline')" class="btn-ctrl-code" style="font-size: 0.68rem; border-color: rgba(52, 211, 153, 0.5); color: #6ee7b7;">➕ Add Q</button>
                       <button type="button" onclick="loadSavedQuizBankToEditor()" class="btn-ctrl-code" style="font-size: 0.68rem; border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc;">📥 Load Questions<span id="inlineQuizBankSavedCount" style="display: none;">0</span></button>
                       <button type="button" onclick="clearQuizMcqEditor('inline')" class="btn-ctrl-code" style="font-size: 0.68rem; color: #fca5a5;">🗑️ Clear</button>

@@ -3781,8 +3781,54 @@ function syncQuizEditorFromTextarea(scope) {
   renderQuizMcqVisualEditor(scope);
 }
 
+function shuffleQuizQuestionOptions(item) {
+  if (!item || typeof item !== 'object') return item;
+  const opts = Array.isArray(item.opts) ? item.opts.slice() : (Array.isArray(item.options) ? item.options.slice() : []);
+  if (opts.length < 2) return item;
+  const rawAns = Math.max(0, Math.min(opts.length - 1, parseInt(item.ans ?? item.correctIndex ?? 0, 10) || 0));
+  const tagged = opts.map((text, idx) => ({ text, isCorrect: idx === rawAns }));
+  for (let i = tagged.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = tagged[i];
+    tagged[i] = tagged[j];
+    tagged[j] = tmp;
+  }
+  const newOpts = tagged.map(x => x.text);
+  const newAns = Math.max(0, tagged.findIndex(x => x.isCorrect));
+  return {
+    ...item,
+    opts: newOpts,
+    options: newOpts.slice(),
+    ans: newAns,
+    correctIndex: newAns
+  };
+}
+
+function randomizeQuizDraftOptions(scope = 'inline', silent = false) {
+  const { taId } = getQuizScopeEls(scope);
+  const ta = document.getElementById(taId);
+  let list = Array.isArray(_quizDraftByScope[scope]) && _quizDraftByScope[scope].length
+    ? _quizDraftByScope[scope]
+    : (parseQuizMcqJson(ta ? ta.value : '') || []);
+  if (!list.length) {
+    if (!silent) showToast('⚠️ Add or paste MCQ questions first.');
+    return;
+  }
+  const shuffled = list.map((item, idx) => shuffleQuizQuestionOptions(normalizeQuizMcqItem(item, idx)));
+  _quizDraftByScope[scope] = shuffled;
+  if (ta) ta.value = JSON.stringify(shuffled, null, 2);
+  updateQuizScopeBadge(scope, shuffled);
+  renderQuizMcqVisualEditor(scope);
+  if (!silent) showToast('🔀 Options shuffled! Correct answers randomized across A/B/C/D.');
+}
+window.randomizeQuizDraftOptions = randomizeQuizDraftOptions;
+
 function onQuizJsonTextareaInput(scope) {
   syncQuizEditorFromTextarea(scope);
+  const list = Array.isArray(_quizDraftByScope[scope]) ? _quizDraftByScope[scope] : [];
+  if (list.length > 1 && list.every(q => (q.ans || 0) === 0)) {
+    randomizeQuizDraftOptions(scope, true);
+  }
 }
 
 function updateQuizMcqDraftField(scope, idx, value) {
@@ -3861,7 +3907,11 @@ function handleQuizScopeJsonUpload(scope, event, appendMode = false) {
     const existing = appendMode
       ? (parseQuizMcqJson(ta ? ta.value : '') || _quizDraftByScope[scope] || [])
       : [];
-    const combined = [...existing, ...parsed].map((item, idx) => normalizeQuizMcqItem(item, idx));
+    const normalizedNew = parsed.map((item, idx) => normalizeQuizMcqItem(item, idx));
+    const finalNew = (normalizedNew.length > 1 && normalizedNew.every(q => (q.ans || 0) === 0))
+      ? normalizedNew.map(q => shuffleQuizQuestionOptions(q))
+      : normalizedNew;
+    const combined = [...existing, ...finalNew].map((item, idx) => normalizeQuizMcqItem(item, idx));
     _quizDraftByScope[scope] = combined;
     if (ta) ta.value = JSON.stringify(combined, null, 2);
     updateQuizScopeBadge(scope, combined);
