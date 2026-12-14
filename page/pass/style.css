@@ -1,0 +1,588 @@
+/* Pass Manage & Circle Event Gifts Page Styles */
+/* ==========================================================================
+   ADMIN EVENT PAGE TABS & EDITORS (PRO TASKS • PASS • LEADERBOARD)
+   ========================================================================== */
+.admin-event-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 1rem;
+  border-bottom: 1.5px solid rgba(56, 189, 248, 0.25);
+  padding-bottom: 0.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.admin-event-tabs::-webkit-scrollbar { display: none; }
+
+.admin-event-tab-btn {
+  flex: 1;
+  min-width: 105px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0.65rem 0.85rem;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid rgba(56, 189, 248, 0.25);
+  border-radius: 12px;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  white-space: nowrap;
+}
+
+.admin-event-tab-btn:hover {
+  border-color: rgba(56, 189, 248, 0.6);
+  color: #ffffff;
+  background: rgba(20, 35, 75, 0.95);
+  transform: translateY(-1px);
+}
+
+.admin-event-tab-btn.active {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  border-color: #38bdf8;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(14, 165, 233, 0.45);
+}
+
+.admin-event-tab-btn.tab-pro.active {
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  border-color: #34d399;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.45);
+}
+
+.admin-event-tab-btn.tab-pass.active {
+  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+  border-color: #facc15;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.45);
+}
+
+.admin-event-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.pro-card-accent {
+  background: linear-gradient(145deg, #062b1e 0%, #06181b 100%) !important;
+  border: 1.5px solid rgba(52, 211, 153, 0.45) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(16, 185, 129, 0.15) !important;
+}
+
+.pass-card-accent {
+  background: linear-gradient(145deg, #2b1f06 0%, #171104 100%) !important;
+  border: 1.5px solid rgba(250, 204, 21, 0.45) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 16px rgba(250, 204, 21, 0.15) !important;
+}
+
+.pro-event-live-pill {
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  color: #34d399;
+  letter-spacing: 0.04em;
+}
+
+.pass-live-pill {
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.2);
+  border: 1px solid rgba(250, 204, 21, 0.5);
+  color: #facc15;
+  letter-spacing: 0.04em;
+}
+
+.btn-admin-pro-edit, .btn-admin-pass-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+.btn-admin-pro-edit {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+}
+.btn-admin-pro-edit:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+.btn-admin-pass-edit {
+  background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
+  color: #1a1202;
+  box-shadow: 0 2px 8px rgba(250, 204, 21, 0.4);
+}
+.btn-admin-pass-edit:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+.btn-admin-pro-toggle, .btn-admin-pass-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #cbd5e1;
+  cursor: pointer;
+}
+.btn-admin-pro-toggle:hover, .btn-admin-pass-toggle:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+.pro-metrics-grid, .pass-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 0.5rem;
+}
+
+.pro-metric-box, .pass-metric-box {
+  background: #060e24;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 10px;
+  padding: 0.45rem 0.35rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.pro-metric-box small, .pass-metric-box small {
+  font-size: 0.55rem;
+  color: #94a3b8;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.pro-tasks-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pro-subtask-card {
+  background: linear-gradient(145deg, #0f1c34 0%, #0a1324 100%);
+  border: 1.5px solid rgba(52, 211, 153, 0.3);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.pro-subtask-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pro-subtask-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+  flex-wrap: wrap;
+}
+
+.pro-subtask-badge {
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+}
+
+.pro-subtask-badge.half-bounty {
+  background: rgba(250, 204, 21, 0.2);
+  color: #facc15;
+  border: 1px solid rgba(250, 204, 21, 0.4);
+}
+
+.pass-milestones-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.pass-milestone-card {
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(250, 204, 21, 0.3);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  text-align: center;
+}
+
+
+/* === ORGANIZED 4-TAB EVENT COMMAND CENTER HUB === */
+.admin-subview-hero.hero-event.admin-event-hub-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem 1.1rem;
+  margin-bottom: 0.85rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.96) 55%, rgba(67, 56, 202, 0.28) 100%);
+  border: 1.5px solid rgba(129, 140, 248, 0.35);
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.4);
+}
+
+.admin-event-hub-hero-copy {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.admin-event-hub-eyebrow {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #facc15;
+  margin-bottom: 0.25rem;
+}
+
+.admin-event-hub-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.25;
+}
+
+.admin-event-hub-desc {
+  margin: 0.3rem 0 0;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.admin-event-hub-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.admin-event-hero-btn {
+  padding: 0.55rem 0.9rem;
+  border-radius: 12px;
+  border: 1.5px solid rgba(250, 204, 21, 0.45);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.18), rgba(245, 158, 11, 0.14));
+  color: #fde047;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.admin-event-hero-btn:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.28), rgba(245, 158, 11, 0.22));
+  box-shadow: 0 6px 16px rgba(250, 204, 21, 0.18);
+}
+
+#adminEventTopTabs.admin-event-top-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.95rem;
+  padding: 0.4rem;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+#adminEventTopTabs .admin-event-tab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 0;
+  padding: 0.62rem 0.55rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: rgba(30, 41, 59, 0.55);
+  color: #cbd5e1;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+#adminEventTopTabs .admin-event-tab-btn .tab-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#adminEventTopTabs .admin-event-tab-btn:hover {
+  background: rgba(51, 65, 85, 0.75);
+  color: #f8fafc;
+}
+
+#adminEventTopTabs .admin-event-tab-btn.tab-pass.active {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(245, 158, 11, 0.16));
+  border-color: rgba(250, 204, 21, 0.55);
+  color: #fef08a;
+  box-shadow: 0 4px 14px rgba(250, 204, 21, 0.16);
+}
+
+#adminEventTopTabs .admin-event-tab-btn.tab-settings.active {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(37, 99, 235, 0.18));
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #bae6fd;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.18);
+}
+
+#adminEventTopTabs .admin-event-tab-btn.tab-season.active {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(99, 102, 241, 0.2));
+  border-color: rgba(192, 132, 252, 0.55);
+  color: #e9d5ff;
+  box-shadow: 0 4px 14px rgba(168, 85, 247, 0.18);
+}
+
+#adminEventTopTabs .admin-event-tab-btn.tab-support.active {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(234, 88, 12, 0.18));
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.18);
+}
+
+.admin-event-tab-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.25);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #fde68a;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+#adminSubEvent .admin-event-settings-card {
+  margin-top: 0 !important;
+}
+
+#adminEventPanelPassMilestones.pass-milestones-card {
+  margin-top: 0.9rem;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1.5px solid rgba(250, 204, 21, 0.32);
+  border-radius: 16px;
+  padding: 0.95rem;
+}
+
+.admin-event-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.admin-event-section-kicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  margin-bottom: 0.15rem;
+}
+
+.admin-event-action-chip {
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(250, 204, 21, 0.15);
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  color: #facc15;
+  padding: 0.32rem 0.68rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.admin-event-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: rgba(168, 85, 247, 0.2);
+  border: 1px solid rgba(192, 132, 252, 0.45);
+  color: #e9d5ff;
+}
+
+.admin-event-status-pill.info {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+}
+
+#adminEventPanelSeason .admin-event-card,
+#adminEventPanelSupport .admin-event-card {
+  background: rgba(15, 23, 42, 0.94);
+  border: 1.5px solid rgba(148, 163, 184, 0.24);
+  border-radius: 16px;
+  padding: 0.95rem;
+}
+
+#adminEventPanelSeason .season-card-accent {
+  border-color: rgba(168, 85, 247, 0.45);
+  background: linear-gradient(155deg, rgba(30, 27, 75, 0.72), rgba(15, 23, 42, 0.95));
+}
+
+#adminEventPanelSupport .support-card-accent {
+  border-color: rgba(245, 158, 11, 0.42);
+}
+
+.admin-event-timer-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-bottom: 0.75rem;
+}
+
+#adminEventPanelSeason .timer-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 0.4rem;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(192, 132, 252, 0.28);
+}
+
+#adminEventPanelSeason .timer-val {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+
+#adminEventPanelSeason .timer-lbl {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #c4b5fd;
+  margin-top: 0.15rem;
+}
+
+.admin-event-dates-info {
+  font-size: 0.75rem;
+  color: #cbd5e1;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  margin-bottom: 0.75rem;
+}
+
+.admin-event-season-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.admin-event-btn-warn,
+.admin-event-btn-secondary,
+.admin-event-btn-danger-sm {
+  padding: 0.48rem 0.82rem;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+
+.admin-event-btn-warn {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  color: #fde68a;
+}
+
+.admin-event-btn-secondary {
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  color: #bae6fd;
+}
+
+.admin-event-btn-danger-sm {
+  padding: 0.34rem 0.68rem;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.45);
+  color: #fca5a5;
+}
+
+.admin-event-select {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  color: #e2e8f0;
+  border-radius: 8px;
+  padding: 0.32rem 0.55rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.admin-event-players-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 440px;
+  overflow-y: auto;
+}
+
+#adminAppSettingsForm {
+  min-width: 0;
+}
+
+#adminAppSettingsForm > * {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  #adminEventTopTabs.admin-event-top-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-event-timer-grid {
+    gap: 0.4rem;
+  }
+
+  #adminEventPanelSeason .timer-val {
+    font-size: 1.08rem;
+  }
+}

@@ -73,6 +73,14 @@ function getEffectivePlayerUid() {
   return (currentAuthUser && currentAuthUser.uid) || 'admin_400kp';
 }
 
+function sanitizeForCloud(obj) {
+  try {
+    return JSON.parse(JSON.stringify(obj));
+  } catch (e) {
+    return obj;
+  }
+}
+
 function sanitizeNonNeg(val, fallback = 0) {
   const n = Number(val);
   return Number.isFinite(n) && n >= 0 ? n : fallback;
@@ -108,6 +116,29 @@ function sanitizeUserPayload(user) {
   };
 }
 
+let _lastLockAcquiredAt = 0;
+let _lockInFlight = null;
+let _autoHeartbeatTimer = null;
+
+async function ensureAdminLock(forceRefresh = false) {
+  const user = await ensureAuth();
+  if (!user) return { ok: false, error: 'Firebase authentication failed.' };
+  if (!forceRefresh && (Date.now() - _lastLockAcquiredAt) < 40000) {
+    return { ok: true, uid: user.uid };
+  }
+  if (_lockInFlight) return _lockInFlight;
+  _lockInFlight = (async () => {
+    try {
+      const res = await acquireSingleAdminLock('admin_standalone', 'adm_tok_' + user.uid);
+      if (res && res.ok) _lastLockAcquiredAt = Date.now();
+      return res;
+    } finally {
+      _lockInFlight = null;
+    }
+  })();
+  return _lockInFlight;
+}
+
 async function acquireSingleAdminLock(devId, sessTok) {
   const user = await ensureAuth();
   if (!user) return { ok: false, error: 'Firebase authentication failed.' };
@@ -122,19 +153,32 @@ async function acquireSingleAdminLock(devId, sessTok) {
     updatedAt: now
   };
 
+  let fsOk = false;
+  let rtdbOk = false;
   try {
     await setDoc(doc(db, 'system', 'admin_lock'), payload, { merge: true });
+    fsOk = true;
   } catch (err) {
     console.warn('Firestore admin_lock write warning:', err);
   }
 
   try {
     await rtdbSet(ref(rtdb, 'system/admin_lock'), payload);
+    rtdbOk = true;
   } catch (err) {
     console.warn('RTDB admin_lock write warning:', err);
   }
 
-  return { ok: true };
+  if (fsOk || rtdbOk) {
+    _lastLockAcquiredAt = now;
+    if (!_autoHeartbeatTimer) {
+      _autoHeartbeatTimer = setInterval(() => {
+        heartbeatSingleAdminLock(devId || 'admin_standalone', sessTok || ('adm_tok_' + user.uid));
+      }, 45000);
+    }
+    return { ok: true, uid: user.uid };
+  }
+  return { ok: false, error: 'Single-Admin Lock is currently held by another session (wait up to 2 min).' };
 }
 
 async function heartbeatSingleAdminLock(devId, sessTok) {
@@ -152,9 +196,11 @@ async function heartbeatSingleAdminLock(devId, sessTok) {
 
   try {
     await setDoc(doc(db, 'system', 'admin_lock'), payload, { merge: true });
+    _lastLockAcquiredAt = now;
   } catch (e) {}
   try {
     await rtdbUpdate(ref(rtdb, 'system/admin_lock'), payload);
+    _lastLockAcquiredAt = now;
   } catch (e) {}
 }
 
@@ -182,86 +228,181 @@ function listenToAdminLock(cb) {
   return unsub;
 }
 
+function extractTasksArrayFromCloudPayload(data) {
+  if (!data) return null;
+  if (Array.isArray(data)) return data.filter(t => t && typeof t === 'object' && !t.isDemo);
+  let list = null;
+  if (data.tasks !== undefined && data.tasks !== null) {
+    if (Array.isArray(data.tasks)) {
+      list = data.tasks;
+    } else if (typeof data.tasks === 'object') {
+      const keys = Object.keys(data.tasks).sort((a, b) => {
+        const na = Number(a), nb = Number(b);
+        return (!isNaN(na) && !isNaN(nb)) ? na - nb : a.localeCompare(b);
+      });
+      list = keys.map(k => data.tasks[k]);
+    }
+  }
+  if (!list && typeof data.tasksJson === 'string' && data.tasksJson.trim()) {
+    try {
+      const parsed = JSON.parse(data.tasksJson);
+      if (Array.isArray(parsed)) list = parsed;
+      else if (parsed && typeof parsed === 'object') list = Object.values(parsed);
+    } catch (e) {}
+  }
+  if (!list && typeof data === 'object' && !('updatedAt' in data) && !('code' in data) && !('tasksJson' in data) && !('tasks' in data)) {
+    const vals = Object.values(data).filter(v => v && typeof v === 'object' && (v.id || v.title || v.category));
+    if (vals.length > 0) list = vals;
+  }
+  if (!Array.isArray(list)) return null;
+  return list.filter(t => t && typeof t === 'object' && !t.isDemo);
+}
+
+let _latestLocalTaskWriteTs = 0;
+
 function listenToCloudTasks(cb) {
   if (typeof cb !== 'function') return () => {};
+  let latestTs = 0;
+  let lastHash = '';
+
+  const handlePayload = (rawData) => {
+    const list = extractTasksArrayFromCloudPayload(rawData);
+    if (!Array.isArray(list)) return;
+    const incomingTs = Number((rawData && rawData.updatedAt) || 0) || 0;
+    const guardTs = Math.max(latestTs, _latestLocalTaskWriteTs);
+    if (guardTs > 0 && incomingTs < guardTs) return;
+    const hash = JSON.stringify(list);
+    if (hash === lastHash && list.length === 0 && guardTs > 0) return;
+    lastHash = hash;
+    if (incomingTs > latestTs) latestTs = incomingTs;
+    cb(list);
+  };
+
+  const unsubGlobal = onSnapshot(doc(db, 'referral_codes', 'GLOBAL_TASKS'), (snap) => {
+    if (snap.exists()) handlePayload(snap.data());
+  }, () => {});
+
   const unsubFs = onSnapshot(doc(db, 'system', 'tasks_config'), (snap) => {
-    if (snap.exists()) {
-      const data = snap.data();
-      if (Array.isArray(data.tasks)) cb(data.tasks);
-    }
+    if (snap.exists()) handlePayload(snap.data());
   }, () => {});
 
   const unsubRtdb = onValue(ref(rtdb, 'system/tasks_config'), (snap) => {
-    const data = snap.val();
-    if (data && Array.isArray(data.tasks)) {
-      cb(data.tasks);
-    }
+    if (snap.exists()) handlePayload(snap.val());
   }, () => {});
 
   return () => {
+    try { unsubGlobal(); } catch (e) {}
     try { unsubFs(); } catch (e) {}
     try { unsubRtdb(); } catch (e) {}
   };
 }
 
-async function saveTasksToCloud(tasks) {
-  await ensureAuth();
+async function saveTasksToCloud(tasks, clientTs) {
+  const now = Math.max(Date.now(), Number(clientTs || 0) || 0);
+  if (now > _latestLocalTaskWriteTs) _latestLocalTaskWriteTs = now;
+  await ensureAdminLock();
+  const user = await ensureAuth();
   const list = Array.isArray(tasks) ? tasks : [];
-  const payload = {
+  const tasksJson = JSON.stringify(list);
+  const sysPayload = sanitizeForCloud({
     tasks: list,
-    updatedAt: Date.now()
-  };
-  const results = await Promise.allSettled([
-    setDoc(doc(db, 'system', 'tasks_config'), payload, { merge: true }),
-    rtdbSet(ref(rtdb, 'system/tasks_config'), payload),
-    setDoc(doc(db, 'referral_codes', 'GLOBAL_TASKS'), payload, { merge: true }),
-    rtdbSet(ref(rtdb, 'referral_codes/GLOBAL_TASKS'), payload)
+    tasksJson,
+    updatedAt: now
+  });
+  const globalPayload = sanitizeForCloud({
+    code: 'GLOBAL_TASKS',
+    userId: (user && user.uid) || 'admin_400kp',
+    rewardCoins: 0,
+    tasks: list,
+    tasksJson,
+    updatedAt: now
+  });
+  let results = await Promise.allSettled([
+    setDoc(doc(db, 'system', 'tasks_config'), sysPayload, { merge: true }),
+    rtdbSet(ref(rtdb, 'system/tasks_config'), sysPayload),
+    setDoc(doc(db, 'referral_codes', 'GLOBAL_TASKS'), globalPayload, { merge: true }),
+    rtdbSet(ref(rtdb, 'referral_codes/GLOBAL_TASKS'), globalPayload)
   ]);
-  return { ok: results.some(r => r.status === 'fulfilled') };
+  let fsOk = results[0].status === 'fulfilled' || results[2].status === 'fulfilled';
+  let rtdbOk = results[1].status === 'fulfilled' || results[3].status === 'fulfilled';
+
+  if (!fsOk) {
+    try {
+      await ensureAdminLock(true);
+      const retryFs = await Promise.allSettled([
+        setDoc(doc(db, 'system', 'tasks_config'), sysPayload, { merge: true }),
+        setDoc(doc(db, 'referral_codes', 'GLOBAL_TASKS'), globalPayload, { merge: true })
+      ]);
+      fsOk = retryFs.some(r => r.status === 'fulfilled');
+    } catch (e) {}
+  }
+
+  return { ok: fsOk || rtdbOk, fsOk, rtdbOk };
+}
+
+async function writeWithLockRetry(fsWriteFn, rtdbWriteFn) {
+  await ensureAdminLock();
+  const jobs = [];
+  if (typeof fsWriteFn === 'function') jobs.push(Promise.resolve().then(() => fsWriteFn()));
+  if (typeof rtdbWriteFn === 'function') jobs.push(Promise.resolve().then(() => rtdbWriteFn()));
+  const results = await Promise.allSettled(jobs);
+  let fsOk = typeof fsWriteFn === 'function' ? results[0]?.status === 'fulfilled' : true;
+  const rtdbIdx = typeof fsWriteFn === 'function' ? 1 : 0;
+  const rtdbOk = typeof rtdbWriteFn === 'function' ? results[rtdbIdx]?.status === 'fulfilled' : true;
+  if (!fsOk && typeof fsWriteFn === 'function') {
+    try {
+      await ensureAdminLock(true);
+      await fsWriteFn();
+      fsOk = true;
+    } catch (e) {}
+  }
+  return { ok: (typeof fsWriteFn === 'function' && fsOk) || (typeof rtdbWriteFn === 'function' && rtdbOk), fsOk, rtdbOk };
 }
 
 function listenToCloudUsers(cb) {
   if (typeof cb !== 'function') return () => {};
-  let latestUsers = [];
+  let fsResponded = false;
+  let cancelled = false;
+  let unsubFs = () => {};
+  let unsubRtdb = () => {};
 
-  const unsubFs = onSnapshot(collection(db, 'users'), (snap) => {
-    const list = [];
-    snap.forEach((d) => {
-      list.push({ id: d.id, ...d.data() });
-    });
-    if (list.length > 0 || latestUsers.length === 0) {
-      latestUsers = list;
+  ensureAdminLock().then(() => {
+    if (cancelled) return;
+    unsubFs = onSnapshot(collection(db, 'users'), (snap) => {
+      fsResponded = true;
+      const list = [];
+      snap.forEach((d) => {
+        list.push({ id: d.id, ...d.data() });
+      });
       cb(list);
-    }
-  }, () => {});
+    }, () => {});
 
-  const unsubRtdb = onValue(ref(rtdb, 'users'), (snap) => {
-    const val = snap.val();
-    if (val && typeof val === 'object') {
-      const list = Object.entries(val).map(([id, data]) => ({ id, ...(data || {}) }));
-      if (list.length > 0 && latestUsers.length === 0) {
-        latestUsers = list;
+    unsubRtdb = onValue(ref(rtdb, 'users'), (snap) => {
+      if (fsResponded) return;
+      const val = snap.val();
+      if (val && typeof val === 'object') {
+        const list = Object.entries(val).map(([id, data]) => ({ id, ...(data || {}) }));
         cb(list);
+      } else {
+        cb([]);
       }
-    }
-  }, () => {});
+    }, () => {});
+  });
 
   return () => {
+    cancelled = true;
     try { unsubFs(); } catch (e) {}
     try { unsubRtdb(); } catch (e) {}
   };
 }
 
 async function saveUserToCloud(userObj) {
-  await ensureAuth();
-  const clean = sanitizeUserPayload(userObj || {});
+  const clean = sanitizeForCloud(sanitizeUserPayload(userObj || {}));
   if (!clean.id) return { ok: false, error: 'Missing user ID' };
-
-  const results = await Promise.allSettled([
-    setDoc(doc(db, 'users', clean.id), clean, { merge: true }),
-    rtdbUpdate(ref(rtdb, `users/${clean.id}`), clean)
-  ]);
-  return { ok: results.some(r => r.status === 'fulfilled') };
+  return writeWithLockRetry(
+    () => setDoc(doc(db, 'users', clean.id), clean, { merge: true }),
+    () => rtdbUpdate(ref(rtdb, `users/${clean.id}`), clean)
+  );
 }
 
 async function isPlayerNameTaken(name, excludeUid) {
@@ -289,7 +430,7 @@ function cacheCompactUsersSummary(users) {
 }
 
 async function resetUserAccountInCloud(uid) {
-  await ensureAuth();
+  await ensureAdminLock();
   if (!uid) return { ok: false };
   const resetPatch = {
     coins: 0,
@@ -313,7 +454,7 @@ async function resetUserAccountInCloud(uid) {
 }
 
 async function resetAllUsersInCloud() {
-  await ensureAuth();
+  await ensureAdminLock();
   try {
     const snap = await getDocs(collection(db, 'users'));
     const batch = writeBatch(db);
@@ -354,7 +495,7 @@ async function resetAllUsersInCloud() {
 }
 
 async function deleteUserFromCloud(uid) {
-  await ensureAuth();
+  await ensureAdminLock();
   if (!uid) return { ok: false };
   await Promise.allSettled([
     deleteDoc(doc(db, 'users', uid)),
@@ -366,7 +507,7 @@ async function deleteUserFromCloud(uid) {
 }
 
 async function deleteAllUsersFromCloud() {
-  await ensureAuth();
+  await ensureAdminLock();
   try {
     const snap = await getDocs(collection(db, 'users'));
     const batch = writeBatch(db);
@@ -390,106 +531,138 @@ function resetLocalPlayerSessionKeys() {
 
 function listenToCloudWithdrawals(cb) {
   if (typeof cb !== 'function') return () => {};
-  let latest = [];
+  let fsResponded = false;
+  let cancelled = false;
+  let unsubFs = () => {};
+  let unsubRtdb = () => {};
 
-  const unsubFs = onSnapshot(collection(db, 'withdrawals'), (snap) => {
-    const list = [];
-    snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
-    if (list.length > 0 || latest.length === 0) {
-      latest = list;
+  ensureAdminLock().then(() => {
+    if (cancelled) return;
+    unsubFs = onSnapshot(collection(db, 'withdrawals'), (snap) => {
+      fsResponded = true;
+      const list = [];
+      snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
       cb(list);
-    }
-  }, () => {});
+    }, () => {});
 
-  const unsubRtdb = onValue(ref(rtdb, 'withdrawals'), (snap) => {
-    const val = snap.val();
-    if (val && typeof val === 'object') {
-      const list = Object.entries(val).map(([id, data]) => ({ id, ...(data || {}) }));
-      if (list.length > 0 && latest.length === 0) {
-        latest = list;
+    unsubRtdb = onValue(ref(rtdb, 'withdrawals'), (snap) => {
+      if (fsResponded) return;
+      const val = snap.val();
+      if (val && typeof val === 'object') {
+        const list = Object.entries(val).map(([id, data]) => ({ id, ...(data || {}) }));
         cb(list);
+      } else {
+        cb([]);
       }
-    }
-  }, () => {});
+    }, () => {});
+  });
 
   return () => {
+    cancelled = true;
     try { unsubFs(); } catch (e) {}
     try { unsubRtdb(); } catch (e) {}
   };
 }
 
 async function saveWithdrawalToCloud(wd) {
-  await ensureAuth();
   if (!wd || !wd.id) return { ok: false };
-  const payload = { ...wd, updatedAt: Date.now() };
-  await Promise.allSettled([
-    setDoc(doc(db, 'withdrawals', wd.id), payload, { merge: true }),
-    rtdbUpdate(ref(rtdb, `withdrawals/${wd.id}`), payload)
-  ]);
-  return { ok: true };
+  const payload = sanitizeForCloud({ ...wd, updatedAt: Date.now() });
+  return writeWithLockRetry(
+    () => setDoc(doc(db, 'withdrawals', wd.id), payload, { merge: true }),
+    () => rtdbUpdate(ref(rtdb, `withdrawals/${wd.id}`), payload)
+  );
 }
 
-async function processWithdrawalDecisionInCloud({ id, status, reason, deliveryLink, deliveryStatus }) {
-  await ensureAuth();
-  if (!id) return { ok: false };
+async function processWithdrawalDecisionInCloud(opts = {}) {
+  const wdId = opts.wdId || opts.id;
+  const nextStatus = opts.decision || opts.status || 'pending';
+  if (!wdId) return { ok: false, error: 'Missing withdrawal ID' };
   const patch = {
-    status: status || 'pending',
+    status: nextStatus,
     updatedAt: Date.now()
   };
-  if (reason !== undefined) patch.reason = reason;
-  if (deliveryLink !== undefined) patch.deliveryLink = deliveryLink;
-  if (deliveryStatus !== undefined) patch.deliveryStatus = deliveryStatus;
+  if (opts.reason !== undefined) patch.reason = opts.reason;
+  if (opts.deliveryLink !== undefined) {
+    patch.deliveryLink = opts.deliveryLink;
+    patch.link = opts.deliveryLink;
+  }
+  if (opts.deliveryStatus !== undefined) patch.deliveryStatus = opts.deliveryStatus;
+  if (nextStatus === 'approved') patch.approvedAt = Date.now();
+  if (opts.adminUser) patch.adminUser = opts.adminUser;
 
-  const results = await Promise.allSettled([
-    setDoc(doc(db, 'withdrawals', id), patch, { merge: true }),
-    rtdbUpdate(ref(rtdb, `withdrawals/${id}`), patch)
-  ]);
-  return { ok: results.some(r => r.status === 'fulfilled') };
+  const cleanPatch = sanitizeForCloud(patch);
+  return writeWithLockRetry(
+    () => setDoc(doc(db, 'withdrawals', wdId), cleanPatch, { merge: true }),
+    () => rtdbUpdate(ref(rtdb, `withdrawals/${wdId}`), cleanPatch)
+  );
 }
 
-async function updateWithdrawalDeliveryInCloud({ id, deliveryStatus, deliveryLink }) {
-  await ensureAuth();
-  if (!id) return { ok: false };
+async function updateWithdrawalDeliveryInCloud(opts = {}) {
+  const wdId = opts.wdId || opts.id;
+  if (!wdId) return { ok: false, error: 'Missing withdrawal ID' };
   const patch = {
-    deliveryStatus: deliveryStatus || 'Processing (Up to 10 Days)',
-    deliveryLink: deliveryLink || '',
+    deliveryStatus: opts.deliveryStatus || 'Processing (Up to 10 Days)',
     deliveryUpdatedAt: Date.now(),
     updatedAt: Date.now()
   };
-  await Promise.allSettled([
-    setDoc(doc(db, 'withdrawals', id), patch, { merge: true }),
-    rtdbUpdate(ref(rtdb, `withdrawals/${id}`), patch)
-  ]);
-  return { ok: true };
+  if (opts.deliveryLink !== undefined) {
+    patch.deliveryLink = opts.deliveryLink;
+    patch.link = opts.deliveryLink;
+  }
+  if (opts.adminUser) patch.adminUser = opts.adminUser;
+  const cleanPatch = sanitizeForCloud(patch);
+  return writeWithLockRetry(
+    () => setDoc(doc(db, 'withdrawals', wdId), cleanPatch, { merge: true }),
+    () => rtdbUpdate(ref(rtdb, `withdrawals/${wdId}`), cleanPatch)
+  );
 }
 
 function listenToCloudFeedbacks(cb) {
   if (typeof cb !== 'function') return () => {};
-  const unsubFs = onSnapshot(collection(db, 'feedbacks'), (snap) => {
-    const list = [];
-    snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+  let fsResponded = false;
+  let cancelled = false;
+  let unsubFs = () => {};
+  let unsubRtdb = () => {};
+
+  const applyList = (list) => {
     try {
-      localStorage.setItem('task_game_feedbacks', JSON.stringify(list));
+      const json = JSON.stringify(list);
+      localStorage.setItem('task_game_feedbacks', json);
+      localStorage.setItem('task_feedbacks', json);
     } catch (e) {}
     cb(list);
-  }, () => {});
+  };
 
-  const unsubRtdb = onValue(ref(rtdb, 'feedbacks'), (snap) => {
-    const val = snap.val();
-    if (val && typeof val === 'object') {
-      const list = Object.entries(val).map(([id, data]) => ({ id, ...(data || {}) }));
-      cb(list);
-    }
-  }, () => {});
+  ensureAdminLock().then(() => {
+    if (cancelled) return;
+    unsubFs = onSnapshot(collection(db, 'feedbacks'), (snap) => {
+      fsResponded = true;
+      const list = [];
+      snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+      applyList(list);
+    }, () => {});
+
+    unsubRtdb = onValue(ref(rtdb, 'feedbacks'), (snap) => {
+      if (fsResponded) return;
+      const val = snap.val();
+      if (val && typeof val === 'object') {
+        const list = Object.entries(val).map(([id, data]) => ({ id, ...(data || {}) }));
+        applyList(list);
+      } else {
+        applyList([]);
+      }
+    }, () => {});
+  });
 
   return () => {
+    cancelled = true;
     try { unsubFs(); } catch (e) {}
     try { unsubRtdb(); } catch (e) {}
   };
 }
 
 async function deleteFeedbackFromCloud(fbId) {
-  await ensureAuth();
+  await ensureAdminLock();
   if (!fbId) return { ok: false };
   await Promise.allSettled([
     deleteDoc(doc(db, 'feedbacks', fbId)),
@@ -499,7 +672,7 @@ async function deleteFeedbackFromCloud(fbId) {
 }
 
 async function clearAllFeedbacksInCloud() {
-  await ensureAuth();
+  await ensureAdminLock();
   try {
     const snap = await getDocs(collection(db, 'feedbacks'));
     const batch = writeBatch(db);
@@ -513,7 +686,7 @@ async function clearAllFeedbacksInCloud() {
 }
 
 async function saveGlobalLeaderboardEventToCloud(eventData) {
-  await ensureAuth();
+  await ensureAdminLock();
   const payload = { ...(eventData || {}), updatedAt: Date.now() };
   await Promise.allSettled([
     setDoc(doc(db, 'system', 'leaderboard_event'), payload, { merge: true }),
@@ -523,7 +696,7 @@ async function saveGlobalLeaderboardEventToCloud(eventData) {
 }
 
 async function saveLeaderboardSessionsToCloud(sessionsData) {
-  await ensureAuth();
+  await ensureAdminLock();
   const payload = {
     sessions: Array.isArray(sessionsData) ? sessionsData : [],
     updatedAt: Date.now()
@@ -539,37 +712,209 @@ async function saveLeaderboardSessionsToCloud(sessionsData) {
 
 const APP_SETTINGS_KEY = 'tap_empire_app_settings';
 const PASS_EVENT_KEY = 'tap_empire_pass_event';
+const AD_CONFIG_KEY = 'tap_empire_ad_config';
+
+let _latestLocalSettingsWriteTs = 0;
+let _latestLocalAdWriteTs = 0;
+
+function listenToCloudAppSettings(cb) {
+  let latestTs = 0;
+  const applyRawSettings = (rawObj) => {
+    if (!rawObj || typeof rawObj !== 'object') return;
+    let parsedJson = {};
+    if (typeof rawObj.settingsJson === 'string' && rawObj.settingsJson.trim()) {
+      try { parsedJson = JSON.parse(rawObj.settingsJson) || {}; } catch (e) {}
+    }
+    const incomingTs = Number(rawObj.updatedAt || parsedJson.updatedAt || 0) || 0;
+    const guardTs = Math.max(latestTs, _latestLocalSettingsWriteTs);
+    if (guardTs > 0 && incomingTs < guardTs) return;
+    if (incomingTs > latestTs) latestTs = incomingTs;
+    const merged = { ...parsedJson, ...rawObj };
+    delete merged.settingsJson;
+    try { localStorage.setItem(APP_SETTINGS_KEY, JSON.stringify(merged)); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent('settings:changed', { detail: merged })); } catch (e) {}
+    if (typeof cb === 'function') cb(merged);
+  };
+
+  const unsubGlobal = onSnapshot(doc(db, 'referral_codes', 'GLOBAL_APP_SETTINGS'), (snap) => {
+    if (snap.exists()) applyRawSettings(snap.data());
+  }, () => {});
+  const unsubFs = onSnapshot(doc(db, 'system', 'app_settings'), (snap) => {
+    if (snap.exists()) applyRawSettings(snap.data());
+  }, () => {});
+  const unsubRtdb = onValue(ref(rtdb, 'system/app_settings'), (snap) => {
+    if (snap.exists()) applyRawSettings(snap.val());
+  }, () => {});
+  return () => {
+    try { unsubGlobal(); } catch (e) {}
+    try { unsubFs(); } catch (e) {}
+    try { unsubRtdb(); } catch (e) {}
+  };
+}
+
+function listenToPassEvent(cb) {
+  let latestPassTs = 0;
+  const applyPass = (data) => {
+    if (!data || typeof data !== 'object') return;
+    const ts = Number(data.updatedAt || 0) || 0;
+    if (latestPassTs > 0 && ts < latestPassTs) return;
+    if (ts > latestPassTs) latestPassTs = ts;
+    try { localStorage.setItem(PASS_EVENT_KEY, JSON.stringify(data)); } catch (e) {}
+    if (typeof cb === 'function') cb(data);
+  };
+  const unsubFs = onSnapshot(doc(db, 'pass_events', 'current'), (snap) => {
+    if (snap.exists()) applyPass(snap.data());
+  }, () => {});
+  const unsubRtdb = onValue(ref(rtdb, 'pass_events/current'), (snap) => {
+    if (snap.exists()) applyPass(snap.val());
+  }, () => {});
+  return () => {
+    try { unsubFs(); } catch (e) {}
+    try { unsubRtdb(); } catch (e) {}
+  };
+}
+
+function getDefaultAdConfig() {
+  return {
+    enabled: true,
+    provider: 'telegram_ads',
+    rewardedBlockId: '',
+    bannerZoneId: '',
+    scriptUrl: '',
+    dailyAdLimit: 20,
+    cooldownSeconds: 30,
+    rewardCoinsPerAd: 10,
+    rewardTicketsPerAd: 1,
+    commonExtraTasksPerAd: 5,
+    showBannerOnHome: true,
+    showRewardedInShop: true,
+    updatedAt: 0
+  };
+}
+
+function getAdConfigLocal() {
+  try {
+    const raw = localStorage.getItem(AD_CONFIG_KEY);
+    if (raw) return { ...getDefaultAdConfig(), ...JSON.parse(raw) };
+  } catch (e) {}
+  return getDefaultAdConfig();
+}
+
+function listenToAdConfig(cb) {
+  if (typeof cb !== 'function') return () => {};
+  let latestAdTs = 0;
+  const applyAd = (raw) => {
+    if (!raw || typeof raw !== 'object') return;
+    const ts = Number(raw.updatedAt || 0) || 0;
+    const guardTs = Math.max(latestAdTs, _latestLocalAdWriteTs);
+    if (guardTs > 0 && ts < guardTs) return;
+    if (ts > latestAdTs) latestAdTs = ts;
+    const data = { ...getDefaultAdConfig(), ...raw };
+    try { localStorage.setItem(AD_CONFIG_KEY, JSON.stringify(data)); } catch (e) {}
+    cb(data);
+  };
+  const unsubFs = onSnapshot(doc(db, 'system', 'ad_config'), (snap) => {
+    if (snap.exists()) applyAd(snap.data());
+  }, () => {});
+  const unsubRtdb = onValue(ref(rtdb, 'system/ad_config'), (snap) => {
+    if (snap.exists()) applyAd(snap.val());
+  }, () => {});
+  return () => {
+    try { unsubFs(); } catch (e) {}
+    try { unsubRtdb(); } catch (e) {}
+  };
+}
+
+async function saveAdConfigToCloud(adConfig) {
+  const base = adConfig || {};
+  const now = Date.now();
+  if (now > _latestLocalAdWriteTs) _latestLocalAdWriteTs = now;
+  const payload = sanitizeForCloud({
+    ...getDefaultAdConfig(),
+    ...base,
+    zoneId: base.rewardedBlockId || base.zoneId || '',
+    rewardedUrl: base.scriptUrl || base.rewardedUrl || '',
+    adLink: base.scriptUrl || base.adLink || '',
+    updatedAt: now
+  });
+  try { localStorage.setItem(AD_CONFIG_KEY, JSON.stringify(payload)); } catch (e) {}
+  const res = await writeWithLockRetry(
+    () => setDoc(doc(db, 'system', 'ad_config'), payload, { merge: true }),
+    () => rtdbSet(ref(rtdb, 'system/ad_config'), payload)
+  );
+  return { ...res, data: payload };
+}
 
 function getAppSettings() {
-  try {
-    const raw = localStorage.getItem(APP_SETTINGS_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {}
-  return {
+  const fallback = {
+    categoryLimits: { common: 10, simple: 10, star: 10, pro: 3, ultra: 5, quiz: 30, diamond: 10, story: 10, video: 10, ultra_pro: 5 },
+    starUnlock: { diamondCostPerTask: 1 },
+    shopConfig: { freeCoinsAdReward: 10, freeTicketsAdReward: 1 },
+    storyVideoSilverRule: { storyCountRequired: 3, videoCountRequired: 3, silverCoinsReward: 5, ultraProDefaultSilverCost: 5 },
+    quizDiamondExchange: { diamondsCost: 1, bronzeCoinsGain: 1, enabled: true },
+    dailyProgression: { freeTasksPerDay: 10, dailyIncrement: 10, adExtraTaskCount: 20, allowAdExtraTasks: true },
+    proGroup: { costAmount: 5000, costCurrency: 'coins', timerMinutes: 1440 },
+    walletWithdrawalRules: { minWithdrawStars: 100, dailyWithdrawLimit: 3, withdrawProcessingNote: 'Processing (Up to 10 Days)', withdrawalsEnabled: true },
     eventLevels: [],
     dailyWithdrawLimit: 3,
     minWithdrawStars: 100
   };
+  try {
+    const raw = localStorage.getItem(APP_SETTINGS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        return {
+          ...fallback,
+          ...parsed,
+          categoryLimits: { ...fallback.categoryLimits, ...(parsed.categoryLimits || {}) },
+          starUnlock: { ...fallback.starUnlock, ...(parsed.starUnlock || {}) },
+          shopConfig: { ...fallback.shopConfig, ...(parsed.shopConfig || {}) },
+          storyVideoSilverRule: { ...fallback.storyVideoSilverRule, ...(parsed.storyVideoSilverRule || {}) },
+          quizDiamondExchange: { ...fallback.quizDiamondExchange, ...(parsed.quizDiamondExchange || {}) },
+          dailyProgression: { ...fallback.dailyProgression, ...(parsed.dailyProgression || {}) },
+          proGroup: { ...fallback.proGroup, ...(parsed.proGroup || {}) },
+          walletWithdrawalRules: { ...fallback.walletWithdrawalRules, ...(parsed.walletWithdrawalRules || {}) }
+        };
+      }
+    }
+  } catch (e) {}
+  return fallback;
 }
 
 async function saveAppSettingsToCloud(settings) {
-  await ensureAuth();
-  const payload = { ...(settings || {}), updatedAt: Date.now() };
+  const now = Date.now();
+  if (now > _latestLocalSettingsWriteTs) _latestLocalSettingsWriteTs = now;
+  await ensureAdminLock();
+  const user = await ensureAuth();
+  const existing = getAppSettings() || {};
+  const payload = sanitizeForCloud({ ...existing, ...(settings || {}), updatedAt: now });
+  const settingsJson = JSON.stringify(payload);
+  const fullPayload = sanitizeForCloud({ ...payload, settingsJson });
+  const globalPayload = sanitizeForCloud({
+    code: 'GLOBAL_APP_SETTINGS',
+    userId: (user && user.uid) || 'admin_400kp',
+    rewardCoins: 0,
+    ...fullPayload
+  });
   try {
-    localStorage.setItem(APP_SETTINGS_KEY, JSON.stringify(payload));
+    localStorage.setItem(APP_SETTINGS_KEY, settingsJson);
   } catch (e) {}
 
-  try {
-    await Promise.allSettled([
-      setDoc(doc(db, 'system', 'app_settings'), payload, { merge: true }),
-      rtdbSet(ref(rtdb, 'system/app_settings'), payload),
-      setDoc(doc(db, 'referral_codes', 'GLOBAL_APP_SETTINGS'), payload, { merge: true }),
-      rtdbSet(ref(rtdb, 'referral_codes/GLOBAL_APP_SETTINGS'), payload)
-    ]);
-    return { ok: true };
-  } catch (err) {
-    return { ok: false, error: err };
-  }
+  return writeWithLockRetry(
+    async () => {
+      await Promise.all([
+        setDoc(doc(db, 'system', 'app_settings'), fullPayload, { merge: true }),
+        setDoc(doc(db, 'referral_codes', 'GLOBAL_APP_SETTINGS'), globalPayload, { merge: true })
+      ]);
+    },
+    async () => {
+      await Promise.all([
+        rtdbSet(ref(rtdb, 'system/app_settings'), fullPayload),
+        rtdbSet(ref(rtdb, 'referral_codes/GLOBAL_APP_SETTINGS'), globalPayload)
+      ]);
+    }
+  );
 }
 
 function getPassEventState() {
@@ -587,24 +932,27 @@ function getPassEventState() {
 }
 
 async function savePassEventToCloud(eventState) {
-  await ensureAuth();
   const now = Date.now();
-  const state = {
+  const startNum = Number(eventState?.startTime || now);
+  let endNum = Number(eventState?.endTime || (startNum + 7 * 24 * 60 * 60 * 1000));
+  if (endNum <= startNum) endNum = startNum + 7 * 24 * 60 * 60 * 1000;
+  const state = sanitizeForCloud({
     seasonNumber: Number(eventState?.seasonNumber || 1),
-    startTime: Number(eventState?.startTime || now),
-    endTime: Number(eventState?.endTime || (now + 7 * 24 * 60 * 60 * 1000)),
+    startTime: startNum,
+    endTime: endNum,
     ...(eventState || {}),
+    startTime: startNum,
+    endTime: endNum,
     updatedAt: now
-  };
+  });
   try {
     localStorage.setItem(PASS_EVENT_KEY, JSON.stringify(state));
   } catch (e) {}
 
-  await Promise.allSettled([
-    setDoc(doc(db, 'pass_events', 'current'), state, { merge: true }),
-    rtdbSet(ref(rtdb, 'pass_events/current'), state)
-  ]);
-  return { ok: true };
+  return writeWithLockRetry(
+    () => setDoc(doc(db, 'pass_events', 'current'), state, { merge: true }),
+    () => rtdbSet(ref(rtdb, 'pass_events/current'), state)
+  );
 }
 
 window.Firebase = {
@@ -636,7 +984,12 @@ window.Firebase = {
   deleteFeedbackFromCloud,
   clearAllFeedbacksInCloud,
   saveGlobalLeaderboardEventToCloud,
-  saveLeaderboardSessionsToCloud
+  saveLeaderboardSessionsToCloud,
+  listenToCloudAppSettings,
+  listenToPassEvent,
+  getAdConfigLocal,
+  listenToAdConfig,
+  saveAdConfigToCloud
 };
 
 window.TapEmpireUtils = {
@@ -647,7 +1000,6 @@ window.TapEmpireUtils = {
 };
 
 (async () => {
-  await ensureAuth();
-  await acquireSingleAdminLock('admin_standalone', 'adm_tok_' + Date.now());
+  await ensureAdminLock(true);
   window.dispatchEvent(new CustomEvent('firebase:ready'));
 })();

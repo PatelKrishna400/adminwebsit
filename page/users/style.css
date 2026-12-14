@@ -1,0 +1,4 @@
+/* Users Management Page Styles */
+.hero-users { background-image: linear-gradient(95deg, rgba(6, 24, 48, 0.92) 0%, rgba(8, 51, 68, 0.76) 55%, rgba(34, 211, 238, 0.25) 100%), url('../../assets/hub/bg-diamond.png'); }
+.admin-users-container { display: flex; flex-direction: column; gap: 0.65rem; }
+#adminUsersPaginationBar { display: flex; justify-content: center; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.85rem; }

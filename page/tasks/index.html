@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Preconnect CDNs & Shared Non-Blocking Google Fonts -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Titan+One&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Titan+One&display=swap"></noscript>
+  <link rel="modulepreload" href="../../firebase-config.js">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Admin Control Portal — Tasks Manager</title>
+  <link rel="icon" href="../../assets/icon.png?v=20261214o" type="image/png">
+  <link rel="stylesheet" href="../../style.css?v=20261214o">
+  <link rel="stylesheet" href="style.css?v=20261214o">
+  <link rel="dns-prefetch" href="https://telegram.org">
+  <script async src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="admin-standalone-body" data-admin-page="tasks">
+  <!-- Admin Menu Bar (Fixed Viewport Navigation for All Admin Pages) -->
+  <nav class="admin-menu-bar" id="adminMenuBar" aria-label="Admin Navigation" style="display: flex;">
+    <div class="admin-sidebar-brand">
+      <img src="../../assets/icon.png?v=20261214l" alt="Admin Logo" class="admin-sidebar-brand-img" />
+      <span>ADMIN PANEL</span>
+    </div>
+    <button type="button" class="admin-menu-item active" id="adminMenuTasks" onclick="switchAdminSubView('tasks')" title="Edit Tasks &amp; Missions">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-edit.png" alt="Tasks" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Tasks</span>
+      <span class="admin-nav-counter" id="adminMenuTaskCount">0</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuUsers" onclick="switchAdminSubView('users')" title="All Users">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-users.png" alt="Users" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Users</span>
+      <span class="admin-nav-counter" id="adminMenuUserCount">0</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuWithdraw" onclick="switchAdminSubView('withdraw')" title="Wallet Requests">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-requests.png" alt="Requests" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Requests</span>
+      <span class="admin-nav-counter" id="adminMenuPendingCount" style="background: #f59e0b;">0</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuWallet" onclick="switchAdminSubView('wallet')" title="Wallet Manage">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-wallet.png?v=20261214l" alt="Wallet" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Wallet</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuPass" onclick="switchAdminSubView('pass')" title="Pass Manage">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-pass.png?v=20261214l" alt="Pass" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Pass</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuSettings" onclick="switchAdminSubView('settings')" title="Task Limit, Silver, Bronze &amp; Settings">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-settings.png?v=20261214l" alt="Settings" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Settings</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuAds" onclick="switchAdminSubView('ads')" title="Ads Manager">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-ads.png?v=20261214l" alt="Ads" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Ads</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuSupport" onclick="switchAdminSubView('support')" title="Support &amp; Feedback">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-support.png?v=20261214l" alt="Support" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Support</span>
+      <span class="admin-nav-counter" id="adminEventFeedbackTabBadge" style="background: #38bdf8; color: #000;">0</span>
+    </button>
+  </nav>
+
+  <!-- Mobile & Desktop Shell -->
+  <div class="mobile-container admin-standalone-shell" style="position: relative;">
+
+    <!-- Top Sticky Header Bar -->
+    <header class="home-header" id="adminTopHeaderBar" style="gap: 0.45rem;">
+      <div class="header-user" style="min-width: 0; flex: 1;">
+        <div class="user-avatar" style="background: transparent; border: none; border-radius: 0; flex-shrink: 0; padding: 0;">
+          <img src="../../assets/icon.png?v=20261214o" alt="Admin" style="width: 34px; height: 34px; object-fit: contain; display: block;" decoding="async" />
+        </div>
+        <div class="user-meta" style="min-width: 0;">
+          <span class="user-name" id="adminActivePageTitle" style="display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">🛡️ Admin Panel</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content Container -->
+    <main class="page-content">
+      <div id="adminToast" class="toast"></div>
+      <div class="profile-toast" id="profileToast"></div>
+
+      <section id="panelAdminDashboard" class="profile-panel" style="display: block;">
+        <div id="adminDashHeader" style="display: none !important;"></div>
+
+        <div class="admin-sub-view" id="adminSubTasks">
+
+          <!-- Vertical Task Category Hub Cards (10 Categories) -->
+          <div class="task-category-hub" id="adminTaskCategoryHub">
+            
+            <!-- 1. Common Tasks Card (At Top) -->
+            <div class="task-hub-card hub-card-common" id="adminHubCardCommon" onclick="openAdminTaskCategoryPage('common')" role="button" tabindex="0" title="Click to manage Common Tasks">
+              <div class="hub-card-left">
+                <div class="hub-card-icon-wrap common-glow">
+                  <img src="../../assets/stickers/sticker-ticket.png" alt="Common" style="width:40px;height:40px;object-fit:contain;display:block;pointer-events:none;" decoding="async" />
+                </div>
+                <div class="hub-card-info">
+                  <div class="hub-card-title-row">
+                    <span class="hub-card-title">Common Tasks</span>
+                    <span class="hub-card-badge common-badge"><span id="adminHubCountCommon">0</span> Available</span>
+                  </div>
+                  <div class="hub-card-sub">Standard tasks &bull; Free entry &bull; Win Tickets</div>
+                </div>
+              </div>
+              <div class="hub-card-right">
+                <span class="hub-card-arrow common-arrow">Open &rarr;</span>
+              </div>
+            </div>
+
+            <!-- 2. Coin Tasks Card (Below Common Tasks) -->
+            <div class="task-hub-card hub-card-coin" id="adminHubCardCoin" onclick="openAdminTaskCategoryPage('simple')" role="button" tabindex="0" title="Click to manage Coin Tasks">
+              <div class="hub-card-left">
+                <div class="hub-card-icon-wrap coin-glow">
+                  <img src="../../assets/stickers/sticker-coin.png" alt="Coin" style="width:40px;height:40px;object-fit:contain;display:block;pointer-events:none;" decoding="async" />
+                </div>
+                <div class="hub-card-info">
+                  <div class="hub-card-title-row">
+                    <span class="hub-card-title">Coin Tasks</span>
+                    <span class="hub-card-badge coin-badge"><span id="adminHubCountSimple">0</span> Available</span>
+                  </div>
+                  <div class="hub-card-sub">Unlock with 🎟️ Tickets &bull; Editable reward</div>
+                </div>
+              </div>
+              <div class="hub-card-right">
+                <span class="hub-card-arrow coin-arrow">Open &rarr;</span>
+              </div>
+            </div>
+
+            <!-- 3. Star Tasks Card -->
+            <div class="task-hub-card hub-card-star" id="adminHubCardStar" onclick="openAdminTaskCategoryPage('premium')" role="button" tabindex="0" title="Click to manage Star Tasks">
+              <div class="hub-card-left">
+                <div class="hub-card-icon-wrap star-glow">
+                  <img src="../../assets/stickers/sticker-star.png" alt="Star" style="width:40px;height:40px;object-fit:contain;display:block;pointer-events:none;" decoding="async" />
+                </div>
+                <div class="hub-card-info">
+                  <div class="hub-card-title-row">
+                    <span class="hub-card-title">Star Tasks</span>
+                    <span class="hub-card-badge star-badge"><span id="adminHubCountPremium">0</span> Tasks</span>
+                  </div>
+                  <div class="hub-card-sub">Unlock with 💎 Diamonds &bull; Star missions</div>
+                </div>
+              </div>
+              <div class="hub-card-right">
+                <span class="hub-card-arrow star-arrow">Open &rarr;</span>
+              </div>
+            </div>
+
+            <!-- 4. Pro Tasks Card (Silver Metallic Themed) -->
+            <div class="task-hub-card hub-card-pro" id="adminHubCardPro" onclick="openAdminTaskCategoryPage('pro')" role="button" tabindex="0" title="Click to manage Pro Tasks">
+              <div class="hub-card-left">
+                <div class="hub-card-icon-wrap pro-glow">
+                  <img src="../../assets/stickers/sticker-crown.png" alt="Pro" style="width:40px;height:40px;object-fit:contain;display:block;pointer-events:none;" decoding="async" />
+                </div>
+                <div class="hub-card-info">
+                  <div class="hub-card-title-row">
+                    <span class="hub-card-title">Pro Tasks</span>
+                    <span class="hub-card-badge pro-badge"><span id="adminHubCountPro">0</span> Elite</span>
+                  </div>
+                  <div class="hub-card-sub">Buy 3-task package with 🪙 Coins &bull; 3 tasks open</div>
+                </div>
+              </div>
+              <div class="hub-card-right">
+                <span class="hub-card-event-timer" id="hubProEventTimerPreview">💎 Group</span>
+                <span class="hub-card-arrow pro-arrow">Open &rarr;</span>
+              </div>
+            </div>
+
+            <!-- 5. Ultra Tasks Card (Golden Themed) -->
+            <div class="task-hub-card hub-card-ultra" id="adminHubCardUltra" onclick="openAdminTaskCategoryPage('ultra')" role="button" tabindex="0" title="Click to manage Ultra Tasks">
+              <div class="hub-card-left">
+                <div class="hub-card-icon-wrap ultra-glow">
+                  <img src="../../assets/stickers/sticker-bolt.png" alt="Ultra" style="width:40px;height:40px;object-fit:contain;display:block;pointer-events:none;" decoding="async" />
+                </div>
+                <div class="hub-card-info">
+                  <div class="hub-card-title-row">
+                    <span class="hub-card-title">Ultra Tasks</span>
+                    <span class="hub-card-badge ultra-badge"><span id="adminHubCountUltra">0</span> Ultra</span>
+                  </div>
+                  <div class="hub-card-sub">Unlock 1 task with ⭐ Stars &bull; Editable reward</div>
+                </div>
+              </div>
+              <div class="hub-card-right">
+                <span class="hub-card-ultra-pill">⚡ ULTRA</span>
+                <span class="hub-card-arrow ultra-arrow">Open &rarr;</span>
+              </div>
+            </div>
+
+            <!-- 6. Quiz Tasks Card (Emerald Themed) -->
+            <div class="task-hub-card hub-card-quiz" id="adminHubCardQuiz" onclick="openAdminTaskCategoryPage('quiz')" role="button" tabindex="0" title="Click to manage Quiz Tasks">
+              <div class="hub-card-left">
+                <div class="hub-card-icon-wrap quiz-glow">
+                  <img src="../../assets/stickers/sticker-brain.png" alt="Quiz" style="width:40px;height:40px;object-fit:contain;display:block;pointer-events:none;" decoding="async" />
+                </div>
+                <div class="hub-card-info">
+                  <div class="hub-card-title-row">
+                    <span class="hub-card-title">Quiz Tasks</span>
+                    <span class="hub-card-badge quiz-badge"><span id="adminHubCountQuiz">0</span> Quiz</span>
+                  </div>
+                  <div class="hub-card-sub">Unlock with 🥉 Bronze Coins &bull; Timed quiz challenge</div>
+                </div>
+              </div>
+              <div class="hub-card-right">
+                <span class="hub-card-quiz-pill">🧠 QUIZ</span>
+                <span class="hub-card-arrow quiz-arrow">Open &rarr;</span>
+              </div>
+            </div>
+
+            <!-- 7. Diamond Tasks Card (Aqua / Cyan Themed) -->
+            <div class="task-hub-card hub-card-diamond" id="adminHubCardDiamond" onclick="openAdminTaskCategoryPage('diamond')" role="button" tabindex="0" title="Click to manage Diamond Tasks">
+              <div class="hub-card-left">
+                <div class="hub-card-icon-wrap diamond-glow">
+                  <img src="../../assets/stickers/sticker-diamond.png" alt="Diamond" style="width:40px;height:40px;object-fit:contain;display:block;pointer-events:none;" decoding="async" />
+                </div>
+                <div class="hub-card-info">
+                  <div class="hub-card-title-row">
+                    <span class="hub-card-title">Diamond Tasks</span>
+                    <span class="hub-card-badge diamond-badge"><span id="adminHubCountDiamond">0</span> Tasks</span>
+                  </div>
+                  <div class="hub-card-sub">Win 🥉 Bronze Coins &amp; 💎 Diamonds &bull; Code Verify</div>
+                </div>
+              </div>
+              <div class="hub-card-right">
+                <span class="hub-card-diamond-pill">💎 WIN</span>
+                <span class="hub-card-arrow diamond-arrow">Open &rarr;</span>
+              </div>
+            </div>
+
+            <!-- 8. Story Tasks (Audio) Card -->
+            <div class="task-hub-card hub-card-story" id="adminHubCardStory" onclick="openAdminTaskCategoryPage('story')" role="button" tabindex="0" title="Click to manage Story (Audio) Tasks">
+              <div class="hub-card-left">
+                <div class="hub-card-icon-wrap story-glow">
+                  <img src="../../assets/stickers/sticker-story.png" alt="Story Audio" style="width:40px;height:40px;object-fit:contain;display:block;pointer-events:none;" decoding="async" />
+                </div>
+                <div class="hub-card-info">
+                  <div class="hub-card-title-row">
+                    <span class="hub-card-title">Story Tasks (Audio)</span>
+                    <span class="hub-card-badge story-badge"><span id="adminHubCountStory">0</span> Audio</span>
+                  </div>
+                  <div class="hub-card-sub">Complete 3 Audio + 3 Video &rarr; 5 Silver Coins</div>
+                </div>
+              </div>
+              <div class="hub-card-right">
+                <span class="hub-card-story-pill">🎧 AUDIO</span>
+                <span class="hub-card-arrow story-arrow">Open &rarr;</span>
+              </div>
+            </div>
+
+            <!-- 9. Video Tasks Card -->
+            <div class="task-hub-card hub-card-video" id="adminHubCardVideo" onclick="openAdminTaskCategoryPage('video')" role="button" tabindex="0" title="Click to manage Video Tasks">
+              <div class="hub-card-left">
+                <div class="hub-card-icon-wrap video-glow">
+                  <img src="../../assets/stickers/sticker-video.png" alt="Video" style="width:40px;height:40px;object-fit:contain;display:block;pointer-events:none;" decoding="async" />
+                </div>
+                <div class="hub-card-info">
+                  <div class="hub-card-title-row">
+                    <span class="hub-card-title">Video Tasks</span>
+                    <span class="hub-card-badge video-badge"><span id="adminHubCountVideo">0</span> Video</span>
+                  </div>
+                  <div class="hub-card-sub">Complete 3 Audio + 3 Video &rarr; 5 Silver Coins</div>
+                </div>
+              </div>
+              <div class="hub-card-right">
+                <span class="hub-card-video-pill">🎬 VIDEO</span>
+                <span class="hub-card-arrow video-arrow">Open &rarr;</span>
+              </div>
+            </div>
+
+          </div><!-- /#adminTaskCategoryHub -->
+
+          <!-- Dedicated Category Full Page View (Opens when any Category card is clicked) -->
+          <div class="task-category-page-view" id="adminTaskCategoryPageView" style="display: none;">
+            
+            <!-- Category Top Bar: Back Button on Left, Category Title & Task Count on Right -->
+            <div class="cat-page-top-bar" id="adminCatPageTopBar" style="margin-bottom: 0.5rem;">
+              <button type="button" class="cat-page-back-btn" onclick="closeAdminTaskCategoryPage()" aria-label="Back to All Categories">
+                <span class="cat-back-arrow">←</span>
+                <span class="cat-back-text">All Categories</span>
+              </button>
+              
+              <div class="cat-page-header-info" id="adminCatPageHeaderInfo" style="display: flex; align-items: center; gap: 6px;">
+                <span class="cat-page-header-icon" id="adminCatPageHeaderIcon">📋</span>
+                <span class="cat-page-header-title" id="adminCatPageHeaderTitle">Common Tasks</span>
+              </div>
+              
+              <div class="cat-page-header-actions">
+                <span class="cat-balance-pill" id="adminCatPageHeaderCount">0 Tasks</span>
+
+                <!-- Level-Wise Task Count Data Dropdown Card -->
+                <div class="admin-level-breakdown-card" id="adminLevelBreakdownCard" style="display: none;">
+                  <div class="level-breakdown-title">
+                    <span>📊 Level-Wise Breakdown</span>
+                    <span class="level-breakdown-close" onclick="toggleLevelBreakdown(false)">✕</span>
+                  </div>
+                  <div class="level-breakdown-list">
+                    <div class="level-breakdown-item active" id="filterLvlAll" onclick="filterByLevel('all')">
+                      <span class="lvl-label">All Levels</span>
+                      <span class="lvl-count" id="countLvlAll">0</span>
+                    </div>
+                    <div class="level-breakdown-item" id="filterLvl1" onclick="filterByLevel(1)">
+                      <span class="lvl-label">⭐ Level 1</span>
+                      <span class="lvl-count" id="countLvl1">0</span>
+                    </div>
+                    <div class="level-breakdown-item" id="filterLvl2" onclick="filterByLevel(2)">
+                      <span class="lvl-label">⭐ Level 2</span>
+                      <span class="lvl-count" id="countLvl2">0</span>
+                    </div>
+                    <div class="level-breakdown-item" id="filterLvl3" onclick="filterByLevel(3)">
+                      <span class="lvl-label">⭐ Level 3</span>
+                      <span class="lvl-count" id="countLvl3">0</span>
+                    </div>
+                    <div class="level-breakdown-item" id="filterLvl4" onclick="filterByLevel(4)">
+                      <span class="lvl-label">⭐ Level 4</span>
+                      <span class="lvl-count" id="countLvl4">0</span>
+                    </div>
+                    <div class="level-breakdown-item" id="filterLvl5" onclick="filterByLevel(5)">
+                      <span class="lvl-label">👑 Level 5</span>
+                      <span class="lvl-count" id="countLvl5">0</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Category pill switcher bar removed per user request -->
+
+            <!-- Inline Add Task Form (All fields optional — Popup Code, Verify Code, Reward Win, Save + Quiz MCQ JSON) -->
+            <div class="admin-event-card" id="inlineCategoryCreateCard" style="background: rgba(15, 23, 42, 0.92); border: 1.5px solid rgba(56, 189, 248, 0.4); border-radius: 14px; padding: 0.85rem; margin-bottom: 0.75rem;">
+              <form id="inlineCategoryTaskForm" onsubmit="handleSaveInlineCategoryTask(event); return false;" novalidate>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.65rem;">
+                  <span id="inlineCreateFormHeading" style="font-size: 0.88rem; font-weight: 900; color: #38bdf8;">➕ Add New Task</span>
+                  <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                    <button type="button" onclick="openUniversalBulkTaskPopup()" class="btn-ctrl-code" style="font-size: 0.7rem;" title="Add Multiple Tasks via Popup Code &amp; Verify Code">⚡ Bulk Add</button>
+                    <button type="button" onclick="handleAllEditTaskClick()" class="btn-ctrl-code" style="font-size: 0.7rem; border-color: rgba(250, 204, 21, 0.45); color: #fde047;" title="Edit Multiple Tasks at Once">✏️ Bulk Edit</button>
+                    <button type="button" onclick="deleteAllCategoryTasks()" class="btn-ctrl-code" style="font-size: 0.7rem; color: #fca5a5; border-color: rgba(248,113,113,0.45);" title="Delete all tasks in this category">🗑️ Delete All</button>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.55rem; margin-bottom: 0.55rem;">
+                  <div>
+                    <label class="admin-form-label" for="inlineTaskTitle" style="font-size: 0.66rem;">Task Title (Optional)</label>
+                    <input type="text" id="inlineTaskTitle" class="admin-form-input font-bold" placeholder="Webtask" />
+                  </div>
+                  <div>
+                    <label class="admin-form-label" for="inlineTaskUrl" style="font-size: 0.66rem;">Target URL / Link (Optional)</label>
+                    <input type="text" id="inlineTaskUrl" class="admin-form-input font-mono" placeholder="https://..." />
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.55rem; margin-bottom: 0.55rem;">
+                  <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
+                      <label class="admin-form-label" for="inlineTaskPopupCode" style="font-size: 0.66rem; color: #7dd3fc; margin: 0;">1. Popup Code</label>
+                      <button type="button" onclick="generatePopupSingleCode('inlineTaskPopupCode')" class="btn-ctrl-code" style="padding: 1px 6px; font-size: 0.66rem;">🎲</button>
+                    </div>
+                    <input type="text" id="inlineTaskPopupCode" class="admin-form-input font-mono font-bold" maxlength="6" placeholder="Auto 6-digit" style="color: #7dd3fc;" />
+                  </div>
+                  <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
+                      <label class="admin-form-label" for="inlineTaskVerifyCode" style="font-size: 0.66rem; color: #fde047; margin: 0;">2. Verify Code</label>
+                      <button type="button" onclick="generatePopupSingleCode('inlineTaskVerifyCode')" class="btn-ctrl-code" style="padding: 1px 6px; font-size: 0.66rem;">🎲</button>
+                    </div>
+                    <input type="text" id="inlineTaskVerifyCode" class="admin-form-input font-mono font-bold" maxlength="6" placeholder="Auto 6-digit" style="color: #fde047;" />
+                  </div>
+                  <div id="inlineTaskRewardWrap">
+                    <label class="admin-form-label" for="inlineTaskReward" id="inlineTaskRewardLabel" style="font-size: 0.66rem; color: #34d399;">Reward Coin / Win</label>
+                    <input type="number" id="inlineTaskReward" class="admin-form-input font-bold" min="0" value="50" style="color: #34d399;" />
+                  </div>
+                  <div id="inlineTaskCostWrap" style="display: none;">
+                    <label class="admin-form-label" for="inlineTaskCost" id="inlineTaskCostLabel" style="font-size: 0.66rem; color: #c084fc;">Unlock Cost</label>
+                    <input type="number" id="inlineTaskCost" class="admin-form-input font-bold" min="0" value="0" style="color: #c084fc;" />
+                  </div>
+                </div>
+
+                <!-- Quiz MCQ JSON Paste / Upload & Visual Editor Box (Shown automatically in Quiz tab) -->
+                <div id="inlineQuizJsonSection" style="display: none; background: rgba(16, 185, 129, 0.09); border: 1px solid rgba(52, 211, 153, 0.38); border-radius: 10px; padding: 0.65rem; margin-bottom: 0.6rem;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
+                    <label class="admin-form-label" for="inlineQuizMcqJson" style="margin: 0; color: #6ee7b7; font-size: 0.68rem;">
+                      📄 Quiz MCQ JSON <span id="inlineQuizMcqCountBadge" style="background: rgba(16, 185, 129, 0.25); color: #a7f3d0; padding: 2px 7px; border-radius: 999px; font-size: 0.65rem; margin-left: 4px;">0 MCQs</span>
+                    </label>
+                    <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
+                      <label for="inlineQuizJsonFile" class="btn-ctrl-code" style="cursor: pointer; margin: 0; font-size: 0.68rem;">📁 Upload .json</label>
+                      <input type="file" id="inlineQuizJsonFile" accept=".json,application/json" style="display: none;" onchange="handleInlineQuizJsonUpload(event, false)" />
+                      <label for="inlineQuizJsonAppendFile" class="btn-ctrl-code" style="cursor: pointer; margin: 0; font-size: 0.68rem; border-color: rgba(52, 211, 153, 0.5); color: #6ee7b7;" title="Add questions from JSON file onto existing questions">➕ Append .json</label>
+                      <input type="file" id="inlineQuizJsonAppendFile" accept=".json,application/json" style="display: none;" onchange="handleInlineQuizJsonUpload(event, true)" />
+                      <button type="button" onclick="loadSampleInlineQuizJson()" class="btn-ctrl-code" style="font-size: 0.68rem;">✨ Sample</button>
+                      <button type="button" onclick="addQuizMcqRow('inline')" class="btn-ctrl-code" style="font-size: 0.68rem; border-color: rgba(52, 211, 153, 0.5); color: #6ee7b7;">➕ Add Q</button>
+                      <button type="button" onclick="loadSavedQuizBankToEditor()" class="btn-ctrl-code" style="font-size: 0.68rem; border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc;">📥 Load Bank (<span id="inlineQuizBankSavedCount">0</span>)</button>
+                      <button type="button" onclick="clearQuizMcqEditor('inline')" class="btn-ctrl-code" style="font-size: 0.68rem; color: #fca5a5;">🗑️ Clear</button>
+                    </div>
+                  </div>
+                  <textarea id="inlineQuizMcqJson" class="admin-form-input font-mono" rows="4" oninput="onQuizJsonTextareaInput('inline')" placeholder='Paste JSON here or upload .json file: [{"question":"What is 2+2?","options":["3","4","5","6"],"correctIndex":1}]' style="font-size: 0.72rem; line-height: 1.35;"></textarea>
+
+                  <!-- Live Visual MCQ Question Editor -->
+                  <div id="inlineQuizVisualEditor" style="margin-top: 0.55rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 360px; overflow-y: auto;"></div>
+
+                  <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.5rem;">
+                    <button type="button" onclick="saveQuizBankFromInlineEditor()" class="btn-ctrl-code" style="flex: 1; min-width: 170px; padding: 0.45rem 0.7rem; font-size: 0.72rem; font-weight: 800; background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7;">☁️ Save Questions to Quiz Bank (Users)</button>
+                  </div>
+                </div>
+
+                <button type="button" id="btnSaveInlineCategoryTask" onclick="handleSaveInlineCategoryTask(event)" class="btn-admin-modal-submit" style="width: 100%; padding: 0.6rem 1rem; font-size: 0.82rem;">💾 Save</button>
+              </form>
+            </div>
+
+            <!-- Task List & Category Progress Banner removed per user request -->
+            <!-- Dynamically Populated Tasks List for this Category -->
+            <div class="admin-tasks-container" id="adminTasksList">
+              <!-- Dynamically populated -->
+            </div>
+
+            <!-- Hidden Legacy Filter Elements for Full Backward Compatibility -->
+            <div style="display: none;" id="adminTaskFilterTabs">
+              <button type="button" id="btnFilterCatAll" onclick="filterAdminTasksCategory('all')"><span id="countAdminFilterAll">0</span></button>
+              <button type="button" id="btnFilterCatSimple" onclick="filterAdminTasksCategory('simple')"><span id="countAdminFilterSimple">0</span></button>
+              <button type="button" id="btnFilterCatPremium" onclick="filterAdminTasksCategory('premium')"><span id="countAdminFilterPremium">0</span></button>
+              <button type="button" id="btnFilterCatPro" onclick="filterAdminTasksCategory('pro')"><span id="countAdminFilterPro">0</span></button>
+            </div>
+
+          </div><!-- /#adminTaskCategoryPageView -->
+
+          <!-- Dedicated All-Tasks Full-Page Editor (Opens as full page, never stacked under Quiz) -->
+          <div class="task-category-page-view" id="adminAllTasksEditorPageView" style="display: none;">
+            <div class="cat-page-top-bar" id="adminAllEditorTopBar" style="margin-bottom: 0.55rem;">
+              <button type="button" class="cat-page-back-btn" onclick="closeAdminAllTasksEditorPage()" aria-label="Back to Category Tasks">
+                <span class="cat-back-arrow">←</span>
+                <span class="cat-back-text">Back</span>
+              </button>
+              <div class="cat-page-header-info">
+                <span class="cat-page-header-icon" id="allTasksEditorHeaderIcon">✏️</span>
+                <span class="cat-page-header-title" id="allTasksEditorHeaderTitle" style="color:#38bdf8;">Common Task Editor</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                <button type="button" onclick="closeAdminTaskCategoryPage()" title="Back to Categories Hub" style="padding:6px 9px;border-radius:999px;border:1px solid rgba(148,163,184,0.35);background:rgba(15,23,42,0.85);color:#cbd5e1;font-weight:800;font-size:0.7rem;cursor:pointer;">🏠 Hub</button>
+                <button type="button" id="btnSaveAllTasksTop" onclick="saveAllTasksFromEditor()" style="padding:6px 11px;border-radius:999px;border:none;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:900;font-size:0.72rem;cursor:pointer;">Save All ✓</button>
+              </div>
+            </div>
+
+            <!-- Editor category pill bar & progress banner removed per user request -->
+
+            <!-- Quick Editor Actions Bar -->
+            <div class="cat-page-action-menu" style="margin-top:0;margin-bottom:0.65rem;">
+              <button type="button" class="btn-cat-menu btn-cat-add" onclick="openUniversalBulkTaskPopup()">
+                <span>⚡ Bulk Add</span>
+              </button>
+              <button type="button" class="btn-cat-menu btn-cat-restart" onclick="toggleAllEditorTasksActive(true)">
+                <span>▶️ Activate All</span>
+              </button>
+              <button type="button" class="btn-cat-menu btn-cat-edit-all" onclick="autoFillEditorRandomCodes()">
+                <span>🎲 Auto Codes</span>
+              </button>
+              <button type="button" class="btn-cat-menu btn-cat-delete" onclick="toggleAllEditorTasksActive(false)">
+                <span>⏸️ Pause All</span>
+              </button>
+            </div>
+
+            <!-- Batch Edit Multiple Tasks Panel -->
+            <div id="bulkBatchEditCard" style="background: rgba(15, 23, 42, 0.92); border: 1.5px solid rgba(250, 204, 21, 0.35); border-radius: 12px; padding: 0.7rem; margin-bottom: 0.7rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:0.5rem;">
+                <span style="font-size:0.78rem;font-weight:900;color:#fde047;">✏️ Bulk Edit Multiple Tasks <span id="bulkEditSelectedCountBadge" style="background:rgba(250,204,21,0.18);color:#fde047;padding:2px 7px;border-radius:999px;font-size:0.66rem;margin-left:4px;">0 Selected (All)</span></span>
+                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                  <button type="button" onclick="toggleSelectAllEditorTasks(true)" class="btn-ctrl-code" style="font-size:0.66rem;padding:2px 7px;">☑️ Select All</button>
+                  <button type="button" onclick="toggleSelectAllEditorTasks(false)" class="btn-ctrl-code" style="font-size:0.66rem;padding:2px 7px;">Clear Sel</button>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:0.5rem;margin-bottom:0.5rem;">
+                <div>
+                  <label class="admin-form-label" for="bulkEditTitle" style="font-size:0.64rem;">Batch Title (Optional)</label>
+                  <input type="text" id="bulkEditTitle" class="admin-form-input font-bold" placeholder="Keep existing or Webtask" style="font-size:0.74rem;padding:5px 7px;" />
+                </div>
+                <div id="bulkEditRewardWrap">
+                  <label class="admin-form-label" for="bulkEditReward" id="bulkEditRewardLabel" style="font-size:0.64rem;color:#34d399;">Batch Reward Win</label>
+                  <input type="number" id="bulkEditReward" class="admin-form-input font-bold" min="0" placeholder="Keep existing" style="font-size:0.74rem;padding:5px 7px;color:#34d399;" />
+                </div>
+                <div>
+                  <label class="admin-form-label" for="bulkEditUrls" style="font-size:0.64rem;">Batch URLs (1/line, Optional)</label>
+                  <textarea id="bulkEditUrls" class="admin-form-input font-mono" rows="2" placeholder="https://..." style="font-size:0.7rem;padding:4px 7px;resize:vertical;"></textarea>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:0.5rem;margin-bottom:0.55rem;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                    <label class="admin-form-label" for="bulkEditPopupCodes" style="font-size:0.64rem;color:#7dd3fc;margin:0;">Multiple Popup Codes (1/line)</label>
+                    <button type="button" onclick="autoFillBatchEditCodes('bulkEditPopupCodes')" class="btn-ctrl-code" style="font-size:0.64rem;padding:1px 6px;">🎲 Auto</button>
+                  </div>
+                  <textarea id="bulkEditPopupCodes" class="admin-form-input font-mono font-bold" rows="2" placeholder="Paste unlimited 6-digit codes..." style="font-size:0.74rem;color:#7dd3fc;padding:4px 7px;resize:vertical;"></textarea>
+                </div>
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                    <label class="admin-form-label" for="bulkEditVerifyCodes" style="font-size:0.64rem;color:#fde047;margin:0;">Multiple Verify Codes (1/line)</label>
+                    <button type="button" onclick="autoFillBatchEditCodes('bulkEditVerifyCodes')" class="btn-ctrl-code" style="font-size:0.64rem;padding:1px 6px;">🎲 Auto</button>
+                  </div>
+                  <textarea id="bulkEditVerifyCodes" class="admin-form-input font-mono font-bold" rows="2" placeholder="Paste unlimited 6-digit codes..." style="font-size:0.74rem;color:#fde047;padding:4px 7px;resize:vertical;"></textarea>
+                </div>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" onclick="applyBatchEditsToEditorRows(false)" class="btn-ctrl-code" style="flex:1;min-width:150px;padding:0.45rem;font-size:0.72rem;font-weight:800;border-color:rgba(250,204,21,0.5);color:#fde047;">⚡ Apply to Tasks Below</button>
+                <button type="button" onclick="applyBatchEditsToEditorRows(true)" class="btn-admin-modal-submit" style="flex:1;min-width:170px;padding:0.45rem;font-size:0.74rem;">💾 Apply &amp; Save to Firebase ✓</button>
+              </div>
+            </div>
+
+            <div id="adminAllTasksEditorList" style="display:flex;flex-direction:column;gap:0.7rem;margin-bottom:0.85rem;"></div>
+            <button type="button" id="btnSaveAllTasksEditor" onclick="saveAllTasksFromEditor()" class="btn-admin-modal-submit" style="width:100%;padding:0.75rem;font-size:0.86rem;">💾 Save All Edited Tasks ✓</button>
+          </div><!-- /#adminAllTasksEditorPageView -->
+
+          <!-- ========================================================
+               SLIDE-UP POPUP MODAL (ANIMATES DOWN-TO-UP UPPER TO MENU)
+               ======================================================== -->
+          <div class="admin-slideup-modal-overlay" id="adminCategoryTaskModalOverlay" style="display: none;" onclick="handleSlideUpModalBackdropClick(event)">
+            <div class="admin-slideup-modal-card" onclick="event.stopPropagation()">
+              <div class="slideup-drag-handle"></div>
+
+              <div class="slideup-modal-header">
+                <h3 class="slideup-modal-title" id="slideUpModalTitle">
+                  <span id="slideUpModalIcon">📋</span> <span id="slideUpModalHeading">Add Task</span>
+                </h3>
+                <button type="button" class="slideup-modal-close" onclick="closeCategoryTaskPopup()" title="Close" aria-label="Close">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="slideup-modal-body">
+
+                <!-- Optional Task Selector for Edit Mode (Active when editing existing tasks) -->
+                <div id="slideUpEditTaskSelectorRow" style="display: none; margin-bottom: 0.85rem; background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 12px; padding: 0.65rem 0.85rem;">
+                  <label for="slideUpTaskSelectDropdown" style="font-size: 0.75rem; font-weight: 800; color: #38bdf8; display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">
+                    <span>✏️ Select Task to Edit:</span>
+                  </label>
+                  <select id="slideUpTaskSelectDropdown" class="admin-form-input font-bold" onchange="openEditTaskModal(this.value)">
+                  </select>
+                </div>
+
+                <!-- Shared User Popup Link & Code Option (Applies to All Task Forms) -->
+                <div id="popupSharedPopupLinkWrap" style="margin-bottom: 0.75rem; background: rgba(14, 165, 233, 0.1); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 0.6rem 0.75rem;">
+                  <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 0.78rem; font-weight: 800; color: #bae6fd;">
+                    <input type="checkbox" id="popupSharedOpenInPopup" checked style="accent-color: #38bdf8; width: 16px; height: 16px;">
+                    <span>🪟 Open Link in User Popup</span>
+                  </label>
+                  <div style="margin-top: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <label class="admin-form-label" for="popupSharedPopupCode" style="margin-bottom: 0; color: #7dd3fc;">1. Popup Code (6-Digit — Shown in User Popup) *</label>
+                      <button type="button" onclick="generatePopupSingleCode('popupSharedPopupCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
+                    </div>
+                    <input type="text" id="popupSharedPopupCode" class="admin-form-input font-mono font-bold" maxlength="6" placeholder="e.g. 123456" style="font-size: 0.84rem; padding: 6px 8px; color: #fde047;" />
+                  </div>
+                  <input type="text" id="popupSharedPopupMessage" class="admin-form-input" placeholder="Popup instruction (e.g. Copy popup code &amp; enter verification code)" style="margin-top: 6px; font-size: 0.72rem; padding: 5px 8px;" />
+                </div>
+
+                <!-- 0. UNIVERSAL BULK MULTI-TASK FORM (ALL CATEGORIES: UNLIMITED POPUP CODES & VERIFY CODES) -->
+                <form id="popupFormUniversalBulk" style="display: none;" onsubmit="handleSaveUniversalBulkTasks(event); return false;" novalidate>
+                  <div style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 0.5rem 0.7rem; font-size: 0.74rem; color: #bae6fd; font-weight: 800; margin-bottom: 0.65rem;">
+                    ⚡ Bulk Add Multiple Tasks (<span id="bulkMultiCatLabel">Common</span>) &bull; Unlimited Popup Codes &amp; Verify Codes (1 per line)
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.5rem; margin-bottom: 0.6rem;">
+                    <div>
+                      <label class="admin-form-label" for="bulkMultiCategorySelect" style="font-size: 0.66rem; color: #7dd3fc;">Category Tab</label>
+                      <select id="bulkMultiCategorySelect" class="admin-form-input font-bold" onchange="syncUniversalBulkCategoryUI(this.value)" style="font-size: 0.76rem; color: #7dd3fc;">
+                        <option value="common">🎟️ Common (Tickets)</option>
+                        <option value="simple">🪙 Coin Tasks (Coins)</option>
+                        <option value="diamond">💎 Diamond Tasks (Diamonds)</option>
+                        <option value="premium">⭐ Star Tasks (Stars)</option>
+                        <option value="pro">👑 Pro Tasks (Stars Win)</option>
+                        <option value="ultra">⚡ Ultra Tasks (Stars)</option>
+                        <option value="quiz">🧠 Quiz Tasks</option>
+                        <option value="story">🎧 Story Tasks (No Reward)</option>
+                        <option value="video">🎬 Video Tasks (No Reward)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="admin-form-label" for="bulkMultiBaseTitle" style="font-size: 0.66rem;">Base Title (Optional)</label>
+                      <input type="text" id="bulkMultiBaseTitle" class="admin-form-input font-bold" placeholder="Webtask" oninput="updateUniversalBulkSummary()" />
+                    </div>
+                    <div id="bulkMultiRewardWrap">
+                      <label class="admin-form-label" for="bulkMultiReward" id="bulkMultiRewardLabel" style="font-size: 0.66rem; color: #34d399;">Reward Win</label>
+                      <input type="number" id="bulkMultiReward" class="admin-form-input font-bold" min="0" value="50" style="color: #34d399;" />
+                    </div>
+                    <div id="bulkMultiCostWrap" style="display: none;">
+                      <label class="admin-form-label" for="bulkMultiCost" id="bulkMultiCostLabel" style="font-size: 0.66rem; color: #c084fc;">Unlock Cost</label>
+                      <input type="number" id="bulkMultiCost" class="admin-form-input font-bold" min="0" value="0" style="color: #c084fc;" />
+                    </div>
+                  </div>
+
+                  <div class="admin-form-group" style="margin-bottom: 0.6rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px; flex-wrap: wrap;">
+                      <label class="admin-form-label" for="bulkMultiUrls" style="margin-bottom: 0; font-size: 0.66rem;">Target URLs / Links (1 per line — Optional)</label>
+                      <div style="display: flex; align-items: center; gap: 6px;">
+                        <label for="bulkMultiAutoCount" style="font-size: 0.64rem; color: #94a3b8; font-weight: 800;">Auto Qty:</label>
+                        <input type="number" id="bulkMultiAutoCount" min="1" placeholder="Auto" class="admin-form-input font-bold" style="width: 68px; padding: 2px 6px; font-size: 0.7rem; text-align: center;" title="Enter any number (e.g. 50, 200, 1000) to auto-generate unlimited codes" />
+                        <span class="count-badge" id="badgeBulkMultiUrls" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">0 Links</span>
+                      </div>
+                    </div>
+                    <textarea id="bulkMultiUrls" class="admin-form-input font-mono" rows="3" placeholder="https://example.com/1&#10;https://example.com/2" oninput="updateUniversalBulkSummary()" style="font-size: 0.76rem; resize: vertical;"></textarea>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.6rem; margin-bottom: 0.6rem;">
+                    <div class="admin-form-group" style="margin-bottom: 0;">
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <label class="admin-form-label" for="bulkMultiPopupCodes" style="margin-bottom: 0; font-size: 0.66rem; color: #7dd3fc;">1. Unlimited Popup Codes <span id="badgeBulkMultiPopup" style="color:#bae6fd;">(0)</span></label>
+                        <button type="button" onclick="autoFillUniversalBulkCodes('bulkMultiPopupCodes')" class="btn-ctrl-code" style="font-size: 0.66rem; padding: 2px 6px;">🎲 Auto</button>
+                      </div>
+                      <textarea id="bulkMultiPopupCodes" class="admin-form-input font-mono font-bold" rows="5" placeholder="Paste unlimited 6-digit popup codes (1 per line)&#10;112233&#10;445566" oninput="updateUniversalBulkSummary()" style="font-size: 0.78rem; color: #7dd3fc; resize: vertical;"></textarea>
+                    </div>
+                    <div class="admin-form-group" style="margin-bottom: 0;">
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <label class="admin-form-label" for="bulkMultiVerifyCodes" style="margin-bottom: 0; font-size: 0.66rem; color: #fde047;">2. Unlimited Verify Codes <span id="badgeBulkMultiVerify" style="color:#fef08a;">(0)</span></label>
+                        <button type="button" onclick="autoFillUniversalBulkCodes('bulkMultiVerifyCodes')" class="btn-ctrl-code" style="font-size: 0.66rem; padding: 2px 6px;">🎲 Auto</button>
+                      </div>
+                      <textarea id="bulkMultiVerifyCodes" class="admin-form-input font-mono font-bold" rows="5" placeholder="Paste unlimited 6-digit verify codes (1 per line)&#10;778899&#10;990011" oninput="updateUniversalBulkSummary()" style="font-size: 0.78rem; color: #fde047; resize: vertical;"></textarea>
+                    </div>
+                  </div>
+
+                  <div style="background: rgba(16, 185, 129, 0.1); border: 1px dashed rgba(52, 211, 153, 0.45); border-radius: 10px; padding: 0.5rem 0.75rem; font-size: 0.75rem; color: #6ee7b7; margin-bottom: 0.75rem;">
+                    <span id="bulkMultiSummaryText">Ready to add 1 task</span>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                      <button type="button" class="btn-ctrl-code" onclick="openAddCategoryTaskPopup()">📝 Single Form</button>
+                      <button type="button" class="btn-ctrl-code" onclick="closeCategoryTaskPopup(); handleAllEditTaskClick();" style="color: #fde047; border-color: rgba(250, 204, 21, 0.45);">✏️ Bulk Edit</button>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <button type="button" class="btn-admin-modal-cancel" onclick="closeCategoryTaskPopup()">Cancel</button>
+                      <button type="button" onclick="handleSaveUniversalBulkTasks(event)" class="btn-admin-modal-submit" id="btnSaveUniversalBulk">💾 Save</button>
+                    </div>
+                  </div>
+                </form>
+
+                <!-- 1. COMMON TASK POPUP FORM (NO LEVEL SELECTOR) -->
+                <form id="popupFormCommon" style="display: none;" onsubmit="handleSavePopupCommonTask(event); return false;" novalidate>
+                  <input type="hidden" id="popupCommonEditId" value="" />
+                  <input type="hidden" id="popupCommonCreationMode" value="single" />
+
+                  <!-- Mode Switcher: Single vs Multiple Links Bulk -->
+                  <div class="admin-mode-tabs" style="margin-bottom: 0.85rem;">
+                    <button type="button" class="admin-mode-tab-btn active" id="btnCommonModeSingle" onclick="switchPopupCommonMode('single')">
+                      <span>Single Task</span>
+                    </button>
+                    <button type="button" class="admin-mode-tab-btn" id="btnCommonModeBulk" onclick="switchPopupCommonMode('bulk')">
+                      <span>⚡ Multiple Links &amp; Codes (Bulk)</span>
+                    </button>
+                  </div>
+
+                  <!-- Task Title -->
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupCommonTitle" id="lblPopupCommonTitle">Task Title *</label>
+                    <input type="text" id="popupCommonTitle" class="admin-form-input font-bold" value="Webtask" oninput="updatePopupCommonBulkCounter()" />
+                  </div>
+
+                  <!-- Single URL Group -->
+                  <div class="admin-form-group" id="groupCommonSingleUrl">
+                    <label class="admin-form-label" for="popupCommonUrl">Target URL / Link *</label>
+                    <input type="url" id="popupCommonUrl" class="admin-form-input font-mono" placeholder="https://..." />
+                  </div>
+
+                  <!-- Multiple URLs Group (Bulk) -->
+                  <div class="admin-form-group" id="groupCommonBulkUrls" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <label class="admin-form-label" for="popupCommonBulkUrls" style="margin-bottom: 0;">Multiple Target URLs (1 per line) *</label>
+                      <span class="count-badge" id="badgeCommonBulkUrls" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">0 Links</span>
+                    </div>
+                    <textarea id="popupCommonBulkUrls" class="admin-form-input font-mono" rows="3" placeholder="https://youtube.com/1&#10;https://youtube.com/2" oninput="updatePopupCommonBulkCounter()" style="resize: vertical; min-height: 75px; font-size: 0.8rem;"></textarea>
+                  </div>
+
+                  <!-- Ticket Reward (Ticket Cost & Waiting Timer Removed, Winning 50 Tickets Default) -->
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupCommonRewardTickets">Winning Reward (🎟️ Tickets) *</label>
+                    <input type="number" id="popupCommonRewardTickets" class="admin-form-input font-bold" value="50" min="1" style="color: #c084fc; font-size: 1.05rem;" />
+                  </div>
+
+                  <!-- Single Code Group -->
+                  <div class="admin-form-group" id="groupCommonSingleCode">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <label class="admin-form-label" for="popupCommonCode" style="margin-bottom: 0;">6-Digit Verification Code *</label>
+                      <button type="button" onclick="generatePopupSingleCode('popupCommonCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
+                    </div>
+                    <input type="text" id="popupCommonCode" class="admin-form-input font-mono font-bold" maxlength="6" value="583921" />
+                  </div>
+
+                  <!-- Bulk Codes Group -->
+                  <div class="admin-form-group" id="groupCommonBulkCodes" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <label class="admin-form-label" for="popupCommonBulkCodes" style="margin-bottom: 0;">6-Digit Codes (1 per line) *</label>
+                      <div style="display: flex; gap: 6px; align-items: center;">
+                        <span class="count-badge" id="badgeCommonBulkCodes" style="background: rgba(250, 204, 21, 0.15); color: #facc15;">0 Codes</span>
+                        <button type="button" onclick="autoGeneratePopupCommonBulkCodes()" class="btn-ctrl-code">🎲 Auto-Fill</button>
+                      </div>
+                    </div>
+                    <textarea id="popupCommonBulkCodes" class="admin-form-input font-mono font-bold" rows="3" placeholder="583921&#10;749201" oninput="updatePopupCommonBulkCounter()" style="resize: vertical; min-height: 75px; color: #facc15; font-size: 0.8rem;"></textarea>
+                  </div>
+
+                  <div id="boxCommonBulkSummary" style="display: none; background: rgba(56, 189, 248, 0.08); border: 1px dashed rgba(56, 189, 248, 0.4); border-radius: 10px; padding: 0.5rem 0.75rem; font-size: 0.75rem; color: #93c5fd; margin-bottom: 0.75rem;">
+                    <span id="textCommonBulkSummary">Ready to create 0 Common tasks</span>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
+                    <label style="font-size: 0.78rem; font-weight: 800; color: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                      <input type="checkbox" id="popupCommonActive" checked style="accent-color: #38bdf8; width: 16px; height: 16px;">
+                      <span>Active 🟢</span>
+                    </label>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <button type="button" class="btn-admin-modal-cancel" onclick="closeCategoryTaskPopup()">Cancel</button>
+                      <button type="button" onclick="handleSavePopupCommonTask(event)" class="btn-admin-modal-submit" id="btnSavePopupCommon">Save Common Task ✓</button>
+                    </div>
+                  </div>
+                </form>
+
+
+
+                <!-- 2. COIN TASK POPUP FORM -->
+                <form id="popupFormCoin" style="display: none;" onsubmit="handleSavePopupCoinTask(event); return false;" novalidate>
+                  <input type="hidden" id="popupCoinEditId" value="" />
+
+                  <!-- Level Selector 1 to 5 -->
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupCoinLevel">Task Level (1 to 5) *</label>
+                    <select id="popupCoinLevel" class="admin-form-input font-bold">
+                      <option value="1">⭐ Level 1</option>
+                      <option value="2">⭐ Level 2</option>
+                      <option value="3">⭐ Level 3</option>
+                      <option value="4">⭐ Level 4</option>
+                      <option value="5">👑 Level 5</option>
+                    </select>
+                  </div>
+
+                  <!-- Task Title (Default Webtask) -->
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupCoinTitle">Task Title *</label>
+                    <input type="text" id="popupCoinTitle" class="admin-form-input font-bold" value="Webtask" />
+                  </div>
+
+                  <!-- Target URL -->
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupCoinUrl">Target URL / Link *</label>
+                    <input type="url" id="popupCoinUrl" class="admin-form-input font-mono" placeholder="https://..." />
+                  </div>
+
+                  <!-- Costs & Rewards: Editable Currency & Cost -->
+                  <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                    <div class="admin-form-group" style="flex: 1; min-width: 110px;">
+                      <label class="admin-form-label" for="popupCoinUnlockCurrency">Unlock Currency *</label>
+                      <select id="popupCoinUnlockCurrency" class="admin-form-input font-bold">
+                        <option value="tickets">🎟️ Tickets</option>
+                        <option value="coins">🪙 Coins</option>
+                        <option value="stars">⭐ Stars</option>
+                        <option value="diamonds">💎 Diamonds</option>
+                      </select>
+                    </div>
+                    <div class="admin-form-group" style="flex: 1; min-width: 110px;">
+                      <label class="admin-form-label" for="popupCoinTicketCost">Unlock Cost *</label>
+                      <input type="number" id="popupCoinTicketCost" class="admin-form-input font-bold" value="100" min="0" style="color: #c084fc; font-size: 1.05rem;" />
+                    </div>
+                    <div class="admin-form-group" style="flex: 1; min-width: 120px;">
+                      <label class="admin-form-label" for="popupCoinRewardCoins">Winning Bounty (🪙) *</label>
+                      <input type="number" id="popupCoinRewardCoins" class="admin-form-input font-bold" value="150" min="1" style="color: #fbbf24; font-size: 1.05rem;" />
+                    </div>
+                  </div>
+
+                  <div class="admin-form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <label class="admin-form-label" for="popupCoinCode" style="margin-bottom: 0;">6-Digit Verification Code *</label>
+                      <button type="button" onclick="generatePopupSingleCode('popupCoinCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
+                    </div>
+                    <input type="text" id="popupCoinCode" class="admin-form-input font-mono font-bold" maxlength="6" value="193820" />
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
+                    <label style="font-size: 0.78rem; font-weight: 800; color: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                      <input type="checkbox" id="popupCoinActive" checked style="accent-color: #38bdf8; width: 16px; height: 16px;">
+                      <span>Active 🟢</span>
+                    </label>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <button type="button" class="btn-admin-modal-cancel" onclick="closeCategoryTaskPopup()">Cancel</button>
+                      <button type="button" onclick="handleSavePopupCoinTask(event)" class="btn-admin-modal-submit" id="btnSavePopupCoin">Save Coin Task ✓</button>
+                    </div>
+                  </div>
+                </form>
+
+
+
+                <!-- 3. STAR TASK POPUP FORM (VIP) -->
+                <form id="popupFormStar" style="display: none;" onsubmit="handleSavePopupStarTask(event); return false;" novalidate>
+                  <input type="hidden" id="popupStarEditId" value="" />
+
+                  <!-- Level Selector 1 to 5 -->
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupStarLevel">Task Level (1 to 5) *</label>
+                    <select id="popupStarLevel" class="admin-form-input font-bold" style="color: #facc15;">
+                      <option value="1">⭐ Level 1 (Default: 20 Stars Bounty)</option>
+                      <option value="2">⭐ Level 2</option>
+                      <option value="3">⭐ Level 3</option>
+                      <option value="4">⭐ Level 4</option>
+                      <option value="5">👑 Level 5</option>
+                    </select>
+                  </div>
+
+                  <!-- Diamonds to Unlock 1 Star Task -->
+                  <div class="admin-form-group" style="background: rgba(168, 85, 247, 0.14); border: 1.5px solid rgba(192, 132, 252, 0.45); border-radius: 12px; padding: 0.65rem 0.75rem;">
+                    <label class="admin-form-label" for="popupStarDiamondCost" style="color: #e9d5ff;">💎 Unlock Cost (Diamonds) *</label>
+                    <input type="number" id="popupStarDiamondCost" class="admin-form-input font-bold" value="1" min="0" style="color: #22d3ee; font-size: 1rem;" />
+                    <div style="font-size: 0.68rem; color: #cbd5e1; margin-top: 3px;">Players spend this many 💎 Diamonds to unlock this ⭐ Star Task (0 = Free).</div>
+                  </div>
+
+                  <!-- Task Title (Default Webtask) -->
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupStarTitle">Task Title *</label>
+                    <input type="text" id="popupStarTitle" class="admin-form-input font-bold" value="Webtask" />
+                  </div>
+
+                  <!-- Target URL -->
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupStarUrl">Target URL / Link *</label>
+                    <input type="url" id="popupStarUrl" class="admin-form-input font-mono" placeholder="https://..." />
+                  </div>
+
+                  <!-- Winning Stars Only (Timer & Bonus Coins Removed) -->
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupStarRewardStars">Winning Stars (⭐) *</label>
+                    <input type="number" id="popupStarRewardStars" class="admin-form-input font-bold" value="20" min="1" style="color: #facc15; font-size: 1.05rem;" />
+                  </div>
+
+                  <div class="admin-form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <label class="admin-form-label" for="popupStarCode" style="margin-bottom: 0;">6-Digit Verification Code *</label>
+                      <button type="button" onclick="generatePopupSingleCode('popupStarCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
+                    </div>
+                    <input type="text" id="popupStarCode" class="admin-form-input font-mono font-bold" maxlength="6" value="829103" />
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
+                    <label style="font-size: 0.78rem; font-weight: 800; color: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                      <input type="checkbox" id="popupStarActive" checked style="accent-color: #a855f7; width: 16px; height: 16px;">
+                      <span>Active 🟢</span>
+                    </label>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <button type="button" class="btn-admin-modal-cancel" onclick="closeCategoryTaskPopup()">Cancel</button>
+                      <button type="button" onclick="handleSavePopupStarTask(event)" class="btn-admin-modal-submit" id="btnSavePopupStar" style="background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);">Save Star Task ✓</button>
+                    </div>
+                  </div>
+                </form>
+
+
+
+                <!-- 4. PRO TASK POPUP FORM (3-TASK PACKAGE BUILDER) -->
+                <form id="popupFormPro" style="display: none;" onsubmit="handleSavePopupProPackage(event); return false;" novalidate>
+                  <input type="hidden" id="popupProEditId" value="" />
+
+                  <!-- Package Global Settings: Editable Currency, Total Group Cost & Reward -->
+                  <div style="background: rgba(15, 23, 42, 0.75); border: 1.5px solid rgba(52, 211, 153, 0.35); border-radius: 12px; padding: 0.75rem; margin-bottom: 0.75rem;">
+                    <div style="font-weight: 900; font-size: 0.82rem; color: #34d399; margin-bottom: 0.45rem;">💎 Pro 3-Task Group Settings (Shared Unlock &amp; Timer)</div>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                      <div class="admin-form-group" style="flex: 1; min-width: 105px; margin-bottom: 0;">
+                        <label class="admin-form-label" for="popupProCostCurrency">Currency *</label>
+                        <select id="popupProCostCurrency" class="admin-form-input font-bold">
+                          <option value="coins">🪙 Coins</option>
+                          <option value="tickets">🎟️ Tickets</option>
+                          <option value="stars">⭐ Stars</option>
+                          <option value="diamonds">💎 Diamonds</option>
+                        </select>
+                      </div>
+                      <div class="admin-form-group" style="flex: 1; min-width: 110px; margin-bottom: 0;">
+                        <label class="admin-form-label" for="popupProPackageCoinCost">Group Cost *</label>
+                        <input type="number" id="popupProPackageCoinCost" class="admin-form-input font-bold" value="5000" min="0" style="color: #fbbf24; font-size: 1.05rem;" />
+                      </div>
+                      <div class="admin-form-group" style="flex: 1; min-width: 110px; margin-bottom: 0;">
+                        <label class="admin-form-label" for="popupProRewardStars">Total Bounty (⭐)</label>
+                        <input type="number" id="popupProRewardStars" class="admin-form-input font-bold" value="1000" min="0" style="color: #facc15; font-size: 1.05rem;" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Event Time Upload & Live Countdown Timing -->
+                  <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 0.75rem; margin-bottom: 0.75rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
+                      <span style="font-weight: 800; font-size: 0.8rem; color: #38bdf8;">⏱️ Event Upload &amp; Live Timer</span>
+                      <span id="popupProTimerPreviewBadge" class="count-badge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">⏱️ Active Event</span>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                      <div style="flex: 1; min-width: 140px;">
+                        <label class="admin-form-label" for="popupProStartTime">Event Start Time *</label>
+                        <input type="datetime-local" id="popupProStartTime" class="admin-form-input font-mono" onchange="updateProEventStatusPreview()" />
+                      </div>
+                      <div style="flex: 1; min-width: 140px;">
+                        <label class="admin-form-label" for="popupProEndTime">Event Ending Time *</label>
+                        <input type="datetime-local" id="popupProEndTime" class="admin-form-input font-mono" onchange="updateProEventStatusPreview()" />
+                      </div>
+                    </div>
+                    <div style="display: flex; gap: 0.35rem; margin-top: 0.4rem;">
+                      <button type="button" class="btn-ctrl-code" onclick="setProEventDurationHours(24)">+24 Hours</button>
+                      <button type="button" class="btn-ctrl-code" onclick="setProEventDurationHours(48)">+48 Hours</button>
+                      <button type="button" class="btn-ctrl-code" onclick="setProEventDurationHours(72)">+3 Days</button>
+                      <button type="button" class="btn-ctrl-code" onclick="setProEventDurationHours(168)">+7 Days</button>
+                    </div>
+                  </div>
+
+                  <!-- 3 Links & 3 Codes -->
+                  <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                    <!-- Link 1 & Code 1 -->
+                    <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: 10px; padding: 0.65rem;">
+                      <div style="font-weight: 800; font-size: 0.78rem; color: #34d399; margin-bottom: 0.35rem;">Task 1 of 3 (Webtask 1)</div>
+                      <div style="display: flex; gap: 0.4rem; margin-bottom: 0.35rem;">
+                        <input type="text" id="popupProTask1Title" class="admin-form-input font-bold" value="Webtask 1" placeholder="Title" style="flex: 2;">
+                        <input type="text" id="popupProTask1Code" class="admin-form-input font-mono font-bold" value="583921" placeholder="Code 1" maxlength="6" style="flex: 1; color: #facc15;">
+                        <button type="button" onclick="generatePopupSingleCode('popupProTask1Code')" class="btn-ctrl-code">🎲</button>
+                      </div>
+                      <input type="url" id="popupProTask1Url" class="admin-form-input font-mono" value="https://youtube.com/" placeholder="Target Link 1">
+                    </div>
+
+                    <!-- Link 2 & Code 2 -->
+                    <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: 10px; padding: 0.65rem;">
+                      <div style="font-weight: 800; font-size: 0.78rem; color: #34d399; margin-bottom: 0.35rem;">Task 2 of 3 (Webtask 2)</div>
+                      <div style="display: flex; gap: 0.4rem; margin-bottom: 0.35rem;">
+                        <input type="text" id="popupProTask2Title" class="admin-form-input font-bold" value="Webtask 2" placeholder="Title" style="flex: 2;">
+                        <input type="text" id="popupProTask2Code" class="admin-form-input font-mono font-bold" value="749201" placeholder="Code 2" maxlength="6" style="flex: 1; color: #facc15;">
+                        <button type="button" onclick="generatePopupSingleCode('popupProTask2Code')" class="btn-ctrl-code">🎲</button>
+                      </div>
+                      <input type="url" id="popupProTask2Url" class="admin-form-input font-mono" value="https://telegram.org/" placeholder="Target Link 2">
+                    </div>
+
+                    <!-- Link 3 & Code 3 -->
+                    <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: 10px; padding: 0.65rem;">
+                      <div style="font-weight: 800; font-size: 0.78rem; color: #34d399; margin-bottom: 0.35rem;">Task 3 of 3 (Webtask 3)</div>
+                      <div style="display: flex; gap: 0.4rem; margin-bottom: 0.35rem;">
+                        <input type="text" id="popupProTask3Title" class="admin-form-input font-bold" value="Webtask 3" placeholder="Title" style="flex: 2;">
+                        <input type="text" id="popupProTask3Code" class="admin-form-input font-mono font-bold" value="382910" placeholder="Code 3" maxlength="6" style="flex: 1; color: #facc15;">
+                        <button type="button" onclick="generatePopupSingleCode('popupProTask3Code')" class="btn-ctrl-code">🎲</button>
+                      </div>
+                      <input type="url" id="popupProTask3Url" class="admin-form-input font-mono" value="https://google.com/" placeholder="Target Link 3">
+                    </div>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+                    <label style="font-size: 0.78rem; font-weight: 800; color: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                      <input type="checkbox" id="popupProActive" checked style="accent-color: #10b981; width: 16px; height: 16px;">
+                      <span>Active 🟢</span>
+                    </label>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <button type="button" class="btn-admin-modal-cancel" onclick="closeCategoryTaskPopup()">Cancel</button>
+                      <button type="button" onclick="handleSavePopupProPackage(event)" class="btn-admin-modal-submit" id="btnSavePopupPro" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">Save Pro Package ✓</button>
+                    </div>
+                  </div>
+                </form>
+
+
+
+                <!-- 5. ULTRA TASK POPUP FORM (FIXED 1000 STAR UNLOCK • FIXED 2000 STAR REWARD • 24H AUTO-REMOVE ON UNLOCK) -->
+                <form id="popupFormUltra" style="display: none;" onsubmit="handleSavePopupUltraTask(event); return false;" novalidate>
+                  <input type="hidden" id="popupUltraEditId" value="" />
+
+                  <!-- Task Title -->
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupUltraTitle">Task Title *</label>
+                    <input type="text" id="popupUltraTitle" class="admin-form-input font-bold" value="Webtask" />
+                  </div>
+
+                  <!-- Target URL -->
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupUltraUrl">Target URL / Link *</label>
+                    <input type="url" id="popupUltraUrl" class="admin-form-input font-mono" placeholder="https://..." />
+                  </div>
+
+                  <!-- Editable Unlock Cost & Reward Price (Stars) -->
+                  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.65rem;">
+                    <div class="admin-form-group" style="margin-bottom: 0;">
+                      <label class="admin-form-label" for="popupUltraStarCost">Unlock Cost (⭐ Stars) *</label>
+                      <input type="number" id="popupUltraStarCost" class="admin-form-input font-bold" value="1000" min="0" style="color: #fde047; font-size: 1rem;" />
+                    </div>
+                    <div class="admin-form-group" style="margin-bottom: 0;">
+                      <label class="admin-form-label" for="popupUltraRewardStars">Reward (⭐ Stars) *</label>
+                      <input type="number" id="popupUltraRewardStars" class="admin-form-input font-bold" value="2000" min="0" style="color: #34d399; font-size: 1rem;" />
+                    </div>
+                  </div>
+
+                  <div class="ultra-calc-pill" style="margin-bottom: 0.65rem;">
+                    <span>⏱️ Fixed 24h Timer (Starts on Unlock)</span>
+                    <span>Auto-Removes if Unfinished</span>
+                  </div>
+
+                  <div class="admin-form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <label class="admin-form-label" for="popupUltraCode" style="margin-bottom: 0;">6-Digit Verification Code *</label>
+                      <button type="button" onclick="generatePopupSingleCode('popupUltraCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
+                    </div>
+                    <input type="text" id="popupUltraCode" class="admin-form-input font-mono font-bold" maxlength="6" value="992812" />
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
+                    <label style="font-size: 0.78rem; font-weight: 800; color: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                      <input type="checkbox" id="popupUltraActive" checked style="accent-color: #d946ef; width: 16px; height: 16px;">
+                      <span>Active 🟢</span>
+                    </label>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <button type="button" class="btn-admin-modal-cancel" onclick="closeCategoryTaskPopup()">Cancel</button>
+                      <button type="button" onclick="handleSavePopupUltraTask(event)" class="btn-admin-modal-submit" id="btnSavePopupUltra" style="background: linear-gradient(135deg, #d946ef 0%, #a21caf 100%);">Save Ultra Task ✓</button>
+                    </div>
+                  </div>
+                </form>
+
+                <!-- 6. QUIZ TASK POPUP FORM (NO REWARD • 2-STEP UNLOCK: STEP 1 COMMON TARGET -> STEP 2 DIAMOND COST) -->
+                <form id="popupFormQuiz" style="display: none;" onsubmit="handleSavePopupQuizTask(event); return false;" novalidate>
+                  <input type="hidden" id="popupQuizEditId" value="" />
+
+                  <!-- 1. Task name -->
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupQuizTitle">1. Task Name *</label>
+                    <input type="text" id="popupQuizTitle" class="admin-form-input font-bold" placeholder="Enter quiz task name" value="Quiz Mission" />
+                  </div>
+
+                  <!-- 2. Task link -->
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupQuizUrl">2. Task Link (URL) *</label>
+                    <input type="url" id="popupQuizUrl" class="admin-form-input font-mono" value="https://google.com/" placeholder="https://..." />
+                  </div>
+
+                  <!-- 3. Verification code -->
+                  <div class="admin-form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <label class="admin-form-label" for="popupQuizCode" style="margin-bottom: 0;">3. Verification Code (6-Digit) *</label>
+                      <button type="button" onclick="generatePopupSingleCode('popupQuizCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
+                    </div>
+                    <input type="text" id="popupQuizCode" class="admin-form-input font-mono font-bold" maxlength="6" value="482910" />
+                  </div>
+
+                  <!-- 4. Starting date and time & Timer duration -->
+                  <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                    <div class="admin-form-group" style="flex: 1.5; min-width: 170px;">
+                      <label class="admin-form-label" for="popupQuizStartTime">4. Starting Date &amp; Time *</label>
+                      <input type="datetime-local" id="popupQuizStartTime" class="admin-form-input font-mono" />
+                    </div>
+                    <div class="admin-form-group" style="flex: 1; min-width: 110px;">
+                      <label class="admin-form-label" for="popupQuizTimer">Countdown (Sec)</label>
+                      <input type="number" id="popupQuizTimer" class="admin-form-input font-mono font-bold" value="300" min="10" max="86400" />
+                    </div>
+                  </div>
+
+                  <!-- Unlock Cost in Bronze Coins (or Diamonds) & Optional Common Target -->
+                  <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 10px; padding: 0.5rem 0.75rem; font-size: 0.74rem; color: #6ee7b7; font-weight: 800; margin-bottom: 0.65rem;">
+                    🧠 Unlocks with 🥉 Bronze Coins (shown only on Quiz Task page) &bull; +1 Pass Level on completion
+                  </div>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.55rem;">
+                    <div class="admin-form-group">
+                      <label class="admin-form-label" for="popupQuizUnlockCurrency">Unlock Currency *</label>
+                      <select id="popupQuizUnlockCurrency" class="admin-form-input font-bold" style="font-size: 0.78rem;">
+                        <option value="bronze_coins">🥉 Bronze Coins</option>
+                        <option value="diamonds">💎 Diamonds</option>
+                        <option value="coins">🪙 Coins</option>
+                      </select>
+                    </div>
+                    <div class="admin-form-group">
+                      <label class="admin-form-label" for="popupQuizDiamondCost">Unlock Cost *</label>
+                      <input type="number" id="popupQuizDiamondCost" class="admin-form-input font-bold" value="1" min="0" style="color: #fb923c; font-size: 1.02rem;" />
+                    </div>
+                    <div class="admin-form-group">
+                      <label class="admin-form-label" for="popupQuizTargetCommon">Common Req (0=Off)</label>
+                      <input type="number" id="popupQuizTargetCommon" class="admin-form-input font-bold" value="0" min="0" style="color: #34d399; font-size: 1.02rem;" />
+                    </div>
+                  </div>
+
+                  <!-- 5. MCQ Questions JSON File Paste / Upload & Visual Editor (Quiz Task Page) -->
+                  <div class="admin-form-group" id="popupQuizMcqSection" style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 10px; padding: 0.65rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
+                      <label class="admin-form-label" for="popupQuizMcqJson" style="margin-bottom: 0; color: #6ee7b7;">
+                        📄 MCQ Questions JSON <span id="popupQuizMcqCountBadge" style="background: rgba(16, 185, 129, 0.25); color: #a7f3d0; padding: 2px 7px; border-radius: 999px; font-size: 0.68rem; margin-left: 4px;">0 MCQs</span>
+                      </label>
+                      <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
+                        <label for="popupQuizJsonFile" class="btn-ctrl-code" style="cursor: pointer; margin: 0;">📁 Upload .json</label>
+                        <input type="file" id="popupQuizJsonFile" accept=".json,application/json" style="display: none;" onchange="handleQuizMcqJsonUpload(event, false)" />
+                        <label for="popupQuizJsonAppendFile" class="btn-ctrl-code" style="cursor: pointer; margin: 0; border-color: rgba(52, 211, 153, 0.5); color: #6ee7b7;">➕ Append .json</label>
+                        <input type="file" id="popupQuizJsonAppendFile" accept=".json,application/json" style="display: none;" onchange="handleQuizMcqJsonUpload(event, true)" />
+                        <button type="button" onclick="loadSampleQuizMcqJson()" class="btn-ctrl-code">✨ Sample</button>
+                        <button type="button" onclick="addQuizMcqRow('popup')" class="btn-ctrl-code" style="border-color: rgba(52, 211, 153, 0.5); color: #6ee7b7;">➕ Add Q</button>
+                        <button type="button" onclick="clearQuizMcqEditor('popup')" class="btn-ctrl-code" style="color: #fca5a5;">🗑️ Clear</button>
+                      </div>
+                    </div>
+                    <textarea id="popupQuizMcqJson" class="admin-form-input font-mono" rows="4" oninput="onQuizJsonTextareaInput('popup')" placeholder='Paste JSON here or upload .json file: [{"question":"What is 2+2?","options":["3","4","5","6"],"correctIndex":1}]' style="font-size: 0.72rem; line-height: 1.35;"></textarea>
+                    <div id="popupQuizVisualEditor" style="margin-top: 0.55rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 290px; overflow-y: auto;"></div>
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
+                    <label style="font-size: 0.78rem; font-weight: 800; color: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                      <input type="checkbox" id="popupQuizActive" checked style="accent-color: #10b981; width: 16px; height: 16px;">
+                      <span>Active 🟢</span>
+                    </label>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <button type="button" class="btn-admin-modal-cancel" onclick="closeCategoryTaskPopup()">Cancel</button>
+                      <button type="button" onclick="handleSavePopupQuizTask(event)" class="btn-admin-modal-submit" id="btnSavePopupQuiz" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">Save Quiz Task ✓</button>
+                    </div>
+                  </div>
+                </form>
+
+                <!-- 7. DIAMOND TASK POPUP FORM (EDITABLE DIAMOND REWARD, COST & CODE • NO WAITING TIMER) -->
+                <form id="popupFormDiamond" style="display: none;" onsubmit="handleSavePopupDiamondTask(event); return false;" novalidate>
+                  <input type="hidden" id="popupDiamondEditId" value="" />
+
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupDiamondTitle">Task Title *</label>
+                    <input type="text" id="popupDiamondTitle" class="admin-form-input font-bold" value="Webtask" />
+                  </div>
+
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupDiamondUrl">Target URL / Link *</label>
+                    <input type="url" id="popupDiamondUrl" class="admin-form-input font-mono" placeholder="https://..." />
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; margin-bottom: 0.65rem;">
+                    <div class="admin-form-group" style="margin-bottom: 0; display: none;">
+                      <label class="admin-form-label" for="popupDiamondRewardBronze">Win 🥉 Bronze</label>
+                      <input type="number" id="popupDiamondRewardBronze" class="admin-form-input font-bold" value="0" min="0" style="color: #fb923c;" />
+                    </div>
+                    <div class="admin-form-group" style="margin-bottom: 0;">
+                      <label class="admin-form-label" for="popupDiamondReward">Win 💎 Diamonds *</label>
+                      <input type="number" id="popupDiamondReward" class="admin-form-input font-bold" value="1" min="0" style="color: #22d3ee;" />
+                    </div>
+                    <div class="admin-form-group" style="margin-bottom: 0;">
+                      <label class="admin-form-label" for="popupDiamondUnlockCurrency">Unlock Curr</label>
+                      <select id="popupDiamondUnlockCurrency" class="admin-form-input font-bold" style="font-size: 0.74rem;">
+                        <option value="coins">🪙 Coins</option>
+                        <option value="tickets">🎟️ Tickets</option>
+                        <option value="stars">⭐ Stars</option>
+                        <option value="diamonds">💎 Diamonds</option>
+                      </select>
+                    </div>
+                    <div class="admin-form-group" style="margin-bottom: 0;">
+                      <label class="admin-form-label" for="popupDiamondUnlockCost">Cost (0=Free)</label>
+                      <input type="number" id="popupDiamondUnlockCost" class="admin-form-input font-bold" value="0" min="0" style="color: #34d399;" />
+                    </div>
+                  </div>
+
+                  <div class="admin-form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <label class="admin-form-label" for="popupDiamondCode" style="margin-bottom: 0;">6-Digit Verification Code *</label>
+                      <button type="button" onclick="generatePopupSingleCode('popupDiamondCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
+                    </div>
+                    <input type="text" id="popupDiamondCode" class="admin-form-input font-mono font-bold" maxlength="6" value="739201" />
+                  </div>
+
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
+                    <label style="font-size: 0.78rem; font-weight: 800; color: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                      <input type="checkbox" id="popupDiamondActive" checked style="accent-color: #22d3ee; width: 16px; height: 16px;">
+                      <span>Active 🟢</span>
+                    </label>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <button type="button" class="btn-admin-modal-cancel" onclick="closeCategoryTaskPopup()">Cancel</button>
+                      <button type="button" onclick="handleSavePopupDiamondTask(event)" class="btn-admin-modal-submit" id="btnSavePopupDiamond" style="background: linear-gradient(135deg, #06b6d4 0%, #0284c7 100%);">Save Diamond Task ✓</button>
+                    </div>
+                  </div>
+                </form>
+
+                <!-- 8. STORY TASK (AUDIO) POPUP FORM -->
+                <form id="popupFormStory" style="display: none;" onsubmit="handleSavePopupStoryTask(event); return false;" novalidate>
+                  <input type="hidden" id="popupStoryEditId" value="" />
+                  <div style="background: rgba(129, 140, 248, 0.14); border: 1px solid rgba(129, 140, 248, 0.45); border-radius: 10px; padding: 0.45rem 0.7rem; font-size: 0.72rem; color: #c7d2fe; font-weight: 800; margin-bottom: 0.65rem;">
+                    🎧 Story (Audio) Task &bull; Complete 3 Story + 3 Video Tasks = +5 🥈 Silver Coins!
+                  </div>
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupStoryTitle">Story Task Title *</label>
+                    <input type="text" id="popupStoryTitle" class="admin-form-input font-bold" value="Audio Story Mission" />
+                  </div>
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupStoryUrl">Story Audio URL / Link *</label>
+                    <input type="url" id="popupStoryUrl" class="admin-form-input font-mono" placeholder="https://..." />
+                  </div>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; margin-bottom: 0.65rem;">
+                    <div class="admin-form-group" style="margin-bottom: 0; display: none;">
+                      <label class="admin-form-label" for="popupStoryRewardCoins">Win 🪙</label>
+                      <input type="number" id="popupStoryRewardCoins" class="admin-form-input font-bold" value="0" min="0" style="color: #fbbf24;" />
+                    </div>
+                    <div class="admin-form-group" style="margin-bottom: 0;">
+                      <label class="admin-form-label" for="popupStoryUnlockCurrency">Unlock Curr</label>
+                      <select id="popupStoryUnlockCurrency" class="admin-form-input font-bold" style="font-size: 0.74rem;">
+                        <option value="coins">🪙 Coins</option>
+                        <option value="tickets">🎟️ Tickets</option>
+                        <option value="stars">⭐ Stars</option>
+                        <option value="diamonds">💎 Diamonds</option>
+                      </select>
+                    </div>
+                    <div class="admin-form-group" style="margin-bottom: 0;">
+                      <label class="admin-form-label" for="popupStoryUnlockCost">Cost (0=Free)</label>
+                      <input type="number" id="popupStoryUnlockCost" class="admin-form-input font-bold" value="0" min="0" style="color: #34d399;" />
+                    </div>
+                    <div class="admin-form-group" style="margin-bottom: 0;">
+                      <label class="admin-form-label" for="popupStoryTimer">Wait (Sec)</label>
+                      <input type="number" id="popupStoryTimer" class="admin-form-input font-bold" value="0" min="0" />
+                    </div>
+                  </div>
+                  <div class="admin-form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <label class="admin-form-label" for="popupStoryCode" style="margin-bottom: 0;">6-Digit Verification Code *</label>
+                      <button type="button" onclick="generatePopupSingleCode('popupStoryCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
+                    </div>
+                    <input type="text" id="popupStoryCode" class="admin-form-input font-mono font-bold" maxlength="6" value="648291" />
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
+                    <label style="font-size: 0.78rem; font-weight: 800; color: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                      <input type="checkbox" id="popupStoryActive" checked style="accent-color: #818cf8; width: 16px; height: 16px;">
+                      <span>Active 🟢</span>
+                    </label>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <button type="button" class="btn-admin-modal-cancel" onclick="closeCategoryTaskPopup()">Cancel</button>
+                      <button type="button" onclick="handleSavePopupStoryTask(event)" class="btn-admin-modal-submit" id="btnSavePopupStory" style="background: #4f46e5;">Save Story Task ✓</button>
+                    </div>
+                  </div>
+                </form>
+
+                <!-- 9. VIDEO TASK POPUP FORM -->
+                <form id="popupFormVideo" style="display: none;" onsubmit="handleSavePopupVideoTask(event); return false;" novalidate>
+                  <input type="hidden" id="popupVideoEditId" value="" />
+                  <div style="background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(251, 113, 133, 0.45); border-radius: 10px; padding: 0.45rem 0.7rem; font-size: 0.72rem; color: #fecdd3; font-weight: 800; margin-bottom: 0.65rem;">
+                    🎬 Video Task &bull; Complete 3 Story + 3 Video Tasks = +5 🥈 Silver Coins!
+                  </div>
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupVideoTitle">Video Task Title *</label>
+                    <input type="text" id="popupVideoTitle" class="admin-form-input font-bold" value="Video Watch Mission" />
+                  </div>
+                  <div class="admin-form-group">
+                    <label class="admin-form-label" for="popupVideoUrl">Video URL / Link *</label>
+                    <input type="url" id="popupVideoUrl" class="admin-form-input font-mono" placeholder="https://..." />
+                  </div>
+                  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem; margin-bottom: 0.65rem;">
+                    <div class="admin-form-group" style="margin-bottom: 0; display: none;">
+                      <label class="admin-form-label" for="popupVideoRewardCoins">Win 🪙</label>
+                      <input type="number" id="popupVideoRewardCoins" class="admin-form-input font-bold" value="0" min="0" style="color: #fbbf24;" />
+                    </div>
+                    <div class="admin-form-group" style="margin-bottom: 0;">
+                      <label class="admin-form-label" for="popupVideoUnlockCurrency">Unlock Curr</label>
+                      <select id="popupVideoUnlockCurrency" class="admin-form-input font-bold" style="font-size: 0.74rem;">
+                        <option value="coins">🪙 Coins</option>
+                        <option value="tickets">🎟️ Tickets</option>
+                        <option value="stars">⭐ Stars</option>
+                        <option value="diamonds">💎 Diamonds</option>
+                      </select>
+                    </div>
+                    <div class="admin-form-group" style="margin-bottom: 0;">
+                      <label class="admin-form-label" for="popupVideoUnlockCost">Cost (0=Free)</label>
+                      <input type="number" id="popupVideoUnlockCost" class="admin-form-input font-bold" value="0" min="0" style="color: #34d399;" />
+                    </div>
+                    <div class="admin-form-group" style="margin-bottom: 0;">
+                      <label class="admin-form-label" for="popupVideoTimer">Wait (Sec)</label>
+                      <input type="number" id="popupVideoTimer" class="admin-form-input font-bold" value="0" min="0" />
+                    </div>
+                  </div>
+                  <div class="admin-form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                      <label class="admin-form-label" for="popupVideoCode" style="margin-bottom: 0;">6-Digit Verification Code *</label>
+                      <button type="button" onclick="generatePopupSingleCode('popupVideoCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
+                    </div>
+                    <input type="text" id="popupVideoCode" class="admin-form-input font-mono font-bold" maxlength="6" value="372914" />
+                  </div>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.65rem;">
+                    <label style="font-size: 0.78rem; font-weight: 800; color: #ffffff; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                      <input type="checkbox" id="popupVideoActive" checked style="accent-color: #f43f5e; width: 16px; height: 16px;">
+                      <span>Active 🟢</span>
+                    </label>
+                    <div style="display: flex; gap: 0.5rem;">
+                      <button type="button" class="btn-admin-modal-cancel" onclick="closeCategoryTaskPopup()">Cancel</button>
+                      <button type="button" onclick="handleSavePopupVideoTask(event)" class="btn-admin-modal-submit" id="btnSavePopupVideo" style="background: #e11d48;">Save Video Task ✓</button>
+                    </div>
+                  </div>
+                </form>
+
+              </div><!-- /.slideup-modal-body -->
+            </div><!-- /.admin-slideup-modal-card -->
+          </div><!-- /#adminCategoryTaskModalOverlay -->
+
+        </div><!-- /#adminSubTasks -->
+
+      </section>
+
+  <!-- Admin Modal 1: Create / Edit Task Mission Modal (Supports Single & Multiple Bulk Creation) -->
+  <div class="admin-modal-overlay" id="adminTaskModalOverlay" onclick="handleTaskModalBackdropClick(event)">
+    <div class="admin-modal-card" onclick="event.stopPropagation()">
+      <div class="admin-modal-header">
+        <h3 class="admin-modal-title" id="adminTaskModalHeading">Create New Task Mission</h3>
+        <button type="button" class="btn-close-modal" onclick="closeAdminTaskModal()">✕</button>
+      </div>
+
+      <!-- Mode Switcher: Single vs Bulk Multiple Tasks -->
+      <div class="admin-mode-tabs" id="taskModalModeTabs">
+        <button type="button" class="admin-mode-tab-btn active" id="tabModeSingle" onclick="switchAdminTaskMode('single')">
+          <span>Single Mission</span>
+        </button>
+        <button type="button" class="admin-mode-tab-btn" id="tabModeBulk" onclick="switchAdminTaskMode('bulk')">
+          <span>⚡ Add Multiple Missions (Bulk)</span>
+        </button>
+      </div>
+
+      <form id="adminTaskModalForm" onsubmit="handleSaveAdminTaskForm(event); return false;" class="admin-modal-body">
+        <input type="hidden" id="taskEditId" value="" />
+        <input type="hidden" id="taskCreationMode" value="single" />
+
+        <!-- Mission Category (All 10 Categories) -->
+        <div class="admin-form-group">
+          <label class="admin-form-label" for="taskInputCategory">Task Category / Type *</label>
+          <select id="taskInputCategory" class="admin-form-input" onchange="handleAdminTaskCategoryChange(this.value)" style="font-weight: 800;">
+            <option value="simple">🪙 Coin Task (Tickets)</option>
+            <option value="common">📋 Common Task (Free Entry)</option>
+            <option value="premium">⭐ Star Task (Diamonds)</option>
+            <option value="pro">💎 Pro Task (3-Pack Coins)</option>
+            <option value="ultra">⚡ Ultra Task (Stars)</option>
+            <option value="quiz">🧠 Quiz Task (Bronze Coins)</option>
+            <option value="diamond">💎 Diamond Task (Bronze / Diamonds)</option>
+            <option value="story">🎧 Story Task (Audio → Silver)</option>
+            <option value="video">🎬 Video Task (→ Silver)</option>
+          </select>
+        </div>
+
+
+        <!-- Event 3-Task Package Builder (Profile Admin) -->
+        <div class="admin-form-group" id="profileEventPackBuilder" style="display: none; background: rgba(16, 185, 129, 0.08); border: 1.5px solid rgba(52, 211, 153, 0.35); border-radius: 14px; padding: 1rem; margin-bottom: 1rem;">
+          <div style="font-weight: 900; color: #34d399; font-size: 0.95rem; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: space-between;">
+            <span>🏆 Event 3-Task Package Builder</span>
+            <span style="font-size: 0.72rem; color: #94a3b8; font-weight: 700;">Min 3 Tasks • Half Price on 1st • Full on 3rd</span>
+          </div>
+
+          <!-- Package Settings: Timer & Package Unlock Cost -->
+          <div style="display: flex; gap: 0.75rem; margin-bottom: 0.85rem; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 140px;">
+              <label class="admin-form-label" for="profileEventTimerDuration">Event Countdown Timer *</label>
+              <select id="profileEventTimerDuration" class="admin-form-input" style="font-weight: 800;">
+                <option value="24">⏱️ 24 Hours (1 Day)</option>
+                <option value="48">⏱️ 48 Hours (2 Days)</option>
+                <option value="72">⏱️ 72 Hours (3 Days)</option>
+                <option value="168">⏱️ 7 Days (1 Week)</option>
+              </select>
+            </div>
+            <div style="flex: 1; min-width: 130px;">
+              <label class="admin-form-label" for="profilePackageCoinCost">Full Package Coin Cost (🪙)</label>
+              <input type="number" id="profilePackageCoinCost" class="admin-form-input font-bold" min="0" value="50" style="color: #fbbf24; font-weight: 900;">
+            </div>
+            <div style="flex: 1; min-width: 130px;">
+              <label class="admin-form-label" for="profilePackageTicketCost">Full Package Ticket Cost (🎟️)</label>
+              <input type="number" id="profilePackageTicketCost" class="admin-form-input font-bold" min="0" value="2" style="color: #c084fc; font-weight: 900;">
+            </div>
+          </div>
+
+          <!-- 3 Sub-Tasks Configuration -->
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <!-- Sub-Task 1 -->
+            <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: 10px; padding: 0.75rem;">
+              <div style="font-weight: 800; font-size: 0.8rem; color: #34d399; margin-bottom: 0.35rem;">Task 1 of 3 (Half Price Awarded Here!)</div>
+              <div style="display: flex; gap: 0.5rem; margin-bottom: 0.35rem;">
+                <input type="text" id="profileEventTask1Title" class="admin-form-input" placeholder="Task 1 Name" value="Mission 1: Promo Signup" style="flex: 2;">
+                <input type="number" id="profileEventTask1Price" class="admin-form-input font-bold" placeholder="Price (🪙)" value="500" style="flex: 1; color: #fbbf24;" oninput="updateProfilePackageTotalPrice()">
+              </div>
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="url" id="profileEventTask1Url" class="admin-form-input font-mono" placeholder="Target URL" value="https://youtube.com/" style="flex: 2;">
+                <input type="text" id="profileEventTask1Code" class="admin-form-input font-mono font-bold" placeholder="6-Digit Code" maxlength="6" value="583921" style="flex: 1; color: #facc15;">
+              </div>
+            </div>
+
+            <!-- Sub-Task 2 -->
+            <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: 10px; padding: 0.75rem;">
+              <div style="font-weight: 800; font-size: 0.8rem; color: #34d399; margin-bottom: 0.35rem;">Task 2 of 3</div>
+              <div style="display: flex; gap: 0.5rem; margin-bottom: 0.35rem;">
+                <input type="text" id="profileEventTask2Title" class="admin-form-input" placeholder="Task 2 Name" value="Mission 2: Community Join" style="flex: 2;">
+                <input type="number" id="profileEventTask2Price" class="admin-form-input font-bold" placeholder="Price (🪙)" value="250" style="flex: 1; color: #fbbf24;" oninput="updateProfilePackageTotalPrice()">
+              </div>
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="url" id="profileEventTask2Url" class="admin-form-input font-mono" placeholder="Target URL" value="https://telegram.org/" style="flex: 2;">
+                <input type="text" id="profileEventTask2Code" class="admin-form-input font-mono font-bold" placeholder="6-Digit Code" maxlength="6" value="749201" style="flex: 1; color: #facc15;">
+              </div>
+            </div>
+
+            <!-- Sub-Task 3 -->
+            <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: 10px; padding: 0.75rem;">
+              <div style="font-weight: 800; font-size: 0.8rem; color: #34d399; margin-bottom: 0.35rem;">Task 3 of 3 (Full Package Completion Bonus!)</div>
+              <div style="display: flex; gap: 0.5rem; margin-bottom: 0.35rem;">
+                <input type="text" id="profileEventTask3Title" class="admin-form-input" placeholder="Task 3 Name" value="Mission 3: Survey Bonus" style="flex: 2;">
+                <input type="number" id="profileEventTask3Price" class="admin-form-input font-bold" placeholder="Price (🪙)" value="250" style="flex: 1; color: #fbbf24;" oninput="updateProfilePackageTotalPrice()">
+              </div>
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="url" id="profileEventTask3Url" class="admin-form-input font-mono" placeholder="Target URL" value="https://google.com/" style="flex: 2;">
+                <input type="text" id="profileEventTask3Code" class="admin-form-input font-mono font-bold" placeholder="6-Digit Code" maxlength="6" value="382910" style="flex: 1; color: #facc15;">
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 0.75rem; font-size: 0.75rem; color: #cbd5e1; display: flex; justify-content: space-between; align-items: center;">
+            <span>Total Package Price: <b style="color: #fbbf24;" id="profilePackageTotalBountyLabel">1,000 Coins</b></span>
+            <span style="color: #34d399; font-weight: 800;">✓ Half on 1st (500), Total on 3rd</span>
+          </div>
+        </div>
+
+        <!-- Task Level Selector (Levels 1 - 5) -->
+        <div class="admin-form-group" id="profileTaskLevelGroup">
+          <label class="admin-form-label" for="taskInputLevel">Task Level *</label>
+          <select id="taskInputLevel" class="admin-form-input" style="font-weight: 800;">
+            <option value="1">⭐ Level 1 (Starter Pass - 15 Days)</option>
+            <option value="2">⭐ Level 2 (Starter Pass - 15 Days)</option>
+            <option value="3">⭐ Level 3 (Popular Pass - 30 Days)</option>
+            <option value="4">⭐ Level 4 (Popular Pass - 30 Days)</option>
+            <option value="5">👑 Level 5 (Best Value Pass - 3 Months / 90 Days)</option>
+          </select>
+        </div>
+
+        <!-- Shop Limit Extension Selector -->
+        <div class="admin-form-group" id="profileShopExtensionGroup" style="display: none;">
+          <label class="admin-form-label" for="taskInputShopLimitExtension">Shop Limit Extension (+ Purchases) *</label>
+          <select id="taskInputShopLimitExtension" class="admin-form-input font-bold" style="color: #34d399; font-weight: 800;">
+            <option value="10">+10 Purchases Limit Extension (Standard)</option>
+            <option value="5">+5 Purchases Limit Extension</option>
+            <option value="15">+15 Purchases Limit Extension</option>
+            <option value="20">+20 Purchases Limit Extension</option>
+          </select>
+        </div>
+
+        <!-- 1. Task Title (Base Title) -->
+        <div class="admin-form-group">
+          <label class="admin-form-label" for="taskInputTitle" id="lblTaskTitle">Task Title *</label>
+          <input type="text" id="taskInputTitle" class="admin-form-input" placeholder="e.g. Subscribe to Nova Official Channel" required oninput="updateBulkTaskCounter()" />
+          <div id="bulkTitleOptions" style="display: none; margin-top: 5px;">
+            <span style="font-size: 0.74rem; color: #38bdf8; display: flex; align-items: center; gap: 4px;">
+              ✓ Same name will be given to all created tasks (no #tag)
+            </span>
+          </div>
+        </div>
+
+        <!-- 2. Single Target URL / Link (Shown in Single Mode) -->
+        <div class="admin-form-group" id="singleLinkGroup">
+          <label class="admin-form-label" for="taskInputUrl">Target URL / Link *</label>
+          <input type="url" id="taskInputUrl" class="admin-form-input font-mono" placeholder="https://youtube.com/..." />
+        </div>
+
+        <!-- 2b. Multiple Target URLs / Links (Shown in Bulk Mode) -->
+        <div class="admin-form-group" id="bulkLinksGroup" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <label class="admin-form-label" for="taskInputBulkUrls" style="margin-bottom: 0;">Multiple Target URLs / Links (1 URL per line) *</label>
+            <span class="count-badge" id="bulkLinksCountBadge" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">0 Links</span>
+          </div>
+          <textarea id="taskInputBulkUrls" class="admin-form-input font-mono" rows="4" placeholder="Paste links here (one URL per line, e.g. 10 links):&#10;https://youtube.com/watch?v=1&#10;https://youtube.com/watch?v=2&#10;https://youtube.com/watch?v=3" oninput="updateBulkTaskCounter()" style="resize: vertical; min-height: 85px; font-size: 0.8rem;"></textarea>
+        </div>
+
+        <!-- 3. Coin Reward -->
+        <div class="admin-form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <label class="admin-form-label" for="taskInputCoins" style="margin-bottom: 0;">Coin Reward (🪙) *</label>
+            <span id="taskRewardTypeBadge" style="font-size: 0.72rem; color: #38bdf8; font-weight: 800;">📋 Standard Coin Bounty (+50 🪙)</span>
+          </div>
+          <input type="number" id="taskInputCoins" class="admin-form-input font-bold" min="1" max="1000000" value="50" required style="background: rgba(10, 23, 56, 0.7); color: #fbbf24; font-weight: 900; font-size: 1rem;" />
+        </div>
+
+        <!-- 3b. Ticket Unlock Cost -->
+        <div class="admin-form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <label class="admin-form-label" for="taskInputTicketCost" style="margin-bottom: 0;">Ticket Unlock Cost (🎟️)</label>
+            <span style="font-size: 0.72rem; color: #c084fc; font-weight: 800;">0 = Free / Unlocked</span>
+          </div>
+          <input type="number" id="taskInputTicketCost" class="admin-form-input font-bold" min="0" max="1000" value="0" placeholder="0 (Free) or Tickets required" style="background: rgba(10, 23, 56, 0.7); color: #c084fc; font-weight: 900; font-size: 1rem;" />
+        </div>
+
+        <!-- 5. Single 6-Digit Verification Code (Shown in Single Mode) -->
+        <div class="admin-form-group" id="singleCodeGroup">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <label class="admin-form-label" for="taskInputSecret" style="margin-bottom: 0;">6-Digit Verification Code *</label>
+            <button type="button" onclick="generateRandomSingleCode()" class="btn-ctrl-code" title="Generate random 6-digit code">🎲 Auto-Generate</button>
+          </div>
+          <input type="text" id="taskInputSecret" class="admin-form-input font-mono font-bold" maxlength="6" pattern="[0-9]{6}" placeholder="e.g. 583921" />
+        </div>
+
+        <!-- 5b. Multiple 6-Digit Verification Codes (Shown in Bulk Mode) -->
+        <div class="admin-form-group" id="bulkCodesGroup" style="display: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <label class="admin-form-label" for="taskInputBulkCodes" style="margin-bottom: 0;">6-Digit Verification Codes (1 Code per line) *</label>
+            <div style="display: flex; gap: 6px; align-items: center;">
+              <span class="count-badge" id="bulkCodesCountBadge" style="background: rgba(250, 204, 21, 0.15); color: #facc15;">0 Codes</span>
+              <button type="button" onclick="autoGenerateAllBulkCodes()" class="btn-ctrl-code" title="Auto-generate matching 6-digit codes for all links">🎲 Auto-Fill Codes</button>
+            </div>
+          </div>
+          <textarea id="taskInputBulkCodes" class="admin-form-input font-mono font-bold" rows="4" placeholder="Enter codes (one per line, matching each link):&#10;583921&#10;492015&#10;839201&#10;(Or click 'Auto-Fill Codes' to auto-generate!)" oninput="updateBulkTaskCounter()" style="resize: vertical; min-height: 85px; color: #facc15; font-size: 0.8rem;"></textarea>
+        </div>
+
+        <!-- Bulk Summary Box -->
+        <div id="bulkSummaryBox" style="display: none; background: rgba(56, 189, 248, 0.08); border: 1px dashed rgba(56, 189, 248, 0.4); border-radius: 10px; padding: 0.65rem 0.85rem; font-size: 0.78rem; color: #93c5fd;">
+          <div style="font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 6px;">
+            <span>⚡</span>
+            <span id="bulkSummaryTitle">Ready to create 0 tasks</span>
+          </div>
+          <div id="bulkSummaryDetails" style="margin-top: 3px; font-size: 0.72rem; color: #94a3b8;">
+            Paste links and codes above to batch create tasks in one click.
+          </div>
+        </div>
+
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-admin-modal-cancel" onclick="closeAdminTaskModal()">Cancel</button>
+          <button type="button" onclick="handleSaveAdminTaskForm(event)" class="btn-admin-modal-submit" id="btnAdminSaveTask">Save Mission ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+    </main>
+  </div><!-- /.mobile-container -->
+
+  <script type="module" src="../../firebase-config.js?v=20261214o"></script>
+  <script src="../../admin-common.js?v=20261214o" defer></script>
+  <script src="script.js?v=20261214o" defer></script>
+</body>
+</html>

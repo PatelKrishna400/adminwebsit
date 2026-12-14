@@ -1,0 +1,4 @@
+/* Settings (Task Limits, Silver, Bronze & Progression) Page Styles */
+.admin-event-settings-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.admin-settings-sec { border-bottom: 1px solid rgba(56, 189, 248, 0.14); padding-bottom: 0.75rem; }
+.admin-settings-sec:last-of-type { border-bottom: none; }

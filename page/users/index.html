@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Preconnect CDNs & Shared Non-Blocking Google Fonts -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Titan+One&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Titan+One&display=swap"></noscript>
+  <link rel="modulepreload" href="../../firebase-config.js">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Admin Control Portal — Registered Users</title>
+  <link rel="icon" href="../../assets/icon.png?v=20261214o" type="image/png">
+  <link rel="stylesheet" href="../../style.css?v=20261214o">
+  <link rel="stylesheet" href="style.css?v=20261214o">
+  <link rel="dns-prefetch" href="https://telegram.org">
+  <script async src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="admin-standalone-body" data-admin-page="users">
+  <!-- Admin Menu Bar (Fixed Viewport Navigation for All Admin Pages) -->
+  <nav class="admin-menu-bar" id="adminMenuBar" aria-label="Admin Navigation" style="display: flex;">
+    <div class="admin-sidebar-brand">
+      <img src="../../assets/icon.png?v=20261214l" alt="Admin Logo" class="admin-sidebar-brand-img" />
+      <span>ADMIN PANEL</span>
+    </div>
+    <button type="button" class="admin-menu-item" id="adminMenuTasks" onclick="switchAdminSubView('tasks')" title="Edit Tasks &amp; Missions">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-edit.png" alt="Tasks" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Tasks</span>
+      <span class="admin-nav-counter" id="adminMenuTaskCount">0</span>
+    </button>
+
+    <button type="button" class="admin-menu-item active" id="adminMenuUsers" onclick="switchAdminSubView('users')" title="All Users">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-users.png" alt="Users" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Users</span>
+      <span class="admin-nav-counter" id="adminMenuUserCount">0</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuWithdraw" onclick="switchAdminSubView('withdraw')" title="Wallet Requests">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-requests.png" alt="Requests" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Requests</span>
+      <span class="admin-nav-counter" id="adminMenuPendingCount" style="background: #f59e0b;">0</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuWallet" onclick="switchAdminSubView('wallet')" title="Wallet Manage">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-wallet.png?v=20261214l" alt="Wallet" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Wallet</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuPass" onclick="switchAdminSubView('pass')" title="Pass Manage">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-pass.png?v=20261214l" alt="Pass" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Pass</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuSettings" onclick="switchAdminSubView('settings')" title="Task Limit, Silver, Bronze &amp; Settings">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-settings.png?v=20261214l" alt="Settings" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Settings</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuAds" onclick="switchAdminSubView('ads')" title="Ads Manager">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-ads.png?v=20261214l" alt="Ads" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Ads</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuSupport" onclick="switchAdminSubView('support')" title="Support &amp; Feedback">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-support.png?v=20261214l" alt="Support" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Support</span>
+      <span class="admin-nav-counter" id="adminEventFeedbackTabBadge" style="background: #38bdf8; color: #000;">0</span>
+    </button>
+  </nav>
+
+  <!-- Mobile & Desktop Shell -->
+  <div class="mobile-container admin-standalone-shell" style="position: relative;">
+
+    <!-- Top Sticky Header Bar -->
+    <header class="home-header" id="adminTopHeaderBar" style="gap: 0.45rem;">
+      <div class="header-user" style="min-width: 0; flex: 1;">
+        <div class="user-avatar" style="background: transparent; border: none; border-radius: 0; flex-shrink: 0; padding: 0;">
+          <img src="../../assets/icon.png?v=20261214o" alt="Admin" style="width: 34px; height: 34px; object-fit: contain; display: block;" decoding="async" />
+        </div>
+        <div class="user-meta" style="min-width: 0;">
+          <span class="user-name" id="adminActivePageTitle" style="display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">👥 Registered Players</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content Container -->
+    <main class="page-content">
+      <div id="adminToast" class="toast"></div>
+      <div class="profile-toast" id="profileToast"></div>
+
+      <section id="panelAdminDashboard" class="profile-panel" style="display: block;">
+        <div id="adminDashHeader" style="display: none !important;"></div>
+
+        <!-- 2. SUBVIEW: ALL USERS -->
+        <div class="admin-sub-view" id="adminSubUsers" style="display: block;">
+          <div class="admin-metrics-row">
+            <div class="admin-metric-mini">
+              <span class="mini-lbl">REGISTERED</span>
+              <span class="mini-val" style="color: #38bdf8;" id="adminTotalUsers">0</span>
+            </div>
+            <div class="admin-metric-mini">
+              <span class="mini-lbl">ACTIVE</span>
+              <span class="mini-val" style="color: #34d399;" id="adminActiveUsers">0</span>
+            </div>
+            <div class="admin-metric-mini">
+              <span class="mini-lbl">ALL COINS</span>
+              <span class="mini-val" style="color: #fbbf24;" id="adminTotalCoins">0 🪙</span>
+            </div>
+          </div>
+          <div class="admin-search-box" style="margin: 0.45rem 0;">
+            <span class="search-ico">🔍</span>
+            <input type="text" id="adminUserSearch" placeholder="Search 10,000+ players by name, UID or email..." oninput="handleAdminUserSearch(this.value)">
+          </div>
+          <div class="filter-pills-row" id="adminUsersFilterPills" style="margin-bottom: 0.4rem;">
+            <button type="button" class="filter-pill active" onclick="setAdminUsersFilter('all', this)">All Players</button>
+            <button type="button" class="filter-pill" onclick="setAdminUsersFilter('active', this)">🟢 Active</button>
+            <button type="button" class="filter-pill" onclick="setAdminUsersFilter('suspended', this)">🚫 Suspended</button>
+            <button type="button" class="filter-pill" onclick="setAdminUsersFilter('top_coins', this)">🪙 Top Coins</button>
+          </div>
+          <div class="filter-pills-row" id="adminUsersBulkBar" style="margin-bottom: 0.45rem; justify-content: space-between; align-items: center;">
+            <span class="filter-pill" style="cursor: default; pointer-events: none; color: #94a3b8;">👥 <b id="adminUsersBulkCount" style="color: #e2e8f0;">0</b> Players</span>
+            <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: nowrap;">
+              <button type="button" id="btnAdminRemoveAllUsersData" class="filter-pill filter-pill-warn" onclick="resetAllAdminUsersData()" title="Remove all balances, tasks, pass &amp; streak data for target users">🧹 Remove All Data</button>
+              <button type="button" id="btnAdminDeleteAllUsers" class="filter-pill filter-pill-danger" onclick="deleteAllAdminUsers()" title="Permanently delete all target users and Firebase records">🗑️ Delete All</button>
+            </div>
+          </div>
+          <div class="admin-users-container" id="adminUsersList">
+            <!-- Dynamically populated (50/page virtualized pagination for 10,000+ players) -->
+          </div>
+          <div id="adminUsersPaginationBar"></div>
+        </div>
+
+
+      </section>
+
+  <!-- Admin Modal 2B: View Player Complete Details Modal -->
+  <!-- Admin Modal 2: Edit User All Data & Sync to Firebase -->
+  <div class="admin-modal-overlay" id="adminUserModalOverlay" onclick="handleUserModalBackdropClick(event)">
+    <div class="admin-modal-card" onclick="event.stopPropagation()" style="max-width: 440px;">
+      <div class="admin-modal-header">
+        <h3 class="admin-modal-title" style="color: #38bdf8; display: flex; align-items: center; gap: 6px;">
+          <span>👤</span> Edit Player Data (Firebase Sync)
+        </h3>
+        <button type="button" class="btn-close-modal" onclick="closeAdminUserModal()">✕</button>
+      </div>
+      <form id="adminUserModalForm" onsubmit="handleSaveAdminUserForm(event)" class="admin-modal-body">
+        <input type="hidden" id="userEditId" value="" />
+        
+        <!-- User Identity Header Banner -->
+        <div style="display: flex; align-items: center; gap: 0.75rem; background: #060e24; padding: 0.75rem; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.35);">
+          <span id="userEditAvatar" style="display: inline-flex; align-items: center; justify-content: center; background: transparent; border: none;"><img src="../../assets/avatars/avatar-1.png" alt="Avatar" class="sticker-3d-avatar-img" style="width: 46px; height: 46px;" decoding="async" /></span>
+          <div style="flex: 1;">
+            <div style="font-weight: 800; font-size: 0.95rem; color: #ffffff;" id="userEditNameDisplay">Player</div>
+            <div style="font-size: 0.72rem; color: #94a3b8; display: flex; gap: 6px; align-items: center; margin-top: 2px;">
+              <span id="userEditIdDisplay" style="font-family: monospace; color: #38bdf8;">UID: usr_1</span>
+              <span>&bull;</span>
+              <span id="userEditCloudSyncBadge" style="color: #34d399; font-weight: 700;">🔥 Firebase Cloud Synced</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Borderless Avatar Sticker Selector -->
+        <div class="admin-form-group" style="margin-top: 0.6rem;">
+          <label class="admin-form-label" for="userEditAvatarInput" style="display: flex; justify-content: space-between;">
+            <span>3D Sticker Avatar</span>
+            <span style="font-size: 0.7rem; color: #94a3b8;">Tap any 3D sticker</span>
+          </label>
+          <input type="hidden" id="userEditAvatarInput" value="avatar-1.png" />
+          <div id="userEditAvatarPickerRow" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 4px 2px;">
+            <button type="button" class="avatar-3d-option" data-avatar="avatar-1.png" onclick="setEditUserAvatar('avatar-1.png')" title="Ninja"><img src="../../assets/avatars/avatar-1.png" alt="Ninja" class="sticker-3d-avatar-img" style="width:38px;height:38px;" decoding="async" /></button>
+            <button type="button" class="avatar-3d-option" data-avatar="avatar-2.png" onclick="setEditUserAvatar('avatar-2.png')" title="Prince"><img src="../../assets/avatars/avatar-2.png" alt="Prince" class="sticker-3d-avatar-img" style="width:38px;height:38px;" decoding="async" /></button>
+            <button type="button" class="avatar-3d-option" data-avatar="avatar-3.png" onclick="setEditUserAvatar('avatar-3.png')" title="Fox"><img src="../../assets/avatars/avatar-3.png" alt="Fox" class="sticker-3d-avatar-img" style="width:38px;height:38px;" decoding="async" /></button>
+            <button type="button" class="avatar-3d-option" data-avatar="avatar-4.png" onclick="setEditUserAvatar('avatar-4.png')" title="Lion"><img src="../../assets/avatars/avatar-4.png" alt="Lion" class="sticker-3d-avatar-img" style="width:38px;height:38px;" decoding="async" /></button>
+            <button type="button" class="avatar-3d-option" data-avatar="avatar-5.png" onclick="setEditUserAvatar('avatar-5.png')" title="Robot"><img src="../../assets/avatars/avatar-5.png" alt="Robot" class="sticker-3d-avatar-img" style="width:38px;height:38px;" decoding="async" /></button>
+            <button type="button" class="avatar-3d-option" data-avatar="avatar-6.png" onclick="setEditUserAvatar('avatar-6.png')" title="Gem"><img src="../../assets/avatars/avatar-6.png" alt="Gem" class="sticker-3d-avatar-img" style="width:38px;height:38px;" decoding="async" /></button>
+            <button type="button" class="avatar-3d-option" data-avatar="avatar-7.png" onclick="setEditUserAvatar('avatar-7.png')" title="Astronaut"><img src="../../assets/avatars/avatar-7.png" alt="Astronaut" class="sticker-3d-avatar-img" style="width:38px;height:38px;" decoding="async" /></button>
+            <button type="button" class="avatar-3d-option" data-avatar="avatar-8.png" onclick="setEditUserAvatar('avatar-8.png')" title="Tiger"><img src="../../assets/avatars/avatar-8.png" alt="Tiger" class="sticker-3d-avatar-img" style="width:38px;height:38px;" decoding="async" /></button>
+          </div>
+        </div>
+
+        <!-- Editable Name & Username Handle -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.6rem;">
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userEditNameInput">Display Name *</label>
+            <input type="text" id="userEditNameInput" class="admin-form-input" required maxlength="30" />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userEditHandleInput">Username Handle</label>
+            <input type="text" id="userEditHandleInput" class="admin-form-input" maxlength="25" placeholder="@username" />
+          </div>
+        </div>
+
+        <!-- Email & Role -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userEditEmailInput">Email Address</label>
+            <input type="email" id="userEditEmailInput" class="admin-form-input" placeholder="player@gmail.com" />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userEditRoleSelect">Account Role</label>
+            <select id="userEditRoleSelect" class="admin-form-select">
+              <option value="player">Player 👤</option>
+              <option value="vip">VIP Contender 🌟</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Level Tier & Account Status -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userEditLevelSelect">Level Tier</label>
+            <select id="userEditLevelSelect" class="admin-form-select">
+              <option value="LVL 1 • NOVICE">LVL 1 • Novice</option>
+              <option value="LVL 2 • CADET">LVL 2 • Cadet</option>
+              <option value="LVL 5 • TASK MASTER">LVL 5 • Task Master</option>
+              <option value="LVL 10 • CHAMPION">LVL 10 • Champion</option>
+              <option value="LVL 20 • LEGEND">LVL 20 • Legend VIP</option>
+            </select>
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userEditStatus">Account Status</label>
+            <select id="userEditStatus" class="admin-form-select">
+              <option value="active">Active Player 🟢</option>
+              <option value="inactive">Inactive Player ⚪</option>
+              <option value="suspended">Suspended / Banned 🔴</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Leaderboard Season Tasks & Career Total Tasks (Direct Rank Decider) -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userEditEventTasks" style="color: #38bdf8; display: flex; justify-content: space-between;">
+              <span>Leaderboard Tasks (🎯) *</span>
+              <span style="font-size: 0.68rem; color: #38bdf8;">Rank Decider</span>
+            </label>
+            <input type="number" id="userEditEventTasks" class="admin-form-input" min="0" step="1" required />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userEditTotalTasks" style="color: #94a3b8;">Total Career Tasks (📋) *</label>
+            <input type="number" id="userEditTotalTasks" class="admin-form-input" min="0" step="1" required />
+          </div>
+        </div>
+
+        <!-- Coins, Stars and Tickets Balances -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userEditCoins" style="color: #fbbf24;">Coins (🪙)</label>
+            <input type="number" id="userEditCoins" class="admin-form-input" min="0" step="50" required />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userEditStars" style="color: #facc15;">Stars (⭐)</label>
+            <input type="number" id="userEditStars" class="admin-form-input" min="0" step="1" required />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userEditTickets" style="color: #c084fc;">Tickets (🎟️)</label>
+            <input type="number" id="userEditTickets" class="admin-form-input" min="0" step="1" required />
+          </div>
+        </div>
+
+        <!-- Diamonds & Battle Pass Level -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userEditDiamonds" style="color: #38bdf8;">Diamonds (💎)</label>
+            <input type="number" id="userEditDiamonds" class="admin-form-input" min="0" step="1" value="0" />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userEditPassLevel" style="color: #f472b6;">Pass Level (⚡)</label>
+            <input type="number" id="userEditPassLevel" class="admin-form-input" min="0" max="500" step="1" value="0" />
+          </div>
+        </div>
+
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-card-action" onclick="clearUserDetailsInModal()" style="background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.35); color: #e2e8f0; padding: 0.65rem 0.8rem; font-weight: 700; border-radius: 8px;">🧹 Remove Detail</button>
+          <button type="button" class="btn-card-action" onclick="handleResetUserFromModal()" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; padding: 0.65rem 0.8rem; font-weight: 700; border-radius: 8px;">🔄 Reset All (0)</button>
+          <button type="button" class="btn-card-action danger" onclick="handleDeleteUserFromModal()" style="padding: 0.65rem 0.8rem;">🗑️ Delete Account</button>
+          <button type="button" class="btn-admin-modal-cancel" onclick="closeAdminUserModal()">Cancel</button>
+          <button type="submit" class="btn-admin-modal-submit" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">Save &amp; Sync to Firebase ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Modal 3: Create New Contender / Player Modal -->
+  <div class="admin-modal-overlay" id="adminAddUserModalOverlay" onclick="if(event.target===this)closeCreateUserModal()">
+    <div class="admin-modal-card" onclick="event.stopPropagation()" style="max-width: 440px;">
+      <div class="admin-modal-header">
+        <h3 class="admin-modal-title" style="color: #38bdf8; display: flex; align-items: center; gap: 6px;">
+          <span>＋</span> Add New Leaderboard Contender
+        </h3>
+        <button type="button" class="btn-close-modal" onclick="closeCreateUserModal()">✕</button>
+      </div>
+      <form id="adminAddUserModalForm" onsubmit="handleSaveCreateUser(event)" class="admin-modal-body">
+        <div style="display: grid; grid-template-columns: 70px 1fr; gap: 0.5rem;">
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userAddAvatarInput">Avatar</label>
+            <input type="text" id="userAddAvatarInput" class="admin-form-input" style="text-align: center; font-size: 1.25rem; padding: 4px;" maxlength="4" value="🚀">
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userAddNameInput">Display Name *</label>
+            <input type="text" id="userAddNameInput" class="admin-form-input" placeholder="e.g. StarWarrior" required maxlength="30" />
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userAddEventTasks" style="color: #38bdf8;">Leaderboard Tasks (🎯) *</label>
+            <input type="number" id="userAddEventTasks" class="admin-form-input" min="0" value="10" required />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userAddTotalTasks" style="color: #94a3b8;">Total Tasks (📋) *</label>
+            <input type="number" id="userAddTotalTasks" class="admin-form-input" min="0" value="20" required />
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.5rem;">
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userAddCoins" style="color: #fbbf24;">Coins (🪙) *</label>
+            <input type="number" id="userAddCoins" class="admin-form-input" min="0" value="1000" step="50" required />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userAddStars" style="color: #facc15;">Stars (⭐) *</label>
+            <input type="number" id="userAddStars" class="admin-form-input" min="0" value="20" step="1" required />
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userAddTickets" style="color: #c084fc;">Tickets (🎟️) *</label>
+            <input type="number" id="userAddTickets" class="admin-form-input" min="0" value="50" step="1" required />
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userAddLevelSelect">Level Tier</label>
+            <select id="userAddLevelSelect" class="admin-form-select">
+              <option value="LVL 1 • NOVICE">LVL 1 • Novice</option>
+              <option value="LVL 2 • CADET">LVL 2 • Cadet</option>
+              <option value="LVL 3 • SPECIALIST">LVL 3 • Specialist</option>
+              <option value="LVL 5 • TASK MASTER">LVL 5 • Task Master</option>
+              <option value="LVL 10 • CHAMPION">LVL 10 • Champion</option>
+            </select>
+          </div>
+          <div class="admin-form-group">
+            <label class="admin-form-label" for="userAddRoleSelect">Account Role</label>
+            <select id="userAddRoleSelect" class="admin-form-select">
+              <option value="player">Player 👤</option>
+              <option value="vip">VIP Contender 🌟</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-admin-modal-cancel" onclick="closeCreateUserModal()">Cancel</button>
+          <button type="submit" class="btn-admin-modal-submit" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">Create Contender 🚀</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+    </main>
+  </div><!-- /.mobile-container -->
+
+  <script type="module" src="../../firebase-config.js?v=20261214o"></script>
+  <script src="../../admin-common.js?v=20261214o" defer></script>
+  <script src="script.js?v=20261214o" defer></script>
+</body>
+</html>

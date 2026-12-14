@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Preconnect CDNs & Shared Non-Blocking Google Fonts -->
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+  <link rel="dns-prefetch" href="https://identitytoolkit.googleapis.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Titan+One&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&family=Titan+One&display=swap"></noscript>
+  <link rel="modulepreload" href="../../firebase-config.js">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Admin Control Portal — Wallet Requests</title>
+  <link rel="icon" href="../../assets/icon.png?v=20261214o" type="image/png">
+  <link rel="stylesheet" href="../../style.css?v=20261214o">
+  <link rel="stylesheet" href="style.css?v=20261214o">
+  <link rel="dns-prefetch" href="https://telegram.org">
+  <script async src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="admin-standalone-body" data-admin-page="withdraw">
+  <!-- Admin Menu Bar (Fixed Viewport Navigation for All Admin Pages) -->
+  <nav class="admin-menu-bar" id="adminMenuBar" aria-label="Admin Navigation" style="display: flex;">
+    <div class="admin-sidebar-brand">
+      <img src="../../assets/icon.png?v=20261214l" alt="Admin Logo" class="admin-sidebar-brand-img" />
+      <span>ADMIN PANEL</span>
+    </div>
+    <button type="button" class="admin-menu-item" id="adminMenuTasks" onclick="switchAdminSubView('tasks')" title="Edit Tasks &amp; Missions">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-edit.png" alt="Tasks" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Tasks</span>
+      <span class="admin-nav-counter" id="adminMenuTaskCount">0</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuUsers" onclick="switchAdminSubView('users')" title="All Users">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-users.png" alt="Users" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Users</span>
+      <span class="admin-nav-counter" id="adminMenuUserCount">0</span>
+    </button>
+
+    <button type="button" class="admin-menu-item active" id="adminMenuWithdraw" onclick="switchAdminSubView('withdraw')" title="Wallet Requests">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-requests.png" alt="Requests" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Requests</span>
+      <span class="admin-nav-counter" id="adminMenuPendingCount" style="background: #f59e0b;">0</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuWallet" onclick="switchAdminSubView('wallet')" title="Wallet Manage">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-wallet.png?v=20261214l" alt="Wallet" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Wallet</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuPass" onclick="switchAdminSubView('pass')" title="Pass Manage">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-pass.png?v=20261214l" alt="Pass" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Pass</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuSettings" onclick="switchAdminSubView('settings')" title="Task Limit, Silver, Bronze &amp; Settings">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-settings.png?v=20261214l" alt="Settings" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Settings</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuAds" onclick="switchAdminSubView('ads')" title="Ads Manager">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-ads.png?v=20261214l" alt="Ads" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Ads</span>
+    </button>
+
+    <button type="button" class="admin-menu-item" id="adminMenuSupport" onclick="switchAdminSubView('support')" title="Support &amp; Feedback">
+      <div class="menu-icon-wrap">
+        <img src="../../assets/menu/nav-admin-support.png?v=20261214l" alt="Support" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
+      </div>
+      <span class="menu-label">Support</span>
+      <span class="admin-nav-counter" id="adminEventFeedbackTabBadge" style="background: #38bdf8; color: #000;">0</span>
+    </button>
+  </nav>
+
+  <!-- Mobile & Desktop Shell -->
+  <div class="mobile-container admin-standalone-shell" style="position: relative;">
+
+    <!-- Top Sticky Header Bar -->
+    <header class="home-header" id="adminTopHeaderBar" style="gap: 0.45rem;">
+      <div class="header-user" style="min-width: 0; flex: 1;">
+        <div class="user-avatar" style="background: transparent; border: none; border-radius: 0; flex-shrink: 0; padding: 0;">
+          <img src="../../assets/icon.png?v=20261214o" alt="Admin" style="width: 34px; height: 34px; object-fit: contain; display: block;" decoding="async" />
+        </div>
+        <div class="user-meta" style="min-width: 0;">
+          <span class="user-name" id="adminActivePageTitle" style="display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">💸 Wallet Requests</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content Container -->
+    <main class="page-content">
+      <div id="adminToast" class="toast"></div>
+      <div class="profile-toast" id="profileToast"></div>
+
+      <section id="panelAdminDashboard" class="profile-panel" style="display: block;">
+        <div id="adminDashHeader" style="display: none !important;"></div>
+
+        <!-- 3. SUBVIEW: REQUESTS -->
+        <div class="admin-sub-view" id="adminSubWithdraw" style="display: block;">
+          <div class="admin-subview-hero hero-withdraw">
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+              <span style="font-size:1.5rem;">🏆</span>
+              <div>
+                <div style="font-weight:900;font-size:1.05rem;color:#ffffff;text-shadow:0 2px 5px rgba(0,0,0,0.9);">Reward Requests</div>
+              </div>
+            </div>
+          </div>
+          <div class="filter-pills-row" style="margin-bottom: 0.6rem;">
+            <button class="filter-pill" onclick="filterAdminWithdrawals('all', this)">All (<span id="cntWdAll">0</span>)</button>
+            <button class="filter-pill active" onclick="filterAdminWithdrawals('pending', this)">⏳ Pending (<span id="cntWdPending">0</span>)</button>
+            <button class="filter-pill" onclick="filterAdminWithdrawals('approved', this)">✅ Approved (<span id="cntWdApproved">0</span>)</button>
+            <button class="filter-pill" onclick="filterAdminWithdrawals('rejected', this)">❌ Rejected (<span id="cntWdRejected">0</span>)</button>
+          </div>
+          <div class="admin-withdrawals-container" id="adminWithdrawalsList">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+
+      </section>
+
+
+    </main>
+  </div><!-- /.mobile-container -->
+
+  <script type="module" src="../../firebase-config.js?v=20261214o"></script>
+  <script src="../../admin-common.js?v=20261214o" defer></script>
+  <script src="script.js?v=20261214o" defer></script>
+</body>
+</html>
