@@ -138,7 +138,7 @@ function getInlineCatConfig(cat) {
     premium: { title: 'Add Star Task', rewLabel: 'Reward Star (⭐)', showReward: true, defRew: 20, showCost: true, costLabel: 'Unlock Cost (💎 Diamonds)', defCost: 1, costCurr: 'diamonds' },
     pro: { title: 'Add Pro Task', rewLabel: 'Reward Star Win (⭐)', showReward: true, defRew: 1000, showCost: true, costLabel: 'Unlock Cost (🪙 Coins)', defCost: 5000, costCurr: 'coins' },
     ultra: { title: 'Add Ultra Task', rewLabel: 'Reward Star (⭐)', showReward: true, defRew: 2000, showCost: true, costLabel: 'Unlock Cost (⭐ Stars)', defCost: 1000, costCurr: 'stars' },
-    quiz: { title: 'Add Quiz Task & MCQ JSON', rewLabel: 'Reward Bronze Coin (🥉)', showReward: true, defRew: 1, showCost: true, costLabel: 'Unlock Cost (🥉 Bronze)', defCost: 1, costCurr: 'bronze_coins' },
+    quiz: { title: 'Add Quiz Questions (JSON)', rewLabel: '', showReward: false, defRew: 0, showCost: false, costLabel: '', defCost: 0, costCurr: 'bronze_coins' },
     diamond: { title: 'Add Diamond Task', rewLabel: 'Reward Diamond (💎)', showReward: true, defRew: 1, showCost: true, costLabel: 'Unlock Cost (🪙 Coins)', defCost: 0, costCurr: 'coins' },
     story: { title: 'Add Story (Audio) Task', rewLabel: 'Reward Silver Coin (🥈)', showReward: true, defRew: 1, showCost: true, costLabel: 'Unlock Cost (🪙 Coins)', defCost: 0, costCurr: 'coins' },
     video: { title: 'Add Video Task', rewLabel: 'Reward Silver Coin (🥈)', showReward: true, defRew: 1, showCost: true, costLabel: 'Unlock Cost (🪙 Coins)', defCost: 0, costCurr: 'coins' }
@@ -162,19 +162,23 @@ function syncInlineCategoryFormUI(cat) {
   const titleEl = document.getElementById('inlineTaskTitle');
   const urlEl = document.getElementById('inlineTaskUrl');
 
+  const toolbarActions = document.getElementById('inlineCategoryToolbarActions');
   const titleUrlRow = document.getElementById('inlineTaskTitleUrlRow');
   const popCodeWrap = document.getElementById('inlineTaskPopupCodeWrap');
   const verCodeWrap = document.getElementById('inlineTaskVerifyCodeWrap');
+  const saveBtnEl = document.getElementById('btnSaveInlineCategoryTask');
   const isQuiz = c === 'quiz';
+  if (toolbarActions) toolbarActions.style.display = isQuiz ? 'none' : 'flex';
   if (titleUrlRow) titleUrlRow.style.display = isQuiz ? 'none' : 'grid';
   if (popCodeWrap) popCodeWrap.style.display = isQuiz ? 'none' : 'block';
   if (verCodeWrap) verCodeWrap.style.display = isQuiz ? 'none' : 'block';
+  if (saveBtnEl) saveBtnEl.textContent = isQuiz ? '💾 Save Questions ✓' : '💾 Save';
 
   if (heading) heading.textContent = `➕ ${cfg.title}`;
-  if (rewWrap) rewWrap.style.display = cfg.showReward !== false ? 'block' : 'none';
+  if (rewWrap) rewWrap.style.display = (!isQuiz && cfg.showReward !== false) ? 'block' : 'none';
   if (rewLabel) rewLabel.textContent = cfg.rewLabel || 'Reward Win';
   if (rewInput) rewInput.value = String(cfg.defRew);
-  if (costWrap) costWrap.style.display = cfg.showCost ? 'block' : 'none';
+  if (costWrap) costWrap.style.display = (!isQuiz && cfg.showCost) ? 'block' : 'none';
   if (costLabel) costLabel.textContent = cfg.costLabel;
   if (costInput) costInput.value = String(cfg.defCost);
   if (quizSec) quizSec.style.display = c === 'quiz' ? 'block' : 'none';
@@ -219,6 +223,10 @@ function loadSampleInlineQuizJson() {
 function handleSaveInlineCategoryTask(e) {
   if (e && e.preventDefault) e.preventDefault();
   const cat = normalizeAdminTaskCategory(currentAdminCategoryTab || 'common');
+  if (cat === 'quiz') {
+    saveQuizBankFromInlineEditor();
+    return;
+  }
   const cfg = getInlineCatConfig(cat);
   const title = (document.getElementById('inlineTaskTitle')?.value || '').trim() || 'Webtask';
   const url = (document.getElementById('inlineTaskUrl')?.value || '').trim();
@@ -3044,10 +3052,53 @@ function renderAdminTasksList() {
   updateAdminCounters();
   const catHeaderCount = document.getElementById('adminCatPageHeaderCount');
   if (catHeaderCount) {
-    const rawCatCount = filterTasksForAdminCat(currentAdminCategoryTab || 'common').length;
-    catHeaderCount.textContent = `${rawCatCount} Task${rawCatCount === 1 ? '' : 's'}`;
+    if (currentAdminCategoryTab === 'quiz') {
+      catHeaderCount.textContent = 'Quiz JSON';
+    } else {
+      const rawCatCount = filterTasksForAdminCat(currentAdminCategoryTab || 'common').length;
+      catHeaderCount.textContent = `${rawCatCount} Task${rawCatCount === 1 ? '' : 's'}`;
+    }
   }
   renderAdminCatProgressBanner(currentAdminCategoryTab || 'common', list);
+
+  if (currentAdminCategoryTab === 'quiz') {
+    const s = (window.TapEmpireUtils && typeof window.TapEmpireUtils.getAppSettings === 'function')
+      ? window.TapEmpireUtils.getAppSettings()
+      : {};
+    const bank = Array.isArray(s && s.quizBank) ? s.quizBank : [];
+    const filteredBank = searchVal
+      ? bank.map((q, idx) => ({ q, idx })).filter(x => String((x.q && (x.q.q || x.q.question)) || '').toLowerCase().includes(searchVal))
+      : bank.map((q, idx) => ({ q, idx }));
+    if (filteredBank.length === 0) {
+      container.innerHTML = `
+        <div style="text-align: center; padding: 1.5rem 1rem; color: #94a3b8; font-size: 0.84rem; background: #0a1738; border-radius: 14px; border: 1px dashed rgba(52, 211, 153, 0.3);">
+          <div style="font-size: 1.9rem; margin-bottom: 0.35rem;">🧠</div>
+          <div style="font-weight: 800; color: #ffffff; margin-bottom: 0.2rem;">${searchVal ? 'No questions match search' : 'No Quiz Questions Added Yet'}</div>
+          <div style="font-size: 0.75rem; color: #64748b;">Paste or upload a JSON file above and click Save Questions ✓.</div>
+        </div>`;
+      return;
+    }
+    container.style.display = 'flex';
+    container.innerHTML = filteredBank.map(({ q, idx }) => {
+      const item = normalizeQuizMcqItem(q, idx);
+      const opts = Array.isArray(item.opts) ? item.opts : [];
+      const ansIdx = Number(item.ans || 0);
+      return `
+        <div class="admin-task-card" data-quiz-bank-idx="${idx}" style="border-left: 4px solid #10b981 !important;">
+          <div class="admin-task-view-top" style="align-items: flex-start; gap: 8px;">
+            <h4 class="admin-task-view-title" style="margin: 0; flex: 1;">${escapeHtml(item.q || '')}</h4>
+            <button type="button" class="btn-card-action danger" onclick="deleteQuizBankQuestion(${idx})" title="Delete Question">🗑️ Delete</button>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 5px; margin-top: 0.45rem;">
+            ${opts.map((opt, oi) => `
+              <div style="padding: 4px 8px; border-radius: 8px; font-size: 0.72rem; font-weight: ${oi === ansIdx ? '900' : '700'}; background: ${oi === ansIdx ? 'rgba(16, 185, 129, 0.2)' : 'rgba(15, 23, 42, 0.65)'}; border: 1px solid ${oi === ansIdx ? 'rgba(52, 211, 153, 0.55)' : 'rgba(148, 163, 184, 0.2)'}; color: ${oi === ansIdx ? '#6ee7b7' : '#cbd5e1'};">
+                ${oi === ansIdx ? '✓ ' : ''}${escapeHtml(opt)}
+              </div>`).join('')}
+          </div>
+        </div>`;
+    }).join('');
+    return;
+  }
 
   if (list.length === 0) {
     container.innerHTML = `
@@ -3882,20 +3933,43 @@ async function saveQuizBankFromInlineEditor() {
   const raw = document.getElementById('inlineQuizMcqJson')?.value || '';
   const parsed = parseQuizMcqJson(raw);
   if (raw.trim() && parsed === null) {
-    showToast('⚠️ Invalid JSON! Fix syntax before saving to Quiz Bank.');
+    showToast('⚠️ Invalid JSON! Fix syntax before saving.');
     return;
   }
   const cleanBank = (parsed || []).map((item, idx) => normalizeQuizMcqItem(item, idx));
+  if (typeof persistAppSettingsLocally === 'function') {
+    persistAppSettingsLocally({ quizBank: cleanBank });
+  }
+  updateInlineQuizBankSavedCount();
+  renderAdminTasksList();
+  let syncNote = '';
   if (window.TapEmpireUtils && typeof window.TapEmpireUtils.saveAppSettingsToCloud === 'function') {
     const res = await runCloudSaveWithTimeout(() => window.TapEmpireUtils.saveAppSettingsToCloud({ quizBank: cleanBank }), 3500);
-    if (res && res.ok) {
-      updateInlineQuizBankSavedCount();
-      showToast(`☁️ Saved ${cleanBank.length} MCQ question(s) to live User Quiz Bank!`);
-      return;
-    }
+    if (!res || !res.ok) syncNote = ' (saved locally; cloud sync pending)';
   }
-  showToast('⚠️ Cloud save timed out — please check Firebase connection.');
+  showToast(`✅ Saved Quiz questions to live Quiz Bank!${syncNote}`);
 }
+
+async function deleteQuizBankQuestion(idx) {
+  const s = (window.TapEmpireUtils && typeof window.TapEmpireUtils.getAppSettings === 'function')
+    ? window.TapEmpireUtils.getAppSettings()
+    : {};
+  const bank = Array.isArray(s && s.quizBank) ? s.quizBank.slice() : [];
+  if (idx < 0 || idx >= bank.length) return;
+  bank.splice(idx, 1);
+  if (typeof persistAppSettingsLocally === 'function') {
+    persistAppSettingsLocally({ quizBank: bank });
+  }
+  const ta = document.getElementById('inlineQuizMcqJson');
+  if (ta) ta.value = bank.length > 0 ? JSON.stringify(bank, null, 2) : '';
+  syncQuizEditorFromTextarea('inline');
+  renderAdminTasksList();
+  if (window.TapEmpireUtils && typeof window.TapEmpireUtils.saveAppSettingsToCloud === 'function') {
+    await runCloudSaveWithTimeout(() => window.TapEmpireUtils.saveAppSettingsToCloud({ quizBank: bank }), 2500);
+  }
+  showToast('🗑️ Quiz question removed!');
+}
+window.deleteQuizBankQuestion = deleteQuizBankQuestion;
 
 function updateQuizMcqCountBadge() {
   updateQuizScopeBadge('popup');

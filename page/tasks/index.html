@@ -348,7 +348,7 @@
               <form id="inlineCategoryTaskForm" onsubmit="handleSaveInlineCategoryTask(event); return false;" novalidate>
                 <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.65rem;">
                   <span id="inlineCreateFormHeading" style="font-size: 0.88rem; font-weight: 900; color: #38bdf8;">➕ Add New Task</span>
-                  <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+                  <div id="inlineCategoryToolbarActions" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
                     <button type="button" onclick="openUniversalBulkTaskPopup()" class="btn-ctrl-code" style="font-size: 0.7rem;" title="Add Multiple Tasks via Popup Code &amp; Verify Code">⚡ Bulk Add</button>
                     <button type="button" onclick="handleAllEditTaskClick()" class="btn-ctrl-code" style="font-size: 0.7rem; border-color: rgba(250, 204, 21, 0.45); color: #fde047;" title="Edit Multiple Tasks at Once">✏️ Bulk Edit</button>
                     <button type="button" onclick="deleteAllCategoryTasks()" class="btn-ctrl-code" style="font-size: 0.7rem; color: #fca5a5; border-color: rgba(248,113,113,0.45);" title="Delete all tasks in this category">🗑️ Delete All</button>
@@ -395,7 +395,7 @@
                 <div id="inlineQuizJsonSection" style="display: none; background: rgba(16, 185, 129, 0.09); border: 1px solid rgba(52, 211, 153, 0.38); border-radius: 10px; padding: 0.65rem; margin-bottom: 0.6rem;">
                   <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px;">
                     <label class="admin-form-label" for="inlineQuizMcqJson" style="margin: 0; color: #6ee7b7; font-size: 0.68rem;">
-                      📄 Quiz MCQ JSON <span id="inlineQuizMcqCountBadge" style="background: rgba(16, 185, 129, 0.25); color: #a7f3d0; padding: 2px 7px; border-radius: 999px; font-size: 0.65rem; margin-left: 4px;">0 MCQs</span>
+                      📄 Quiz MCQ JSON <span id="inlineQuizMcqCountBadge" style="display: none;"></span>
                     </label>
                     <div style="display: flex; gap: 5px; align-items: center; flex-wrap: wrap;">
                       <label for="inlineQuizJsonFile" class="btn-ctrl-code" style="cursor: pointer; margin: 0; font-size: 0.68rem;">📁 Upload .json</label>
@@ -404,7 +404,7 @@
                       <input type="file" id="inlineQuizJsonAppendFile" accept=".json,application/json" style="display: none;" onchange="handleInlineQuizJsonUpload(event, true)" />
                       <button type="button" onclick="loadSampleInlineQuizJson()" class="btn-ctrl-code" style="font-size: 0.68rem;">✨ Sample</button>
                       <button type="button" onclick="addQuizMcqRow('inline')" class="btn-ctrl-code" style="font-size: 0.68rem; border-color: rgba(52, 211, 153, 0.5); color: #6ee7b7;">➕ Add Q</button>
-                      <button type="button" onclick="loadSavedQuizBankToEditor()" class="btn-ctrl-code" style="font-size: 0.68rem; border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc;">📥 Load Bank (<span id="inlineQuizBankSavedCount">0</span>)</button>
+                      <button type="button" onclick="loadSavedQuizBankToEditor()" class="btn-ctrl-code" style="font-size: 0.68rem; border-color: rgba(56, 189, 248, 0.45); color: #7dd3fc;">📥 Load Questions<span id="inlineQuizBankSavedCount" style="display: none;">0</span></button>
                       <button type="button" onclick="clearQuizMcqEditor('inline')" class="btn-ctrl-code" style="font-size: 0.68rem; color: #fca5a5;">🗑️ Clear</button>
                     </div>
                   </div>
@@ -413,8 +413,8 @@
                   <!-- Live Visual MCQ Question Editor -->
                   <div id="inlineQuizVisualEditor" style="margin-top: 0.55rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 360px; overflow-y: auto;"></div>
 
-                  <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.5rem;">
-                    <button type="button" onclick="saveQuizBankFromInlineEditor()" class="btn-ctrl-code" style="flex: 1; min-width: 170px; padding: 0.45rem 0.7rem; font-size: 0.72rem; font-weight: 800; background: rgba(16, 185, 129, 0.18); border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7;">☁️ Save Questions to Quiz Bank (Users)</button>
+                  <div style="display: none; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.5rem;">
+                    <button type="button" onclick="saveQuizBankFromInlineEditor()" class="btn-ctrl-code">Save Questions</button>
                   </div>
                 </div>
 
