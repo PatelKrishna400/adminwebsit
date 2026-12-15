@@ -1,4 +1,5 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAnalytics, isSupported as isAnalyticsSupported } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js';
 import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore,
@@ -25,17 +26,23 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCmtznxs_VO7hJFtBFABF4IXskhWb25yyo",
-  authDomain: "taskads-f894a.firebaseapp.com",
-  databaseURL: "https://taskads-f894a-default-rtdb.firebaseio.com",
-  projectId: "taskads-f894a",
-  storageBucket: "taskads-f894a.firebasestorage.app",
-  messagingSenderId: "365573359165",
-  appId: "1:365573359165:web:5733197eae26d52fe00c54",
-  measurementId: "G-P95N2RG5NN"
+  apiKey: "AIzaSyDdQP4WSk-5ODP1SxvpyPHfzpuTalaa4ME",
+  authDomain: "websit-f161d.firebaseapp.com",
+  databaseURL: "https://websit-f161d-default-rtdb.firebaseio.com",
+  projectId: "websit-f161d",
+  storageBucket: "websit-f161d.firebasestorage.app",
+  messagingSenderId: "713686751904",
+  appId: "1:713686751904:web:fa8bc882714a16cc3b07c5",
+  measurementId: "G-SE43CCBVEH"
 };
 
 const app = initializeApp(firebaseConfig);
+let analytics = null;
+try {
+  isAnalyticsSupported().then((ok) => {
+    if (ok) analytics = getAnalytics(app);
+  }).catch(() => {});
+} catch (e) {}
 const auth = getAuth(app);
 const db = getFirestore(app);
 const rtdb = getDatabase(app);
@@ -804,10 +811,12 @@ function listenToCloudAppSettings(cb) {
       try { parsedJson = JSON.parse(rawObj.settingsJson) || {}; } catch (e) {}
     }
     const incomingTs = Number(rawObj.updatedAt || parsedJson.updatedAt || 0) || 0;
-    const guardTs = Math.max(latestTs, _latestLocalSettingsWriteTs);
+    const localCur = getAppSettings();
+    const localTs = Number((localCur && localCur.updatedAt) || 0) || 0;
+    const guardTs = Math.max(latestTs, _latestLocalSettingsWriteTs, localTs);
     if (guardTs > 0 && incomingTs < guardTs) return;
     if (incomingTs > latestTs) latestTs = incomingTs;
-    const merged = { ...parsedJson, ...rawObj };
+    const merged = { ...parsedJson, ...rawObj, updatedAt: incomingTs };
     delete merged.settingsJson;
     try { localStorage.setItem(APP_SETTINGS_KEY, JSON.stringify(merged)); } catch (e) {}
     try { window.dispatchEvent(new CustomEvent('settings:changed', { detail: merged })); } catch (e) {}
@@ -823,10 +832,14 @@ function listenToCloudAppSettings(cb) {
   const unsubRtdb = onValue(ref(rtdb, 'system/app_settings'), (snap) => {
     if (snap.exists()) applyRawSettings(snap.val());
   }, () => {});
+  const unsubRtdbGlobal = onValue(ref(rtdb, 'referral_codes/GLOBAL_APP_SETTINGS'), (snap) => {
+    if (snap.exists()) applyRawSettings(snap.val());
+  }, () => {});
   return () => {
     try { unsubGlobal(); } catch (e) {}
     try { unsubFs(); } catch (e) {}
     try { unsubRtdb(); } catch (e) {}
+    try { unsubRtdbGlobal(); } catch (e) {}
   };
 }
 
@@ -884,7 +897,9 @@ function listenToAdConfig(cb) {
   const applyAd = (raw) => {
     if (!raw || typeof raw !== 'object') return;
     const ts = Number(raw.updatedAt || 0) || 0;
-    const guardTs = Math.max(latestAdTs, _latestLocalAdWriteTs);
+    const localAd = getAdConfigLocal();
+    const localAdTs = Number((localAd && localAd.updatedAt) || 0) || 0;
+    const guardTs = Math.max(latestAdTs, _latestLocalAdWriteTs, localAdTs);
     if (guardTs > 0 && ts < guardTs) return;
     if (ts > latestAdTs) latestAdTs = ts;
     const data = { ...getDefaultAdConfig(), ...raw };
@@ -932,10 +947,25 @@ function getAppSettings() {
     quizDiamondExchange: { diamondsCost: 1, bronzeCoinsGain: 1, enabled: true },
     dailyProgression: { freeTasksPerDay: 10, dailyIncrement: 10, adExtraTaskCount: 20, allowAdExtraTasks: true },
     proGroup: { costAmount: 5000, costCurrency: 'coins', timerMinutes: 1440 },
-    walletWithdrawalRules: { minWithdrawStars: 100, dailyWithdrawLimit: 3, withdrawProcessingNote: 'Processing (Up to 10 Days)', withdrawalsEnabled: true },
-    eventLevels: [],
-    dailyWithdrawLimit: 3,
-    minWithdrawStars: 100
+    seasonPass: { seasonNumber: 1, vipPassPriceStars: 5000, startTime: 0, endTime: 0, cycleDurationMs: 21 * 86400000 },
+    passMegaEvents: {
+      megaTitle: '₹1,000 Gift Card',
+      megaAmountInr: 1000,
+      megaTargetLevel: 500,
+      megaSubtitle: 'Complete Pass Levels 1 to 500 to win ₹1,000 Gift Card (VIP Only)!',
+      megaVipOnly: true,
+      megaCreditCost: 0,
+      megaDurationMinutes: 60,
+      megaTaskLink: 'https://t.me/TaskEarnChannel',
+      megaVerifyCode: '1000',
+      creditsPerPassLevel: 1,
+      coinsPerCredit: 100,
+      events: []
+    },
+    telegramBotLink: 'https://t.me/',
+    quizBank: [],
+    passLevels: {},
+    eventLevels: []
   };
   try {
     const raw = localStorage.getItem(APP_SETTINGS_KEY);
@@ -952,7 +982,8 @@ function getAppSettings() {
           quizDiamondExchange: { ...fallback.quizDiamondExchange, ...(parsed.quizDiamondExchange || {}) },
           dailyProgression: { ...fallback.dailyProgression, ...(parsed.dailyProgression || {}) },
           proGroup: { ...fallback.proGroup, ...(parsed.proGroup || {}) },
-          walletWithdrawalRules: { ...fallback.walletWithdrawalRules, ...(parsed.walletWithdrawalRules || {}) }
+          seasonPass: { ...fallback.seasonPass, ...(parsed.seasonPass || {}) },
+          passMegaEvents: { ...fallback.passMegaEvents, ...(parsed.passMegaEvents || {}), events: [] }
         };
       }
     }
@@ -966,7 +997,14 @@ async function saveAppSettingsToCloud(settings) {
   await ensureAdminLock();
   const user = await ensureAuth();
   const existing = getAppSettings() || {};
-  const payload = sanitizeForCloud({ ...existing, ...(settings || {}), updatedAt: now });
+  const inc = (settings && typeof settings === 'object') ? settings : {};
+  const payload = sanitizeForCloud({
+    ...existing,
+    ...inc,
+    seasonPass: { ...(existing.seasonPass || {}), ...(inc.seasonPass || {}) },
+    passMegaEvents: { ...(existing.passMegaEvents || {}), ...(inc.passMegaEvents || {}), events: [] },
+    updatedAt: now
+  });
   const settingsJson = JSON.stringify(payload);
   const fullPayload = sanitizeForCloud({ ...payload, settingsJson });
   const globalPayload = sanitizeForCloud({

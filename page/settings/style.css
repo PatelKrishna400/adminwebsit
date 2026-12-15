@@ -1,4 +1,120 @@
-/* Settings (Task Limits, Silver, Bronze & Progression) Page Styles */
-.admin-event-settings-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.admin-settings-sec { border-bottom: 1px solid rgba(56, 189, 248, 0.14); padding-bottom: 0.75rem; }
-.admin-settings-sec:last-of-type { border-bottom: none; }
+/* Settings Page Recreated UX Styles */
+.admin-settings-header-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, rgba(14, 30, 68, 0.96) 0%, rgba(15, 23, 42, 0.96) 100%);
+  border: 1.5px solid rgba(56, 189, 248, 0.4);
+  border-radius: 16px;
+  padding: 0.95rem 1.05rem;
+  margin-bottom: 0.85rem;
+}
+.settings-sync-pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.admin-settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.settings-ux-card {
+  background: rgba(12, 20, 42, 0.95);
+  border: 1.5px solid rgba(56, 189, 248, 0.3);
+  border-radius: 16px;
+  padding: 0.95rem 1rem;
+}
+.settings-card-telegram { border-color: rgba(56, 189, 248, 0.5); }
+.settings-card-limits { border-color: rgba(96, 165, 250, 0.42); }
+.settings-card-currency { border-color: rgba(250, 204, 21, 0.42); }
+.settings-card-pro { border-color: rgba(52, 211, 153, 0.42); }
+.settings-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+.settings-card-title {
+  font-size: 0.92rem;
+  font-weight: 900;
+}
+.settings-card-desc {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  margin-top: 2px;
+  line-height: 1.35;
+}
+.settings-preview-chip {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #bae6fd;
+  background: rgba(14, 165, 233, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  padding: 3px 9px;
+  border-radius: 999px;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.settings-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+}
+.settings-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+}
+.settings-field-box {
+  background: rgba(5, 10, 24, 0.7);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 10px;
+  padding: 0.45rem 0.55rem;
+}
+.settings-field-box .admin-form-label {
+  font-size: 0.68rem;
+  margin-bottom: 4px;
+}
+.settings-subblock {
+  background: rgba(7, 13, 32, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 12px;
+  padding: 0.7rem;
+  margin-bottom: 0.65rem;
+}
+.settings-subblock:last-of-type { margin-bottom: 0; }
+.settings-subblock-title {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #e2e8f0;
+  margin-bottom: 0.5rem;
+}
+.settings-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #e2e8f0;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 10px;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+.settings-toggle-pill input {
+  width: 16px;
+  height: 16px;
+  accent-color: #10b981;
+}

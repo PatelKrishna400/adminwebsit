@@ -704,7 +704,10 @@ function renderAdminPassPanel() {
   if (tiersEl) tiersEl.textContent = '500 Levels';
 
   const rewardEl = document.getElementById('passDetailMilestoneReward');
-  if (rewardEl) rewardEl.textContent = '⭐ 3,000 Stars';
+  const vipPrice = Math.max(1, parseInt((appCfg && appCfg.seasonPass && appCfg.seasonPass.vipPassPriceStars) ?? (appCfg && appCfg.vipPassPriceStars) ?? '5000', 10) || 5000);
+  if (rewardEl) rewardEl.textContent = `⭐ ${vipPrice.toLocaleString()} Stars`;
+  const vipInp = document.getElementById('adminVipPassPriceStars');
+  if (vipInp) vipInp.value = String(vipPrice);
 
   let startTime = parseInt(localStorage.getItem('season_pass_start_timestamp') || '0', 10) || 0;
   if (!startTime && appCfg && appCfg.seasonPass && appCfg.seasonPass.startTime > 0) {
@@ -839,19 +842,35 @@ async function saveAdminSeasonTimer() {
   const seasonNum = (!isNaN(seasonNumInputVal) && seasonNumInputVal >= 1)
     ? seasonNumInputVal
     : Math.max(1, Number((existingPassEvt && existingPassEvt.seasonNumber) || 1) || 1);
+  const vipPriceInputVal = parseInt(document.getElementById('adminVipPassPriceStars')?.value || '', 10);
+  const vipPassPriceStars = (!isNaN(vipPriceInputVal) && vipPriceInputVal >= 1) ? vipPriceInputVal : 5000;
   const effectiveStart = startTimestamp > Date.now() ? startTimestamp : Date.now();
   const cycleDurationMs = Math.max(60000, targetTimestamp - effectiveStart);
 
   localStorage.setItem('task_pass_active_season_id', String(seasonNum));
   const titleEl = document.getElementById('passDetailSeasonTitle');
   if (titleEl) titleEl.textContent = `Season ${seasonNum}: Light the Fuse`;
-  const cfgSeasonInput = document.getElementById('cfgPassSeasonNumber');
-  if (cfgSeasonInput) cfgSeasonInput.value = String(seasonNum);
+  const rewardEl = document.getElementById('passDetailMilestoneReward');
+  if (rewardEl) rewardEl.textContent = `⭐ ${vipPassPriceStars.toLocaleString()} Stars`;
+
+  if (typeof persistAppSettingsLocally === 'function') {
+    persistAppSettingsLocally({
+      seasonPass: {
+        seasonNumber: seasonNum,
+        vipPassPriceStars,
+        startTime: startTimestamp,
+        endTime: targetTimestamp,
+        cycleDurationMs,
+        forceSeasonSync: true
+      }
+    });
+  }
 
   if (window.TapEmpireUtils && typeof window.TapEmpireUtils.saveAppSettingsToCloud === 'function') {
     await runCloudSaveWithTimeout(() => window.TapEmpireUtils.saveAppSettingsToCloud({
       seasonPass: {
         seasonNumber: seasonNum,
+        vipPassPriceStars,
         startTime: startTimestamp,
         endTime: targetTimestamp,
         cycleDurationMs,
@@ -862,6 +881,7 @@ async function saveAdminSeasonTimer() {
   if (window.TapEmpireUtils && typeof window.TapEmpireUtils.savePassEventToCloud === 'function') {
     await runCloudSaveWithTimeout(() => window.TapEmpireUtils.savePassEventToCloud({
       seasonNumber: seasonNum,
+      vipPassPriceStars,
       startTime: startTimestamp,
       endTime: targetTimestamp,
       cycleDurationMs,
@@ -937,38 +957,18 @@ window.handleSavePassSettingsForm = handleSavePassSettingsForm;
 // =============================================================================
 
 
-const ADMIN_PASS_EVENT_META = [
-  { id: 'snow', key: 'Snow', defName: 'Snow', icon: 'sticker-snow.png', defLvl: 10, defCred: 25, defCost: 5, defMin: 60, defCoins: 250, defStars: 2, defTickets: 2, defDiamonds: 1, defCode: 'SNOW250' },
-  { id: 'balloon', key: 'Balloon', defName: 'Balloon', icon: 'sticker-balloon.png', defLvl: 50, defCred: 75, defCost: 5, defMin: 60, defCoins: 400, defStars: 0, defTickets: 3, defDiamonds: 2, defCode: 'BALLOON400' },
-  { id: 'kite', key: 'Kite', defName: 'Kite', icon: 'sticker-kite.png', defLvl: 100, defCred: 150, defCost: 5, defMin: 60, defCoins: 600, defStars: 5, defTickets: 5, defDiamonds: 3, defCode: 'KITE600' }
-];
-
 function populatePassMegaEventsInputs(s) {
   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   const pme = (s && s.passMegaEvents) || {};
   setVal('cfgMegaPrizeTitle', pme.megaTitle || '₹1,000 Gift Card');
   setVal('cfgMegaPrizeAmount', pme.megaAmountInr ?? 1000);
   setVal('cfgMegaPrizeTargetLevel', pme.megaTargetLevel ?? 500);
+  const vipChk = document.getElementById('cfgMegaVipOnly');
+  if (vipChk) vipChk.checked = pme.megaVipOnly !== false;
   setVal('cfgMegaPrizeCost', pme.megaCreditCost ?? 0);
   setVal('cfgMegaPrizeTimerMin', pme.megaDurationMinutes ?? 60);
   setVal('cfgMegaPrizeTaskLink', pme.megaTaskLink !== undefined ? pme.megaTaskLink : 'https://t.me/TaskEarnChannel');
-  setVal('cfgMegaPrizeVerifyCode', pme.megaVerifyCode !== undefined ? pme.megaVerifyCode : 'GIFT1000');
-  setVal('cfgEvtCreditsPerLevel', pme.creditsPerPassLevel ?? 1);
-  setVal('cfgEventCoinsPerCredit', pme.coinsPerCredit ?? 100);
-  const evList = Array.isArray(pme.events) ? pme.events : [];
-  ADMIN_PASS_EVENT_META.forEach((meta) => {
-    const ev = evList.find(x => x && x.id === meta.id) || {};
-    setVal(`cfgEvt${meta.key}Name`, ev.shortLabel || ev.name || meta.defName);
-    setVal(`cfgEvt${meta.key}Cost`, ev.creditCost ?? meta.defCost);
-    setVal(`cfgEvt${meta.key}TimerMin`, ev.durationMinutes ?? meta.defMin);
-    setVal(`cfgEvt${meta.key}RewardCoins`, ev.rewardCoins ?? meta.defCoins);
-    setVal(`cfgEvt${meta.key}RewardTickets`, ev.rewardTickets ?? meta.defTickets);
-    setVal(`cfgEvt${meta.key}RewardDiamonds`, ev.rewardDiamonds ?? meta.defDiamonds);
-    setVal(`cfgEvt${meta.key}Link`, ev.taskLink !== undefined ? ev.taskLink : 'https://t.me/TaskEarnChannel');
-    setVal(`cfgEvt${meta.key}Code`, ev.verifyCode !== undefined ? ev.verifyCode : meta.defCode);
-    setVal(`cfgEvt${meta.key}Level`, ev.targetLevel ?? meta.defLvl);
-    setVal(`cfgEvt${meta.key}Credits`, ev.creditReward ?? meta.defCred);
-  });
+  setVal('cfgMegaPrizeVerifyCode', pme.megaVerifyCode !== undefined ? String(pme.megaVerifyCode).replace(/[^0-9]/g, '') || '1000' : '1000');
 }
 
 function collectPassMegaEventsFromAdminInputs() {
@@ -985,37 +985,19 @@ function collectPassMegaEventsFromAdminInputs() {
   const megaInr = num('cfgMegaPrizeAmount', 1000, 1);
   const megaTitle = str('cfgMegaPrizeTitle', `₹${megaInr.toLocaleString()} Gift Card`);
   const megaLvl = num('cfgMegaPrizeTargetLevel', 500, 1, 500);
+  const megaVipOnly = document.getElementById('cfgMegaVipOnly') ? !!document.getElementById('cfgMegaVipOnly').checked : true;
+  const rawCode = rawStr('cfgMegaPrizeVerifyCode', '1000').replace(/[^0-9]/g, '');
   return {
     megaTitle,
     megaAmountInr: megaInr,
     megaTargetLevel: megaLvl,
-    megaSubtitle: `Complete Pass Levels 1 to ${megaLvl} to win ${megaTitle}!`,
+    megaVipOnly,
+    megaSubtitle: `Complete Pass Levels 1 to ${megaLvl} to win ${megaTitle}${megaVipOnly ? ' (VIP Only)' : ''}!`,
     megaCreditCost: num('cfgMegaPrizeCost', 0, 0),
     megaDurationMinutes: num('cfgMegaPrizeTimerMin', 60, 1),
     megaTaskLink: rawStr('cfgMegaPrizeTaskLink', 'https://t.me/TaskEarnChannel'),
-    megaVerifyCode: rawStr('cfgMegaPrizeVerifyCode', 'GIFT1000'),
-    creditsPerPassLevel: num('cfgEvtCreditsPerLevel', 1, 1),
-    coinsPerCredit: num('cfgEventCoinsPerCredit', 100, 1),
-    events: ADMIN_PASS_EVENT_META.map((meta) => {
-      const label = str(`cfgEvt${meta.key}Name`, meta.defName);
-      return {
-        id: meta.id,
-        name: `${label} Event`,
-        shortLabel: label,
-        icon: meta.icon,
-        targetLevel: num(`cfgEvt${meta.key}Level`, meta.defLvl, 1, 500),
-        creditReward: num(`cfgEvt${meta.key}Credits`, meta.defCred, 1),
-        creditCost: num(`cfgEvt${meta.key}Cost`, meta.defCost, 1),
-        durationMinutes: num(`cfgEvt${meta.key}TimerMin`, meta.defMin, 1),
-        taskLink: rawStr(`cfgEvt${meta.key}Link`, 'https://t.me/TaskEarnChannel'),
-        verifyCode: rawStr(`cfgEvt${meta.key}Code`, meta.defCode),
-        rewardCoins: num(`cfgEvt${meta.key}RewardCoins`, meta.defCoins, 0),
-        rewardStars: meta.defStars,
-        rewardTickets: num(`cfgEvt${meta.key}RewardTickets`, meta.defTickets, 0),
-        rewardDiamonds: num(`cfgEvt${meta.key}RewardDiamonds`, meta.defDiamonds, 0),
-        enabled: true
-      };
-    })
+    megaVerifyCode: rawCode,
+    events: []
   };
 }
 
@@ -1037,10 +1019,10 @@ async function saveAdminMegaEventsConfig() {
     const offlineSuffix = (saveRes.offline || saveRes.timedOut) ? ' (saved locally; cloud sync pending)' : '';
     if (statusEl) {
       statusEl.style.display = 'block';
-      statusEl.textContent = `✓ Saved "${passMegaEvents.megaTitle}" & 3 Circle Event Gifts!${offlineSuffix}`;
+      statusEl.textContent = `✓ Saved "${passMegaEvents.megaTitle}" (${passMegaEvents.megaVipOnly ? 'VIP Only' : 'All Players'})!${offlineSuffix}`;
       setTimeout(() => { if (statusEl) statusEl.style.display = 'none'; }, 4000);
     }
-    showToast(`✓ Saved Mega Prize & Circle Event Gifts!${offlineSuffix}`, 3000);
+    showToast(`✓ Saved Mega Prize!${offlineSuffix}`, 3000);
   } catch (err) {
     if (statusEl) {
       statusEl.style.display = 'block';
@@ -1116,8 +1098,8 @@ function getPassLevelsOverrides() {
 function renderPassLevelsGrid(rangeStart = currentPassTierRangeStart) {
   const grid = document.getElementById('passMilestonesPreviewGrid');
   if (!grid) return;
-  const start = Math.max(1, Math.min(401, parseInt(rangeStart, 10) || 1));
-  const end = Math.min(500, start + 99);
+  const start = Math.max(1, Math.min(451, parseInt(rangeStart, 10) || 1));
+  const end = Math.min(500, start + 49);
   currentPassTierRangeStart = start;
   const overrides = getPassLevelsOverrides();
 
@@ -1144,7 +1126,7 @@ function renderPassLevelsGrid(rangeStart = currentPassTierRangeStart) {
 }
 
 function setPassTierRange(startVal, btnEl) {
-  currentPassTierRangeStart = Math.max(1, Math.min(401, parseInt(startVal, 10) || 1));
+  currentPassTierRangeStart = Math.max(1, Math.min(451, parseInt(startVal, 10) || 1));
   const tabs = document.getElementById('passTierRangeTabs');
   if (tabs) {
     tabs.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
@@ -1156,7 +1138,7 @@ function setPassTierRange(startVal, btnEl) {
 function jumpAndEditPassTier() {
   const inp = document.getElementById('passTierJumpInput');
   const tier = Math.max(1, Math.min(500, parseInt(inp && inp.value, 10) || 1));
-  const rangeStart = Math.floor((tier - 1) / 100) * 100 + 1;
+  const rangeStart = Math.floor((tier - 1) / 50) * 50 + 1;
   const tabBtn = document.querySelector(`#passTierRangeTabs .filter-pill[data-range="${rangeStart}"]`);
   setPassTierRange(rangeStart, tabBtn);
   openPassTierEditModal(tier);
@@ -1201,8 +1183,8 @@ async function handleSavePassTierForm(e) {
   const tasksRequired = Math.max(1, parseInt(document.getElementById('editPassTierTasksRequired')?.value || '1', 10) || 1);
   const taskTitle = (document.getElementById('editPassTierTaskTitle')?.value || '').trim();
   const taskLink = (document.getElementById('editPassTierTaskLink')?.value || '').trim();
-  const verifyRaw = (document.getElementById('editPassTierVerifyCode')?.value || '').replace(/\s+/g, '');
-  const verifyCode = /^[a-zA-Z0-9]{1,32}$/.test(verifyRaw) ? verifyRaw : '';
+  const verifyRaw = (document.getElementById('editPassTierVerifyCode')?.value || '').replace(/[^0-9]/g, '');
+  const verifyCode = /^\d{1,12}$/.test(verifyRaw) ? verifyRaw : '';
 
   const nextLevels = { ...getPassLevelsOverrides() };
   nextLevels[String(tier)] = {

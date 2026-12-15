@@ -106,20 +106,24 @@ function filterTasksForAdminCat(cat) {
   return (Array.isArray(tasksData) ? tasksData : []).filter(t => t && normalizeAdminTaskCategory(t.category, t) === target);
 }
 
-/** Preserve valid 4-6 digit verification codes; generate a random 6-digit fallback otherwise. */
-function generateRandomAlnumCode(len = 6) {
-  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+/** Generate a random numeric-only verification/popup code (0-9 digits). */
+function generateRandomNumericCode(len = 6) {
+  const digits = '0123456789';
   let out = '';
   for (let i = 0; i < len; i++) {
-    out += chars.charAt(Math.floor(Math.random() * chars.length));
+    out += i === 0 ? String(1 + Math.floor(Math.random() * 9)) : digits.charAt(Math.floor(Math.random() * digits.length));
   }
   return out;
 }
+function generateRandomAlnumCode(len = 6) {
+  return generateRandomNumericCode(len);
+}
+window.generateRandomNumericCode = generateRandomNumericCode;
 window.generateRandomAlnumCode = generateRandomAlnumCode;
 
 function normalizeTaskSecretCode(raw) {
-  const s = String(raw || '').replace(/\s+/g, '');
-  return /^[a-zA-Z0-9]{1,32}$/.test(s) ? s : generateRandomAlnumCode(6);
+  const s = String(raw || '').replace(/[^0-9]/g, '');
+  return /^\d{1,12}$/.test(s) ? s : generateRandomNumericCode(6);
 }
 
 // Initialize BroadcastChannel & cross-tab storage real-time sync
@@ -445,7 +449,7 @@ const ADMIN_PAGE_FOLDER_MAP = {
 const ADMIN_PAGE_TITLES = {
   tasks: '🛡️ Admin Panel',
   users: '👥 Registered Players',
-  withdraw: '💸 Wallet Requests',
+  withdraw: '🏆 Reward Requests',
   pass: '🎫 Pass Manage',
   settings: '⚙️ Task Limit & Settings',
   ads: '📺 Ads Manager',
@@ -1284,7 +1288,13 @@ function persistAppSettingsLocally(partialSettings) {
       : JSON.parse(localStorage.getItem('tap_empire_app_settings') || '{}');
     const safeBase = (base && typeof base === 'object') ? base : {};
     const inc = (partialSettings && typeof partialSettings === 'object') ? partialSettings : {};
-    const next = { ...safeBase, ...inc, updatedAt: Date.now() };
+    const next = {
+      ...safeBase,
+      ...inc,
+      seasonPass: { ...(safeBase.seasonPass || {}), ...(inc.seasonPass || {}) },
+      passMegaEvents: { ...(safeBase.passMegaEvents || {}), ...(inc.passMegaEvents || {}), events: [] },
+      updatedAt: Date.now()
+    };
     if (inc.walletOffers && typeof inc.walletOffers === 'object') {
       const baseWo = (safeBase.walletOffers && typeof safeBase.walletOffers === 'object') ? safeBase.walletOffers : {};
       next.walletOffers = {

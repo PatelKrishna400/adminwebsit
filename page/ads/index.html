@@ -42,7 +42,7 @@
       <span class="admin-nav-counter" id="adminMenuUserCount">0</span>
     </button>
 
-    <button type="button" class="admin-menu-item" id="adminMenuWithdraw" onclick="switchAdminSubView('withdraw')" title="Wallet Requests">
+    <button type="button" class="admin-menu-item" id="adminMenuWithdraw" onclick="switchAdminSubView('withdraw')" title="Reward Requests">
       <div class="menu-icon-wrap">
         <img src="../../assets/menu/nav-admin-requests.png" alt="Requests" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
       </div>
@@ -179,6 +179,15 @@
               <button type="button" onclick="handleSaveAdminAdConfig(event)" id="btnSaveAdminAdConfig" class="btn-admin-modal-submit" style="width:100%;padding:0.65rem 1.1rem;font-size:0.84rem;background:linear-gradient(135deg,#eab308 0%,#ca8a04 100%);color:#000;">💾 Save Ads Manager to Firebase ✓</button>
               <div id="adminAdConfigMsg" style="display:none;margin-top:6px;font-size:0.74rem;font-weight:800;"></div>
             </form>
+
+            <!-- Always-Visible Currently Saved Ad Details Summary -->
+            <div id="adminAdSavedSummaryBox" style="margin-top:0.95rem;background:rgba(4,12,30,0.92);border:1.5px solid rgba(56,189,248,0.4);border-radius:14px;padding:0.85rem;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:0.55rem;">
+                <span style="font-size:0.82rem;font-weight:900;color:#7dd3fc;">📡 Saved Ad Config Details (Always Active View)</span>
+                <span id="adSavedSummaryStatusPill" style="font-size:0.68rem;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(16,185,129,0.2);color:#34d399;border:1px solid rgba(52,211,153,0.45);">Active</span>
+              </div>
+              <div id="adminAdSavedSummaryGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;font-size:0.74rem;color:#cbd5e1;"></div>
+            </div>
           </div>
         </div><!-- /#adminSubAds -->
 

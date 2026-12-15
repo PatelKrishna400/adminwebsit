@@ -117,13 +117,6 @@ function openAdminTaskCategoryPage(cat) {
 
   renderAdminCategorySwitchTabs('adminPageCategoryTabs', cat, 'openAdminTaskCategoryPage');
 
-  // Down arrow level dropdown removed from all task edit page headings
-  const lvlBtn = document.getElementById('btnToggleLevelBreakdown');
-  if (lvlBtn) {
-    lvlBtn.style.display = 'none';
-  }
-
-  toggleLevelBreakdown(false);
   closeCategoryTaskPopup();
   syncInlineCategoryFormUI(cat);
   renderAdminTasksList();
@@ -392,7 +385,6 @@ function renderAdminCatProgressBanner(cat, list, targetId = 'adminCatProgressBan
  */
 function closeAdminTaskCategoryPage() {
   setAdminTaskSubPageMode('hub');
-  toggleLevelBreakdown(false);
   closeCategoryTaskPopup();
   updateAdminCounters();
 }
@@ -406,45 +398,6 @@ function filterAdminTasksCategory(cat) {
   openAdminTaskCategoryPage(cat);
 }
 window.filterAdminTasksCategory = filterAdminTasksCategory;
-
-// -----------------------------------------------------------------------------
-// 2. LEVEL-WISE TASK COUNT DROPDOWN & FILTER
-// -----------------------------------------------------------------------------
-
-function toggleLevelBreakdown(forceState) {
-  const card = document.getElementById('adminLevelBreakdownCard');
-  const btn = document.getElementById('btnToggleLevelBreakdown');
-  if (!card) return;
-
-  const isVisible = (card.style.display === 'block');
-  const nextState = (typeof forceState === 'boolean') ? forceState : !isVisible;
-
-  card.style.display = nextState ? 'block' : 'none';
-  if (btn) {
-    if (nextState) btn.classList.add('active');
-    else btn.classList.remove('active');
-  }
-}
-window.toggleLevelBreakdown = toggleLevelBreakdown;
-
-function filterByLevel(lvl) {
-  currentAdminLevelFilter = (lvl === 'all') ? 'all' : parseInt(lvl, 10);
-
-  // Update active class in dropdown items
-  ['filterLvlAll', 'filterLvl1', 'filterLvl2', 'filterLvl3', 'filterLvl4', 'filterLvl5'].forEach(id => {
-    document.getElementById(id)?.classList.remove('active');
-  });
-
-  if (currentAdminLevelFilter === 'all') {
-    document.getElementById('filterLvlAll')?.classList.add('active');
-  } else {
-    document.getElementById(`filterLvl${currentAdminLevelFilter}`)?.classList.add('active');
-  }
-
-  toggleLevelBreakdown(false);
-  renderAdminTasksList();
-}
-window.filterByLevel = filterByLevel;
 
 // -----------------------------------------------------------------------------
 // 3. ACTION MENU HANDLERS (ADD, QUICK EDIT, RESTART, DELETE ALL)
@@ -1272,7 +1225,7 @@ function openAdminAllTasksEditorPage(catArg) {
           <div>
             <label style="font-size:0.64rem;color:#94a3b8;">2. Verify Code</label>
             <div style="display:flex;gap:4px;">
-              <input type="text" maxlength="32" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
+              <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
               <button type="button" onclick="generateEditorRowCode(this)" title="Randomize Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
             </div>
           </div>
@@ -1291,7 +1244,7 @@ function openAdminAllTasksEditorPage(catArg) {
           <div>
             <label style="font-size:0.64rem;color:#94a3b8;">2. Verify Code</label>
             <div style="display:flex;gap:4px;">
-              <input type="text" maxlength="32" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
+              <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
               <button type="button" onclick="generateEditorRowCode(this)" title="Randomize Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
             </div>
           </div>
@@ -1306,7 +1259,7 @@ function openAdminAllTasksEditorPage(catArg) {
           <div>
             <label style="font-size:0.64rem;color:#94a3b8;">2. Verify Code</label>
             <div style="display:flex;gap:4px;">
-              <input type="text" maxlength="32" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
+              <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
               <button type="button" onclick="generateEditorRowCode(this)" title="Randomize Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
             </div>
           </div>
@@ -1330,7 +1283,7 @@ function openAdminAllTasksEditorPage(catArg) {
           <div>
             <label style="font-size:0.64rem;color:#94a3b8;">2. Verify Code</label>
             <div style="display:flex;gap:4px;">
-              <input type="text" maxlength="32" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
+              <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
               <button type="button" onclick="generateEditorRowCode(this)" title="Randomize Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
             </div>
           </div>
@@ -1345,7 +1298,7 @@ function openAdminAllTasksEditorPage(catArg) {
           <div>
             <label style="font-size:0.64rem;color:#94a3b8;">2. Verify Code</label>
             <div style="display:flex;gap:4px;">
-              <input type="text" maxlength="32" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
+              <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" data-ed-field="code" class="admin-form-input font-mono font-bold" value="${escapeHtml(codeVal)}" style="font-size:0.75rem;padding:4px 6px;color:#fde047;flex:1;min-width:0;">
               <button type="button" onclick="generateEditorRowCode(this)" title="Randomize Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
             </div>
           </div>
@@ -1386,7 +1339,7 @@ function openAdminAllTasksEditorPage(catArg) {
         <div style="margin-bottom:0.4rem;">
           <label style="font-size:0.64rem;color:#7dd3fc;">1. Popup Code (Shown in User Popup)</label>
           <div style="display:flex;gap:4px;">
-            <input type="text" maxlength="32" data-ed-field="popupCode" class="admin-form-input font-mono font-bold" value="${escapeHtml(normalizeTaskSecretCode(t.popupCode || t.popupSecretCode || ''))}" style="font-size:0.75rem;padding:4px 6px;color:#7dd3fc;flex:1;min-width:0;">
+            <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="12" oninput="this.value=this.value.replace(/[^0-9]/g,'')" data-ed-field="popupCode" class="admin-form-input font-mono font-bold" value="${escapeHtml(normalizeTaskSecretCode(t.popupCode || t.popupSecretCode || ''))}" style="font-size:0.75rem;padding:4px 6px;color:#7dd3fc;flex:1;min-width:0;">
             <button type="button" onclick="const inp=this.previousElementSibling;if(inp)inp.value=generateRandomAlnumCode(6);" title="Randomize Popup Code" class="btn-ctrl-code" style="padding:2px 6px;">🎲</button>
           </div>
         </div>
@@ -1671,8 +1624,8 @@ function applyEditorRowToTask(rowEl, taskObj, cat) {
   const q = (f) => rowEl.querySelector(`[data-ed-field="${f}"]`);
   const nextTitle = (q('title')?.value || '').trim() || taskObj.title || 'Webtask';
   const nextUrl = (q('url')?.value || '').trim();
-  const nextCode = (q('code')?.value || '').trim();
-  const nextPopupCode = (q('popupCode')?.value || '').trim();
+  const nextCode = (q('code')?.value || '').replace(/[^0-9]/g, '');
+  const nextPopupCode = (q('popupCode')?.value || '').replace(/[^0-9]/g, '');
   const rawRew = parseInt(q('reward')?.value ?? '', 10);
   const nextReward = isNaN(rawRew) ? 0 : Math.max(0, rawRew);
   const rawTimer = parseInt(q('timer')?.value ?? '', 10);
@@ -1685,12 +1638,12 @@ function applyEditorRowToTask(rowEl, taskObj, cat) {
     taskObj.url = nextUrl;
     taskObj.link = nextUrl;
   }
-  if (/^[a-zA-Z0-9]{1,32}$/.test(nextCode)) {
+  if (/^\d{1,12}$/.test(nextCode)) {
     taskObj.verificationCode = nextCode;
     taskObj.code = nextCode;
     taskObj.secretCode = nextCode;
   }
-  if (/^[a-zA-Z0-9]{1,32}$/.test(nextPopupCode)) {
+  if (/^\d{1,12}$/.test(nextPopupCode)) {
     taskObj.popupCode = nextPopupCode;
     taskObj.popupSecretCode = nextPopupCode;
   }

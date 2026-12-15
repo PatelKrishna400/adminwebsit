@@ -42,7 +42,7 @@
       <span class="admin-nav-counter" id="adminMenuUserCount">0</span>
     </button>
 
-    <button type="button" class="admin-menu-item" id="adminMenuWithdraw" onclick="switchAdminSubView('withdraw')" title="Wallet Requests">
+    <button type="button" class="admin-menu-item" id="adminMenuWithdraw" onclick="switchAdminSubView('withdraw')" title="Reward Requests">
       <div class="menu-icon-wrap">
         <img src="../../assets/menu/nav-admin-requests.png" alt="Requests" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
       </div>
@@ -103,113 +103,128 @@
       <section id="panelAdminDashboard" class="profile-panel" style="display: block;">
         <div id="adminDashHeader" style="display: none !important;"></div>
 
-        <!-- 5. SUBVIEW: TASK LIMIT, SILVER, BRONZE & OTHER SETTINGS -->
+        <!-- 5. SUBVIEW: TASK LIMIT, SILVER, BRONZE & TELEGRAM POPUP SETTINGS -->
         <div class="admin-sub-view" id="adminSubSettings" style="display: block;">
           <div class="admin-event-panel" id="adminEventPanelSettings" style="display: block;">
-          <div class="admin-event-card admin-event-settings-card" id="adminEventAllSettingsWrap" style="background: rgba(15, 23, 42, 0.94); border: 1.5px solid rgba(56, 189, 248, 0.4); border-radius: 16px; padding: 0.95rem;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 0.65rem;">
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="font-size: 1.1rem;">⚙️</span>
-                <span style="font-weight: 900; font-size: 0.94rem; color: #38bdf8;">Task Limit, Silver, Bronze &amp; App Settings</span>
+            <div class="admin-settings-header-banner">
+              <div>
+                <h2 style="margin:0;font-size:1.08rem;font-weight:900;color:#ffffff;">⚙️ App Settings &amp; Rules</h2>
+                <p style="margin:3px 0 0;font-size:0.74rem;color:#94a3b8;">Configure Telegram Popup Link, Daily Category Limits, Silver/Bronze Currency Rules &amp; Pro Group. All edits sync live to User Panel via Firebase.</p>
               </div>
-              <span style="font-size: 0.68rem; font-weight: 800; color: #34d399; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(52, 211, 153, 0.4); padding: 2px 8px; border-radius: 999px;">Firebase Sync ✓</span>
+              <span class="settings-sync-pill">Firebase Sync ✓</span>
             </div>
 
-            <div class="admin-event-settings-tabs" id="adminEventSettingsFilterTabs" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:0.75rem;">
-              <button type="button" class="filter-pill active" data-sec-tab="all" onclick="filterAdminEventSettings('all', this)">All Settings</button>
-              <button type="button" class="filter-pill" data-sec-tab="limits" onclick="filterAdminEventSettings('limits', this)">📊 Task Limits</button>
-              <button type="button" class="filter-pill" data-sec-tab="star" onclick="filterAdminEventSettings('star', this)">🥈 Silver &amp; 🥉 Bronze</button>
-              <button type="button" class="filter-pill" data-sec-tab="pass" onclick="filterAdminEventSettings('pass', this)">🎫 Pass Season</button>
-              <button type="button" class="filter-pill" data-sec-tab="pro" onclick="filterAdminEventSettings('pro', this)">💎 Pro Group</button>
-            </div>
+            <form id="adminAppSettingsForm" onsubmit="handleSaveAdminAppSettings(event); return false;" class="admin-settings-stack">
 
-            <div id="adminGlobalSettingsCard">
-              <form id="adminAppSettingsForm" onsubmit="handleSaveAdminAppSettings(event); return false;">
-                <div class="admin-settings-sec" data-sec="limits" style="margin-bottom:0.85rem;">
-                  <div style="font-size:0.78rem;font-weight:900;color:#93c5fd;margin-bottom:6px;">📊 Daily Category Limits (Editable)</div>
-                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;">
-                    <div><label class="admin-form-label" style="font-size:0.66rem;">Common</label><input type="number" id="cfgLimitCommon" class="admin-form-input" min="1" value="10"></div>
-                    <div><label class="admin-form-label" style="font-size:0.66rem;">Coin</label><input type="number" id="cfgLimitCoin" class="admin-form-input" min="1" value="10"></div>
-                    <div><label class="admin-form-label" style="font-size:0.66rem;">Star Limit</label><input type="number" id="cfgLimitStar" class="admin-form-input" min="1" value="10"></div>
-                    <div><label class="admin-form-label" style="font-size:0.66rem;">Pro Pack</label><input type="number" id="cfgLimitPro" class="admin-form-input" min="1" value="3"></div>
-                    <div><label class="admin-form-label" style="font-size:0.66rem;">Ultra</label><input type="number" id="cfgLimitUltra" class="admin-form-input" min="1" value="5"></div>
-                    <div><label class="admin-form-label" style="font-size:0.66rem;">Quiz (Def 30)</label><input type="number" id="cfgLimitQuiz" class="admin-form-input" min="1" value="30"></div>
-                    <div><label class="admin-form-label" style="font-size:0.66rem;">Diamond</label><input type="number" id="cfgLimitDiamond" class="admin-form-input" min="1" value="10"></div>
-                    <div><label class="admin-form-label" style="font-size:0.66rem;">Story (Audio)</label><input type="number" id="cfgLimitStory" class="admin-form-input" min="1" value="10"></div>
-                    <div><label class="admin-form-label" style="font-size:0.66rem;">Video</label><input type="number" id="cfgLimitVideo" class="admin-form-input" min="1" value="10"></div>
+              <!-- Card 1: Telegram Popup Link -->
+              <section class="settings-ux-card settings-card-telegram">
+                <div class="settings-card-head">
+                  <div>
+                    <div class="settings-card-title" style="color:#38bdf8;">✈️ Telegram Popup Button Link</div>
+                    <div class="settings-card-desc">Opens automatically when a player clicks the Telegram button inside any Task Popup.</div>
+                  </div>
+                  <span id="cfgTelegramPreviewBadge" class="settings-preview-chip">Not Set</span>
+                </div>
+                <div>
+                  <label class="admin-form-label" for="cfgTelegramBotLink" style="color:#7dd3fc;">Telegram Bot or Channel URL</label>
+                  <input type="url" id="cfgTelegramBotLink" class="admin-form-input font-mono font-bold" placeholder="https://t.me/YourBot" oninput="updateTelegramPreviewBadge(this.value)" style="color:#7dd3fc;font-size:0.86rem;" />
+                </div>
+              </section>
+
+              <!-- Card 2: Daily Task Limits -->
+              <section class="settings-ux-card settings-card-limits">
+                <div class="settings-card-head">
+                  <div>
+                    <div class="settings-card-title" style="color:#93c5fd;">📊 Daily Task Limits (Per Category)</div>
+                    <div class="settings-card-desc">Maximum tasks a player can complete per day in each category before hitting daily reset.</div>
+                  </div>
+                </div>
+                <div class="settings-grid-3">
+                  <div class="settings-field-box"><label class="admin-form-label" for="cfgLimitCommon">🎟️ Common Tasks</label><input type="number" id="cfgLimitCommon" class="admin-form-input" min="1" value="10"></div>
+                  <div class="settings-field-box"><label class="admin-form-label" for="cfgLimitCoin">🪙 Coin Tasks</label><input type="number" id="cfgLimitCoin" class="admin-form-input" min="1" value="10"></div>
+                  <div class="settings-field-box"><label class="admin-form-label" for="cfgLimitStar">⭐ Star Tasks</label><input type="number" id="cfgLimitStar" class="admin-form-input" min="1" value="10"></div>
+                  <div class="settings-field-box"><label class="admin-form-label" for="cfgLimitPro">👑 Pro Packs</label><input type="number" id="cfgLimitPro" class="admin-form-input" min="1" value="3"></div>
+                  <div class="settings-field-box"><label class="admin-form-label" for="cfgLimitUltra">⚡ Ultra Tasks</label><input type="number" id="cfgLimitUltra" class="admin-form-input" min="1" value="5"></div>
+                  <div class="settings-field-box"><label class="admin-form-label" for="cfgLimitQuiz">🧠 Quiz Rounds</label><input type="number" id="cfgLimitQuiz" class="admin-form-input" min="1" value="30"></div>
+                  <div class="settings-field-box"><label class="admin-form-label" for="cfgLimitDiamond">💎 Diamond Tasks</label><input type="number" id="cfgLimitDiamond" class="admin-form-input" min="1" value="10"></div>
+                  <div class="settings-field-box"><label class="admin-form-label" for="cfgLimitStory">🎧 Story (Audio)</label><input type="number" id="cfgLimitStory" class="admin-form-input" min="1" value="10"></div>
+                  <div class="settings-field-box"><label class="admin-form-label" for="cfgLimitVideo">🎬 Video Tasks</label><input type="number" id="cfgLimitVideo" class="admin-form-input" min="1" value="10"></div>
+                </div>
+              </section>
+
+              <!-- Card 3: Silver, Bronze, Star & Shop Rules -->
+              <section class="settings-ux-card settings-card-currency">
+                <div class="settings-card-head">
+                  <div>
+                    <div class="settings-card-title" style="color:#fde047;">🥈🥉 Silver, Bronze &amp; Star Rules</div>
+                    <div class="settings-card-desc">Set how Story/Video tasks award Silver Coins, Star unlock Diamond fees, Quiz Bronze rules &amp; Shop ad rewards.</div>
                   </div>
                 </div>
 
-                <div class="admin-settings-sec" data-sec="star" style="margin-bottom:0.85rem;">
-                  <div style="font-size:0.78rem;font-weight:900;color:#fde047;margin-bottom:6px;">⚙️ Star, Shop, Story/Video → Silver &amp; Quiz Bronze Rules (Editable)</div>
-                  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
-                    <div><label class="admin-form-label" style="font-size:0.64rem;">Star Unlock (💎)</label><input type="number" id="cfgStarDiamondCost" class="admin-form-input font-bold" min="0" value="1" style="color:#22d3ee;"></div>
-                    <div><label class="admin-form-label" style="font-size:0.64rem;">Shop Free Ad (🪙)</label><input type="number" id="cfgShopFreeCoins" class="admin-form-input font-bold" min="1" value="10" style="color:#fde047;"></div>
-                    <div><label class="admin-form-label" style="font-size:0.64rem;">Shop Free Ad (🎟️)</label><input type="number" id="cfgShopFreeTickets" class="admin-form-input font-bold" min="1" value="1" style="color:#c084fc;"></div>
+                <div class="settings-subblock">
+                  <div class="settings-subblock-title">🎧🎬 Story &amp; Video → Silver Coin Rule</div>
+                  <div class="settings-grid-4">
+                    <div class="settings-field-box"><label class="admin-form-label" for="cfgStoryCountReq">Story Req Count</label><input type="number" id="cfgStoryCountReq" class="admin-form-input font-bold" min="1" value="3"></div>
+                    <div class="settings-field-box"><label class="admin-form-label" for="cfgVideoCountReq">Video Req Count</label><input type="number" id="cfgVideoCountReq" class="admin-form-input font-bold" min="1" value="3"></div>
+                    <div class="settings-field-box"><label class="admin-form-label" for="cfgSilverReward">Win 🥈 Silver Coin</label><input type="number" id="cfgSilverReward" class="admin-form-input font-bold" min="1" value="5" style="color:#e2e8f0;"></div>
+                    <div class="settings-field-box"><label class="admin-form-label" for="cfgUltraProSilverCost">Silver Cost 🥈</label><input type="number" id="cfgUltraProSilverCost" class="admin-form-input font-bold" min="0" value="5" style="color:#e879f9;"></div>
                   </div>
-                  <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:8px;">
-                    <div><label class="admin-form-label" style="font-size:0.62rem;">Story Req</label><input type="number" id="cfgStoryCountReq" class="admin-form-input font-bold" min="1" value="3"></div>
-                    <div><label class="admin-form-label" style="font-size:0.62rem;">Video Req</label><input type="number" id="cfgVideoCountReq" class="admin-form-input font-bold" min="1" value="3"></div>
-                    <div><label class="admin-form-label" style="font-size:0.62rem;">Win 🥈 Silver</label><input type="number" id="cfgSilverReward" class="admin-form-input font-bold" min="1" value="5" style="color:#e2e8f0;"></div>
-                    <div><label class="admin-form-label" style="font-size:0.62rem;">UltraPro 🥈</label><input type="number" id="cfgUltraProSilverCost" class="admin-form-input font-bold" min="0" value="5" style="color:#e879f9;"></div>
+                </div>
+
+                <div class="settings-subblock">
+                  <div class="settings-subblock-title">⭐ Star Unlock, Shop Ad &amp; 🥉 Quiz Exchange</div>
+                  <div class="settings-grid-3" style="margin-bottom:8px;">
+                    <div class="settings-field-box"><label class="admin-form-label" for="cfgStarDiamondCost">Star Task Unlock (💎)</label><input type="number" id="cfgStarDiamondCost" class="admin-form-input font-bold" min="0" value="1" style="color:#22d3ee;"></div>
+                    <div class="settings-field-box"><label class="admin-form-label" for="cfgShopFreeCoins">Shop Watch Ad (🪙)</label><input type="number" id="cfgShopFreeCoins" class="admin-form-input font-bold" min="1" value="10" style="color:#fde047;"></div>
+                    <div class="settings-field-box"><label class="admin-form-label" for="cfgShopFreeTickets">Shop Watch Ad (🎟️)</label><input type="number" id="cfgShopFreeTickets" class="admin-form-input font-bold" min="1" value="1" style="color:#c084fc;"></div>
                   </div>
-                  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center;">
-                    <div><label class="admin-form-label" style="font-size:0.62rem;">Quiz Exch 💎 Cost</label><input type="number" id="cfgQuizDiaCost" class="admin-form-input font-bold" min="1" value="1" style="color:#22d3ee;"></div>
-                    <div><label class="admin-form-label" style="font-size:0.62rem;">Quiz Exch Win 🥉</label><input type="number" id="cfgQuizBronzeGain" class="admin-form-input font-bold" min="1" value="1" style="color:#fb923c;"></div>
-                    <label style="font-size:0.7rem;font-weight:800;color:#cbd5e1;display:flex;align-items:center;gap:4px;margin-top:12px;">
-                      <input type="checkbox" id="cfgQuizDiaEnabled" checked> Quiz Exch On
+                  <div class="settings-grid-3" style="align-items:end;">
+                    <div class="settings-field-box"><label class="admin-form-label" for="cfgQuizDiaCost">Quiz Exch Cost (💎)</label><input type="number" id="cfgQuizDiaCost" class="admin-form-input font-bold" min="1" value="1" style="color:#22d3ee;"></div>
+                    <div class="settings-field-box"><label class="admin-form-label" for="cfgQuizBronzeGain">Quiz Exch Gain (🥉)</label><input type="number" id="cfgQuizBronzeGain" class="admin-form-input font-bold" min="1" value="1" style="color:#fb923c;"></div>
+                    <label class="settings-toggle-pill">
+                      <input type="checkbox" id="cfgQuizDiaEnabled" checked>
+                      <span>Enable Diamond → Bronze Exch</span>
                     </label>
                   </div>
-                  <div id="adminVipPlansList" style="display:none;"></div>
                 </div>
+                <div id="adminVipPlansList" style="display:none;"></div>
+              </section>
 
-                <div class="admin-settings-sec" data-sec="pass" style="margin-bottom:0.85rem;">
-                  <div style="font-size:0.78rem;font-weight:900;color:#fde047;margin-bottom:6px;">🎫 Battle Pass Season Number Setting (Editable)</div>
-                  <div style="background:rgba(14,165,233,0.14);border:1.5px solid rgba(56,189,248,0.45);border-radius:12px;padding:0.7rem;">
-                    <label class="admin-form-label" for="cfgPassSeasonNumber" style="font-size:0.7rem;color:#7dd3fc;">🏆 Active Pass Season Number (Starts at Season 1)</label>
-                    <input type="number" id="cfgPassSeasonNumber" class="admin-form-input font-bold" min="1" max="9999" value="1" style="color:#fde047;font-size:1rem;">
-                    <div style="font-size:0.68rem;color:#cbd5e1;margin-top:4px;">Default starts at Season 1. Changing and saving updates the active Season Number across Admin &amp; player Pass pages in real time.</div>
+              <!-- Card 4: Daily Progression & Pro Group -->
+              <section class="settings-ux-card settings-card-pro">
+                <div class="settings-card-head">
+                  <div>
+                    <div class="settings-card-title" style="color:#34d399;">📅 Daily Progression &amp; 💎 Pro Group</div>
+                    <div class="settings-card-desc">Controls free daily tasks progression, extra tasks unlocked per rewarded ad, and Pro Pack pricing.</div>
                   </div>
                 </div>
-
-                <div class="admin-settings-sec" data-sec="pro" style="margin-bottom:0.85rem;">
-                  <div style="font-size:0.78rem;font-weight:900;color:#34d399;margin-bottom:6px;">📅 Daily Progressive Tasks &amp; Pro Group Defaults</div>
-                  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:0.45rem;">
-                    <div><label class="admin-form-label" style="font-size:0.66rem;">Daily Free Start</label><input type="number" id="cfgProgFreeDay" class="admin-form-input" min="1" value="10"></div>
-                    <div><label class="admin-form-label" style="font-size:0.66rem;">Daily Increment</label><input type="number" id="cfgProgInc" class="admin-form-input" min="0" value="10"></div>
-                    <div><label class="admin-form-label" style="font-size:0.66rem;">Ad Extra Tasks</label><input type="number" id="cfgProgAdExtra" class="admin-form-input" min="0" value="20"></div>
-                  </div>
-                  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
-                    <div><label class="admin-form-label" style="font-size:0.66rem;">Pro Group Cost</label><input type="number" id="cfgProGroupCost" class="admin-form-input" min="0" value="5000"></div>
-                    <div>
-                      <label class="admin-form-label" style="font-size:0.66rem;">Pro Currency</label>
-                      <select id="cfgProGroupCurrency" class="admin-form-input">
-                        <option value="coins">🪙 Coins</option>
-                        <option value="tickets">🎟️ Tickets</option>
-                        <option value="stars">⭐ Stars</option>
-                        <option value="diamonds">💎 Diamonds</option>
-                      </select>
-                    </div>
-                    <div><label class="admin-form-label" style="font-size:0.66rem;">Pro Timer (Min)</label><input type="number" id="cfgProTimerMin" class="admin-form-input" min="1" value="1440"></div>
-                  </div>
-                  <label style="font-size:0.74rem;font-weight:800;color:#cbd5e1;display:flex;align-items:center;gap:5px;margin-top:8px;">
-                    <input type="checkbox" id="cfgProgAllowAd" checked> Allow Watch Ad Extra Common Tasks
-                  </label>
+                <div class="settings-grid-3" style="margin-bottom:8px;">
+                  <div class="settings-field-box"><label class="admin-form-label" for="cfgProgFreeDay">Daily Free Tasks</label><input type="number" id="cfgProgFreeDay" class="admin-form-input" min="1" value="10"></div>
+                  <div class="settings-field-box"><label class="admin-form-label" for="cfgProgInc">Daily Increment</label><input type="number" id="cfgProgInc" class="admin-form-input" min="0" value="10"></div>
+                  <div class="settings-field-box"><label class="admin-form-label" for="cfgProgAdExtra">Ad Extra Tasks</label><input type="number" id="cfgProgAdExtra" class="admin-form-input" min="0" value="20"></div>
                 </div>
-
-                <div class="admin-settings-sec" data-sec="telegram" style="margin-bottom:0.85rem;">
-                  <div style="font-size:0.78rem;font-weight:900;color:#38bdf8;margin-bottom:6px;">✈️ Popup Telegram Button Link (Editable)</div>
-                  <div style="background:rgba(14,165,233,0.12);border:1.5px solid rgba(56,189,248,0.4);border-radius:12px;padding:0.7rem;">
-                    <label class="admin-form-label" for="cfgTelegramBotLink" style="font-size:0.7rem;color:#7dd3fc;">Telegram Bot / Channel URL (Opens when clicking Telegram button in task popup)</label>
-                    <input type="url" id="cfgTelegramBotLink" class="admin-form-input font-mono font-bold" placeholder="https://t.me/YourBot" style="color:#7dd3fc;font-size:0.85rem;">
+                <div class="settings-grid-3" style="margin-bottom:8px;">
+                  <div class="settings-field-box"><label class="admin-form-label" for="cfgProGroupCost">Pro Group Cost</label><input type="number" id="cfgProGroupCost" class="admin-form-input" min="0" value="5000"></div>
+                  <div class="settings-field-box">
+                    <label class="admin-form-label" for="cfgProGroupCurrency">Pro Cost Currency</label>
+                    <select id="cfgProGroupCurrency" class="admin-form-input">
+                      <option value="coins">🪙 Coins</option>
+                      <option value="tickets">🎟️ Tickets</option>
+                      <option value="stars">⭐ Stars</option>
+                      <option value="diamonds">💎 Diamonds</option>
+                    </select>
                   </div>
+                  <div class="settings-field-box"><label class="admin-form-label" for="cfgProTimerMin">Pro Cooldown (Min)</label><input type="number" id="cfgProTimerMin" class="admin-form-input" min="1" value="1440"></div>
                 </div>
+                <label class="settings-toggle-pill">
+                  <input type="checkbox" id="cfgProgAllowAd" checked>
+                  <span>Allow Players to Watch Ad for Extra Common Tasks</span>
+                </label>
+              </section>
 
-                <button type="button" onclick="handleSaveAdminAppSettings(event)" id="btnSaveAdminAppSettings" class="btn-admin-modal-submit" style="width:100%;padding:0.65rem 1.1rem;font-size:0.84rem;">💾 Save Limits, Silver, Bronze &amp; Settings ✓</button>
-                <div id="adminAppSettingsMsg" style="display:none;margin-top:6px;font-size:0.74rem;font-weight:800;"></div>
-              </form>
-            </div>
-          </div>
+              <button type="button" onclick="handleSaveAdminAppSettings(event)" id="btnSaveAdminAppSettings" class="btn-admin-modal-submit" style="width:100%;padding:0.8rem 1.2rem;font-size:0.9rem;">💾 Save All Settings &amp; Sync to Firebase ✓</button>
+              <div id="adminAppSettingsMsg" style="display:none;margin-top:6px;font-size:0.78rem;font-weight:800;text-align:center;"></div>
+            </form>
           </div><!-- /#adminEventPanelSettings -->
         </div><!-- /#adminSubSettings -->
 

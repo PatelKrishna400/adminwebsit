@@ -13,9 +13,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Admin Control Portal — Tasks Manager</title>
-  <link rel="icon" href="../../assets/icon.png?v=20261214q" type="image/png">
-  <link rel="stylesheet" href="../../style.css?v=20261214q">
-  <link rel="stylesheet" href="style.css?v=20261214q">
+  <link rel="icon" href="../../assets/icon.png?v=20261215a" type="image/png">
+  <link rel="stylesheet" href="../../style.css?v=20261215a">
+  <link rel="stylesheet" href="style.css?v=20261215a">
   <link rel="dns-prefetch" href="https://telegram.org">
   <script async src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -42,7 +42,7 @@
       <span class="admin-nav-counter" id="adminMenuUserCount">0</span>
     </button>
 
-    <button type="button" class="admin-menu-item" id="adminMenuWithdraw" onclick="switchAdminSubView('withdraw')" title="Wallet Requests">
+    <button type="button" class="admin-menu-item" id="adminMenuWithdraw" onclick="switchAdminSubView('withdraw')" title="Reward Requests">
       <div class="menu-icon-wrap">
         <img src="../../assets/menu/nav-admin-requests.png" alt="Requests" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
       </div>
@@ -304,40 +304,6 @@
               
               <div class="cat-page-header-actions">
                 <span class="cat-balance-pill" id="adminCatPageHeaderCount">0 Tasks</span>
-
-                <!-- Level-Wise Task Count Data Dropdown Card -->
-                <div class="admin-level-breakdown-card" id="adminLevelBreakdownCard" style="display: none;">
-                  <div class="level-breakdown-title">
-                    <span>📊 Level-Wise Breakdown</span>
-                    <span class="level-breakdown-close" onclick="toggleLevelBreakdown(false)">✕</span>
-                  </div>
-                  <div class="level-breakdown-list">
-                    <div class="level-breakdown-item active" id="filterLvlAll" onclick="filterByLevel('all')">
-                      <span class="lvl-label">All Levels</span>
-                      <span class="lvl-count" id="countLvlAll">0</span>
-                    </div>
-                    <div class="level-breakdown-item" id="filterLvl1" onclick="filterByLevel(1)">
-                      <span class="lvl-label">⭐ Level 1</span>
-                      <span class="lvl-count" id="countLvl1">0</span>
-                    </div>
-                    <div class="level-breakdown-item" id="filterLvl2" onclick="filterByLevel(2)">
-                      <span class="lvl-label">⭐ Level 2</span>
-                      <span class="lvl-count" id="countLvl2">0</span>
-                    </div>
-                    <div class="level-breakdown-item" id="filterLvl3" onclick="filterByLevel(3)">
-                      <span class="lvl-label">⭐ Level 3</span>
-                      <span class="lvl-count" id="countLvl3">0</span>
-                    </div>
-                    <div class="level-breakdown-item" id="filterLvl4" onclick="filterByLevel(4)">
-                      <span class="lvl-label">⭐ Level 4</span>
-                      <span class="lvl-count" id="countLvl4">0</span>
-                    </div>
-                    <div class="level-breakdown-item" id="filterLvl5" onclick="filterByLevel(5)">
-                      <span class="lvl-label">👑 Level 5</span>
-                      <span class="lvl-count" id="countLvl5">0</span>
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -372,14 +338,14 @@
                       <label class="admin-form-label" for="inlineTaskPopupCode" style="font-size: 0.66rem; color: #7dd3fc; margin: 0;">1. Popup Code</label>
                       <button type="button" onclick="generatePopupSingleCode('inlineTaskPopupCode')" class="btn-ctrl-code" style="padding: 1px 6px; font-size: 0.66rem;">🎲</button>
                     </div>
-                    <input type="text" id="inlineTaskPopupCode" class="admin-form-input font-mono font-bold" maxlength="32" placeholder="Auto (a-z, A-Z, 0-9)" style="color: #7dd3fc;" />
+                    <input type="text" id="inlineTaskPopupCode" class="admin-form-input font-mono font-bold" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="Auto (6-digit 0-9)" oninput="this.value=this.value.replace(/[^0-9]/g,'')" style="color: #7dd3fc;" />
                   </div>
                   <div id="inlineTaskVerifyCodeWrap">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px;">
                       <label class="admin-form-label" for="inlineTaskVerifyCode" style="font-size: 0.66rem; color: #fde047; margin: 0;">2. Verify Code</label>
                       <button type="button" onclick="generatePopupSingleCode('inlineTaskVerifyCode')" class="btn-ctrl-code" style="padding: 1px 6px; font-size: 0.66rem;">🎲</button>
                     </div>
-                    <input type="text" id="inlineTaskVerifyCode" class="admin-form-input font-mono font-bold" maxlength="32" placeholder="Auto (a-z, A-Z, 0-9)" style="color: #fde047;" />
+                    <input type="text" id="inlineTaskVerifyCode" class="admin-form-input font-mono font-bold" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="Auto (6-digit 0-9)" oninput="this.value=this.value.replace(/[^0-9]/g,'')" style="color: #fde047;" />
                   </div>
                   <div id="inlineTaskRewardWrap">
                     <label class="admin-form-label" for="inlineTaskReward" id="inlineTaskRewardLabel" style="font-size: 0.66rem; color: #34d399;">Reward Coin / Win</label>
@@ -503,14 +469,14 @@
                     <label class="admin-form-label" for="bulkEditPopupCodes" style="font-size:0.64rem;color:#7dd3fc;margin:0;">Multiple Popup Codes (1/line)</label>
                     <button type="button" onclick="autoFillBatchEditCodes('bulkEditPopupCodes')" class="btn-ctrl-code" style="font-size:0.64rem;padding:1px 6px;">🎲 Auto</button>
                   </div>
-                  <textarea id="bulkEditPopupCodes" class="admin-form-input font-mono font-bold" rows="2" placeholder="Paste unlimited 6-digit codes..." style="font-size:0.74rem;color:#7dd3fc;padding:4px 7px;resize:vertical;"></textarea>
+                  <textarea id="bulkEditPopupCodes" class="admin-form-input font-mono font-bold" rows="2" inputmode="numeric" placeholder="Paste unlimited 6-digit numeric codes (0-9)..." oninput="this.value=this.value.replace(/[^0-9\r\n]/g,'')" style="font-size:0.74rem;color:#7dd3fc;padding:4px 7px;resize:vertical;"></textarea>
                 </div>
                 <div>
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
                     <label class="admin-form-label" for="bulkEditVerifyCodes" style="font-size:0.64rem;color:#fde047;margin:0;">Multiple Verify Codes (1/line)</label>
                     <button type="button" onclick="autoFillBatchEditCodes('bulkEditVerifyCodes')" class="btn-ctrl-code" style="font-size:0.64rem;padding:1px 6px;">🎲 Auto</button>
                   </div>
-                  <textarea id="bulkEditVerifyCodes" class="admin-form-input font-mono font-bold" rows="2" placeholder="Paste unlimited 6-digit codes..." style="font-size:0.74rem;color:#fde047;padding:4px 7px;resize:vertical;"></textarea>
+                  <textarea id="bulkEditVerifyCodes" class="admin-form-input font-mono font-bold" rows="2" inputmode="numeric" placeholder="Paste unlimited 6-digit numeric codes (0-9)..." oninput="this.value=this.value.replace(/[^0-9\r\n]/g,'')" style="font-size:0.74rem;color:#fde047;padding:4px 7px;resize:vertical;"></textarea>
                 </div>
               </div>
               <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
@@ -564,7 +530,7 @@
                       <label class="admin-form-label" for="popupSharedPopupCode" style="margin-bottom: 0; color: #7dd3fc;">1. Popup Code (6-Digit — Shown in User Popup) *</label>
                       <button type="button" onclick="generatePopupSingleCode('popupSharedPopupCode')" class="btn-ctrl-code">🎲 Auto-Generate</button>
                     </div>
-                    <input type="text" id="popupSharedPopupCode" class="admin-form-input font-mono font-bold" maxlength="32" placeholder="e.g. 123456" style="font-size: 0.84rem; padding: 6px 8px; color: #fde047;" />
+                    <input type="text" id="popupSharedPopupCode" class="admin-form-input font-mono font-bold" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="e.g. 123456" oninput="this.value=this.value.replace(/[^0-9]/g,'')" style="font-size: 0.84rem; padding: 6px 8px; color: #fde047;" />
                   </div>
                   <input type="text" id="popupSharedPopupMessage" class="admin-form-input" placeholder="Popup instruction (e.g. Copy popup code &amp; enter verification code)" style="margin-top: 6px; font-size: 0.72rem; padding: 5px 8px;" />
                 </div>
@@ -622,14 +588,14 @@
                         <label class="admin-form-label" for="bulkMultiPopupCodes" style="margin-bottom: 0; font-size: 0.66rem; color: #7dd3fc;">1. Unlimited Popup Codes <span id="badgeBulkMultiPopup" style="color:#bae6fd;">(0)</span></label>
                         <button type="button" onclick="autoFillUniversalBulkCodes('bulkMultiPopupCodes')" class="btn-ctrl-code" style="font-size: 0.66rem; padding: 2px 6px;">🎲 Auto</button>
                       </div>
-                      <textarea id="bulkMultiPopupCodes" class="admin-form-input font-mono font-bold" rows="5" placeholder="Paste unlimited 6-digit popup codes (1 per line)&#10;112233&#10;445566" oninput="updateUniversalBulkSummary()" style="font-size: 0.78rem; color: #7dd3fc; resize: vertical;"></textarea>
+                      <textarea id="bulkMultiPopupCodes" class="admin-form-input font-mono font-bold" rows="5" inputmode="numeric" placeholder="Paste unlimited 6-digit numeric codes (1 per line)&#10;112233&#10;445566" oninput="this.value=this.value.replace(/[^0-9\r\n]/g,'');updateUniversalBulkSummary()" style="font-size: 0.78rem; color: #7dd3fc; resize: vertical;"></textarea>
                     </div>
                     <div class="admin-form-group" style="margin-bottom: 0;">
                       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                         <label class="admin-form-label" for="bulkMultiVerifyCodes" style="margin-bottom: 0; font-size: 0.66rem; color: #fde047;">2. Unlimited Verify Codes <span id="badgeBulkMultiVerify" style="color:#fef08a;">(0)</span></label>
                         <button type="button" onclick="autoFillUniversalBulkCodes('bulkMultiVerifyCodes')" class="btn-ctrl-code" style="font-size: 0.66rem; padding: 2px 6px;">🎲 Auto</button>
                       </div>
-                      <textarea id="bulkMultiVerifyCodes" class="admin-form-input font-mono font-bold" rows="5" placeholder="Paste unlimited 6-digit verify codes (1 per line)&#10;778899&#10;990011" oninput="updateUniversalBulkSummary()" style="font-size: 0.78rem; color: #fde047; resize: vertical;"></textarea>
+                      <textarea id="bulkMultiVerifyCodes" class="admin-form-input font-mono font-bold" rows="5" inputmode="numeric" placeholder="Paste unlimited 6-digit numeric codes (1 per line)&#10;778899&#10;990011" oninput="this.value=this.value.replace(/[^0-9\r\n]/g,'');updateUniversalBulkSummary()" style="font-size: 0.78rem; color: #fde047; resize: vertical;"></textarea>
                     </div>
                   </div>
 
@@ -1514,8 +1480,8 @@
     </main>
   </div><!-- /.mobile-container -->
 
-  <script type="module" src="../../firebase-config.js?v=20261214q"></script>
-  <script src="../../admin-common.js?v=20261214q" defer></script>
-  <script src="script.js?v=20261214q" defer></script>
+  <script type="module" src="../../firebase-config.js?v=20261215a"></script>
+  <script src="../../admin-common.js?v=20261215a" defer></script>
+  <script src="script.js?v=20261215a" defer></script>
 </body>
 </html>

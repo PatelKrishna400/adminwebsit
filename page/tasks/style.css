@@ -508,112 +508,17 @@
   border: 1px solid rgba(56, 189, 248, 0.4) !important;
 }
 
-/* 2. Top Bar Triangle Down Button & Level Breakdown Popover */
+/* 2. Top Bar Header Actions */
 .cat-page-header-actions {
   display: flex !important;
   align-items: center !important;
   gap: 0.45rem !important;
   position: relative !important;
 }
-.btn-triangle-down {
-  width: 32px !important;
-  height: 32px !important;
-  border-radius: 50% !important;
-  background: rgba(15, 23, 42, 0.85) !important;
-  border: 1.5px solid rgba(56, 189, 248, 0.4) !important;
-  color: #38bdf8 !important;
-  font-size: 0.72rem !important;
-  cursor: pointer !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  transition: all 0.2s ease !important;
-  padding: 0 !important;
-}
-.btn-triangle-down:hover {
-  background: rgba(56, 189, 248, 0.2) !important;
-  border-color: #38bdf8 !important;
-  transform: translateY(1px) !important;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.4) !important;
-}
-.btn-triangle-down.active {
-  transform: rotate(180deg) !important;
-  background: #0284c7 !important;
-  color: #ffffff !important;
-  border-color: #38bdf8 !important;
-}
-
+.btn-triangle-down,
+#btnToggleLevelBreakdown,
 .admin-level-breakdown-card {
-  position: absolute !important;
-  top: calc(100% + 8px) !important;
-  right: 0 !important;
-  width: 230px !important;
-  background: linear-gradient(170deg, #0b1739 0%, #060c22 100%) !important;
-  border: 1.5px solid rgba(56, 189, 248, 0.45) !important;
-  border-radius: 14px !important;
-  padding: 0.75rem !important;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.75), 0 0 20px rgba(56, 189, 248, 0.2) !important;
-  z-index: 100 !important;
-  backdrop-filter: blur(12px) !important;
-  animation: fadeInDown 0.2s ease forwards !important;
-}
-@keyframes fadeInDown {
-  from { opacity: 0; transform: translateY(-8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.level-breakdown-title {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  font-size: 0.76rem !important;
-  font-weight: 900 !important;
-  color: #38bdf8 !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.05em !important;
-  margin-bottom: 0.5rem !important;
-  padding-bottom: 0.4rem !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-}
-.level-breakdown-close {
-  cursor: pointer !important;
-  color: #94a3b8 !important;
-  font-size: 0.85rem !important;
-}
-.level-breakdown-close:hover {
-  color: #ffffff !important;
-}
-.level-breakdown-list {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 0.35rem !important;
-}
-.level-breakdown-item {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  padding: 0.4rem 0.65rem !important;
-  border-radius: 8px !important;
-  background: rgba(15, 23, 42, 0.6) !important;
-  border: 1px solid rgba(255, 255, 255, 0.05) !important;
-  cursor: pointer !important;
-  transition: all 0.15s ease !important;
-  font-size: 0.78rem !important;
-  font-weight: 800 !important;
-  color: #cbd5e1 !important;
-}
-.level-breakdown-item:hover, .level-breakdown-item.active {
-  background: rgba(56, 189, 248, 0.18) !important;
-  border-color: rgba(56, 189, 248, 0.5) !important;
-  color: #38bdf8 !important;
-  transform: translateX(2px) !important;
-}
-.level-breakdown-item .lvl-count {
-  background: rgba(250, 204, 21, 0.15) !important;
-  color: #facc15 !important;
-  border: 1px solid rgba(250, 204, 21, 0.3) !important;
-  border-radius: 999px !important;
-  padding: 1px 7px !important;
-  font-size: 0.72rem !important;
+  display: none !important;
 }
 
 /* 3. Category Page Action Menu Bar */

@@ -1,42 +1,29 @@
-function filterAdminEventSettings(sectionKey = 'all', btnEl) {
-  document.querySelectorAll('#adminEventSettingsFilterTabs .filter-pill').forEach((b) => b.classList.remove('active'));
-  if (btnEl) {
-    btnEl.classList.add('active');
-  } else {
-    const match = document.querySelector(`#adminEventSettingsFilterTabs [data-sec-tab="${sectionKey}"]`);
-    if (match) match.classList.add('active');
-  }
-  document.querySelectorAll('#adminEventAllSettingsWrap .admin-settings-sec').forEach((sec) => {
-    const k = sec.getAttribute('data-sec') || '';
-    sec.style.display = (sectionKey === 'all' || k === sectionKey) ? 'block' : 'none';
-  });
+function updateTelegramPreviewBadge(val) {
+  const badge = document.getElementById('cfgTelegramPreviewBadge');
+  if (!badge) return;
+  const clean = String(val || '').trim();
+  badge.textContent = clean ? `Live: ${clean}` : 'Not Set';
 }
+window.updateTelegramPreviewBadge = updateTelegramPreviewBadge;
 
 function openAdminSettingsPage() {
   switchAdminSubView('settings');
   if (typeof loadAdminAppSettingsUI === 'function') loadAdminAppSettingsUI();
-  filterAdminEventSettings('all');
 }
 
-function openAdminSettingsDetailPage(sectionKey = 'all') {
-  if (sectionKey === 'wallet') {
-    switchAdminSubView('wallet');
-  } else {
-    switchAdminSubView('settings');
-    filterAdminEventSettings(sectionKey || 'all');
-  }
+function openAdminSettingsDetailPage() {
+  switchAdminSubView('settings');
   if (typeof loadAdminAppSettingsUI === 'function') loadAdminAppSettingsUI();
 }
 
 function backToAdminSettingsHub() {
-  filterAdminEventSettings('all');
+  if (typeof loadAdminAppSettingsUI === 'function') loadAdminAppSettingsUI();
 }
 
 function closeAdminSettingsPage() {
   switchAdminSubView('tasks');
 }
 
-window.filterAdminEventSettings = filterAdminEventSettings;
 window.openAdminSettingsPage = openAdminSettingsPage;
 window.openAdminSettingsDetailPage = openAdminSettingsDetailPage;
 window.backToAdminSettingsHub = backToAdminSettingsHub;
@@ -119,17 +106,6 @@ function loadAdminAppSettingsUI() {
   setVal('cfgQuizDiaCost', qExch.diamondsCost ?? qExch.diamondCost ?? 1);
   setVal('cfgQuizBronzeGain', qExch.bronzeCoinsGain ?? qExch.bronzeGain ?? 1);
   setChk('cfgQuizDiaEnabled', qExch.enabled !== false);
-  const activeSeasonVal = Math.max(
-    1,
-    parseInt(
-      (s.seasonPass && s.seasonPass.seasonNumber) ||
-      localStorage.getItem('task_pass_active_season_id') ||
-      '1',
-      10
-    ) || 1
-  );
-  setVal('cfgPassSeasonNumber', activeSeasonVal);
-  setVal('adminPassSeasonNumberInput', activeSeasonVal);
 
   _adminVipPlansDraft = null;
   renderAdminVipPlansEditor();
@@ -145,13 +121,8 @@ function loadAdminAppSettingsUI() {
   setVal('cfgProGroupCurrency', proGrp.costCurrency || 'coins');
   setVal('cfgProTimerMin', proGrp.timerMinutes ?? 1440);
 
-  const wdRules = (s.walletWithdrawalRules && typeof s.walletWithdrawalRules === 'object') ? s.walletWithdrawalRules : {};
-  setVal('cfgWalletMinStars', wdRules.minWithdrawStars ?? s.minWithdrawStars ?? 100);
-  setVal('cfgWalletDailyLimit', wdRules.dailyWithdrawLimit ?? s.dailyWithdrawLimit ?? 3);
-  setVal('cfgWalletProcessingNote', wdRules.withdrawProcessingNote || s.withdrawProcessingNote || 'Processing (Up to 10 Days)');
-  setChk('cfgWalletWithdrawEnabled', (wdRules.withdrawalsEnabled !== undefined ? wdRules.withdrawalsEnabled : s.withdrawalsEnabled) !== false);
   setVal('cfgTelegramBotLink', s.telegramBotLink || '');
-  if (typeof populatePassMegaEventsInputs === "function") populatePassMegaEventsInputs(s);
+  updateTelegramPreviewBadge(s.telegramBotLink || '');
 }
 
 async function handleSaveAdminAppSettings(e) {
@@ -163,29 +134,12 @@ async function handleSaveAdminAppSettings(e) {
     return isNaN(v) ? def : v;
   };
 
-  const otoEndRaw = document.getElementById('cfgOtoEndDateTime')?.value || '';
-  const otoEndMs = otoEndRaw ? new Date(otoEndRaw).getTime() : 0;
-
-  const seasonNumberCfg = Math.max(1, getNum('cfgPassSeasonNumber', 1));
-  const curPassEvt = (window.TapEmpireUtils && typeof window.TapEmpireUtils.getPassEventState === 'function')
-    ? window.TapEmpireUtils.getPassEventState()
-    : null;
-  const passStartTs = (curPassEvt && curPassEvt.startTime) || (parseInt(localStorage.getItem('season_pass_start_timestamp') || '0', 10) || 0);
-  const passEndTs = (curPassEvt && curPassEvt.endTime) || (typeof getStoredSeasonPassEndTime === "function" ? getStoredSeasonPassEndTime() : (Date.now() + 21 * 86400000));
-  const passCycleMs = (curPassEvt && curPassEvt.cycleDurationMs) || (21 * 86400000);
-
   const existingCfg = (window.TapEmpireUtils && typeof window.TapEmpireUtils.getAppSettings === 'function')
     ? (window.TapEmpireUtils.getAppSettings() || {})
     : {};
-  const existingWdRules = (existingCfg.walletWithdrawalRules && typeof existingCfg.walletWithdrawalRules === 'object') ? existingCfg.walletWithdrawalRules : {};
-  const hasWalletMinEl = !!document.getElementById('cfgWalletMinStars');
-  const hasWalletDailyEl = !!document.getElementById('cfgWalletDailyLimit');
-  const hasWalletNoteEl = !!document.getElementById('cfgWalletProcessingNote');
-  const hasWalletChkEl = !!document.getElementById('cfgWalletWithdrawEnabled');
-  const walletMinStars = hasWalletMinEl ? Math.max(0, getNum('cfgWalletMinStars', 100)) : (existingWdRules.minWithdrawStars ?? existingCfg.minWithdrawStars ?? 100);
-  const walletDailyLimit = hasWalletDailyEl ? Math.max(1, getNum('cfgWalletDailyLimit', 3)) : (existingWdRules.dailyWithdrawLimit ?? existingCfg.dailyWithdrawLimit ?? 3);
-  const walletProcessingNote = hasWalletNoteEl ? ((document.getElementById('cfgWalletProcessingNote')?.value || '').trim() || 'Processing (Up to 10 Days)') : (existingWdRules.withdrawProcessingNote || existingCfg.withdrawProcessingNote || 'Processing (Up to 10 Days)');
-  const withdrawalsEnabled = hasWalletChkEl ? (document.getElementById('cfgWalletWithdrawEnabled')?.checked !== false) : ((existingWdRules.withdrawalsEnabled !== undefined ? existingWdRules.withdrawalsEnabled : existingCfg.withdrawalsEnabled) !== false);
+  const existingSeasonPass = (existingCfg.seasonPass && typeof existingCfg.seasonPass === 'object')
+    ? existingCfg.seasonPass
+    : { seasonNumber: 1, vipPassPriceStars: 5000, startTime: 0, endTime: 0, cycleDurationMs: 21 * 86400000 };
 
   const payload = {
     categoryLimits: {
@@ -218,13 +172,7 @@ async function handleSaveAdminAppSettings(e) {
       bronzeCoinsGain: Math.max(1, getNum('cfgQuizBronzeGain', 1)),
       enabled: document.getElementById('cfgQuizDiaEnabled')?.checked !== false
     },
-    seasonPass: {
-      seasonNumber: seasonNumberCfg,
-      startTime: passStartTs,
-      endTime: passEndTs,
-      cycleDurationMs: passCycleMs,
-      forceSeasonSync: true
-    },
+    seasonPass: existingSeasonPass,
     dailyProgression: {
       freeTasksPerDay: Math.max(1, getNum('cfgProgFreeDay', 10)),
       dailyIncrement: Math.max(0, getNum('cfgProgInc', 10)),
@@ -239,47 +187,19 @@ async function handleSaveAdminAppSettings(e) {
       dailyLimit: Math.max(1, getNum('cfgLimitPro', 3)),
       active: true
     },
-    minWithdrawStars: walletMinStars,
-    dailyWithdrawLimit: walletDailyLimit,
-    withdrawProcessingNote: walletProcessingNote,
-    withdrawalsEnabled,
-    walletWithdrawalRules: {
-      minWithdrawStars: walletMinStars,
-      dailyWithdrawLimit: walletDailyLimit,
-      withdrawProcessingNote: walletProcessingNote,
-      withdrawalsEnabled
-    },
     quizBank: Array.isArray(existingCfg.quizBank) ? existingCfg.quizBank : [],
     passLevels: (existingCfg.passLevels && typeof existingCfg.passLevels === 'object') ? existingCfg.passLevels : {},
     telegramBotLink: document.getElementById('cfgTelegramBotLink') ? (document.getElementById('cfgTelegramBotLink').value || '').trim() : (existingCfg.telegramBotLink || ''),
-    walletOffers: {
-      oneTimeOffer: { enabled: false },
-      ultraMilestones: []
-    },
-    passMegaEvents: (typeof collectPassMegaEventsFromAdminInputs === "function" && document.getElementById("cfgMegaPrizeTitle")) ? collectPassMegaEventsFromAdminInputs() : existingCfg.passMegaEvents
+    passMegaEvents: existingCfg.passMegaEvents
   };
 
   if (btn) btn.disabled = true;
   try {
-    localStorage.setItem('task_pass_active_season_id', String(seasonNumberCfg));
-    const passInputEl = document.getElementById('adminPassSeasonNumberInput');
-    if (passInputEl) passInputEl.value = String(seasonNumberCfg);
-    const titleEl = document.getElementById('passDetailSeasonTitle');
-    if (titleEl) titleEl.textContent = `Season ${seasonNumberCfg}: Light the Fuse`;
     persistAppSettingsLocally(payload);
+    updateTelegramPreviewBadge(payload.telegramBotLink);
     let settingsSaveRes = { ok: false, offline: true };
     if (window.TapEmpireUtils && typeof window.TapEmpireUtils.saveAppSettingsToCloud === 'function') {
       settingsSaveRes = await runCloudSaveWithTimeout(() => window.TapEmpireUtils.saveAppSettingsToCloud(payload), 2500);
-    }
-    if (window.TapEmpireUtils && typeof window.TapEmpireUtils.savePassEventToCloud === 'function') {
-      await runCloudSaveWithTimeout(() => window.TapEmpireUtils.savePassEventToCloud({
-        seasonNumber: seasonNumberCfg,
-        startTime: passStartTs,
-        endTime: passEndTs,
-        cycleDurationMs: passCycleMs,
-        lastRestartReason: 'admin_season_edit',
-        forceSeasonSync: true
-      }, { isTimerRollover: false }), 2500);
     }
     if (settingsSaveRes.error && !settingsSaveRes.offline && !settingsSaveRes.timedOut) {
       throw settingsSaveRes.error;

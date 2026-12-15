@@ -42,7 +42,7 @@
       <span class="admin-nav-counter" id="adminMenuUserCount">0</span>
     </button>
 
-    <button type="button" class="admin-menu-item" id="adminMenuWithdraw" onclick="switchAdminSubView('withdraw')" title="Wallet Requests">
+    <button type="button" class="admin-menu-item" id="adminMenuWithdraw" onclick="switchAdminSubView('withdraw')" title="Reward Requests">
       <div class="menu-icon-wrap">
         <img src="../../assets/menu/nav-admin-requests.png" alt="Requests" class="menu-3d-sticker" style="width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none;" decoding="async" />
       </div>
@@ -109,7 +109,7 @@
             <div class="admin-event-hub-hero-copy">
               <div class="admin-event-hub-eyebrow">🎫 Season Pass Control</div>
               <h2 class="admin-event-hub-title">Pass Manage</h2>
-              <p class="admin-event-hub-desc">Manage 500-Level Season Pass numbers, timers, Mega Prize, and Snow/Balloon/Kite circular events.</p>
+              <p class="admin-event-hub-desc">Manage Season Number, Event Start/End Timers, VIP Pass Value, ₹1,000 VIP-Only Mega Prize &amp; Levels 1–500.</p>
             </div>
             <div class="admin-event-hub-actions">
               <button type="button" class="admin-event-hero-btn" onclick="openRoadmapModal()">🗺️ 500-Level Roadmap</button>
@@ -117,28 +117,28 @@
           </div>
 
           <div class="admin-event-panel" id="adminEventPanelPass" style="display: block;">
-            <!-- Fixed Pass Rules Summary Card -->
+            <!-- Pass Summary Card -->
             <div class="admin-event-card pass-card-accent">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; flex-wrap: wrap; gap: 8px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <span class="pass-live-pill" id="passStatusBadge">⚡ PASS ACTIVE</span>
                   <span style="font-size: 0.76rem; color: #facc15; font-weight: 800;" id="passDetailSeasonTitle">Season 1: Light the Fuse</span>
                 </div>
-                <span class="admin-fixed-pass-badge">🔒 Fixed Pass Rules (Non-Editable)</span>
+                <span class="admin-fixed-pass-badge" style="color:#6ee7b7;border-color:rgba(52,211,153,0.45);background:rgba(16,185,129,0.14);">✏️ Editable Pass Rules ✓</span>
               </div>
 
               <div class="pass-metrics-grid">
                 <div class="pass-metric-box">
-                  <small>TOTAL TIERS (FIXED)</small>
+                  <small>TOTAL TIERS</small>
                   <span id="passDetailTotalLevels">500 Levels</span>
                 </div>
                 <div class="pass-metric-box">
-                  <small>PROGRESSION (FIXED)</small>
+                  <small>PROGRESSION</small>
                   <span>1 Task = 1 Lvl</span>
                 </div>
                 <div class="pass-metric-box">
-                  <small>PASS UNLOCK (FIXED)</small>
-                  <span id="passDetailMilestoneReward" style="color: #facc15;">⭐ 3,000 Stars</span>
+                  <small>VIP PASS VALUE</small>
+                  <span id="passDetailMilestoneReward" style="color: #facc15;">⭐ 5,000 Stars</span>
                 </div>
                 <div class="pass-metric-box">
                   <small>SEASON STATUS</small>
@@ -147,25 +147,25 @@
               </div>
             </div>
 
-            <!-- Season Pass Number, Coming Soon & End Date Timers (Editable Pass fields) -->
+            <!-- Season Pass Number, VIP Pass Value & Start / End Event Timers -->
             <div class="admin-event-card" style="margin-top: 0.85rem; background: linear-gradient(135deg, rgba(30, 20, 50, 0.95) 0%, rgba(15, 10, 30, 0.98) 100%); border: 1.5px solid rgba(250, 204, 21, 0.45); border-radius: 14px; padding: 1rem;">
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.55rem; gap: 8px; flex-wrap: wrap;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <span style="font-size: 1.15rem;">⏱️</span>
-                  <span style="font-weight: 800; font-size: 0.92rem; color: #facc15;">Pass Season Number, Coming Soon &amp; End Date Timers</span>
+                  <span style="font-weight: 800; font-size: 0.92rem; color: #facc15;">Season Number, VIP Pass Value &amp; Event Start / End Timers</span>
                 </div>
                 <span id="adminLiveSeasonCountdownBadge" style="font-size: 0.72rem; font-weight: 800; color: #38bdf8; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.35); padding: 2px 8px; border-radius: 999px;">Live</span>
               </div>
               <div style="font-size: 0.74rem; color: #94a3b8; margin-bottom: 0.75rem;">
-                Starts at <b>Season 1</b> by default. Edit the <b>Season Number</b>, <b>Coming Soon Timer</b>, or <b>End Date Timer</b> here. When the timer reaches zero, the Pass event restarts automatically by Timer.
+                Edit the <b>Season Number</b>, <b>VIP Pass Value (⭐ Stars)</b>, <b>Event Start Date</b>, and <b>Event End Date</b>. Saves directly to Firebase and updates User Panel immediately.
               </div>
               <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
                 <div>
-                  <label style="font-size: 0.72rem; color: #fde047; font-weight: 700; display: block; margin-bottom: 4px;">🚀 Coming Soon Timer (Start Date)</label>
+                  <label style="font-size: 0.72rem; color: #fde047; font-weight: 700; display: block; margin-bottom: 4px;">🚀 Event Start Date &amp; Time</label>
                   <input type="datetime-local" id="adminSeasonStartTimeInput" style="width: 100%; background: #0b1426; border: 1.5px solid #facc15; color: #fff; padding: 8px 10px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; box-sizing: border-box;">
                 </div>
                 <div>
-                  <label style="font-size: 0.72rem; color: #38bdf8; font-weight: 700; display: block; margin-bottom: 4px;">🏁 Season End Date &amp; Time</label>
+                  <label style="font-size: 0.72rem; color: #38bdf8; font-weight: 700; display: block; margin-bottom: 4px;">🏁 Event End Date &amp; Time</label>
                   <input type="datetime-local" id="adminSeasonEndTimeInput" style="width: 100%; background: #0b1426; border: 1.5px solid #38bdf8; color: #fff; padding: 8px 10px; border-radius: 8px; font-weight: 700; font-size: 0.8rem; box-sizing: border-box;">
                 </div>
               </div>
@@ -173,6 +173,10 @@
                 <div style="width: 110px;">
                   <label for="adminPassSeasonNumberInput" style="font-size: 0.7rem; color: #fde047; font-weight: 800; display: block; margin-bottom: 4px;">🏆 Season No.</label>
                   <input type="number" id="adminPassSeasonNumberInput" value="1" min="1" max="9999" style="width: 100%; background: #0b1426; border: 1.5px solid #facc15; color: #fde047; padding: 7px 10px; border-radius: 8px; font-weight: 900; font-size: 0.84rem; box-sizing: border-box;">
+                </div>
+                <div style="width: 145px;">
+                  <label for="adminVipPassPriceStars" style="font-size: 0.7rem; color: #facc15; font-weight: 800; display: block; margin-bottom: 4px;">👑 VIP Pass Value (⭐)</label>
+                  <input type="number" id="adminVipPassPriceStars" value="5000" min="1" max="999999" style="width: 100%; background: #0b1426; border: 1.5px solid #eab308; color: #fde047; padding: 7px 10px; border-radius: 8px; font-weight: 900; font-size: 0.84rem; box-sizing: border-box;">
                 </div>
                 <div style="width: 110px;">
                   <label style="font-size: 0.7rem; color: #cbd5e1; font-weight: 700; display: block; margin-bottom: 4px;">Quick End Days</label>
@@ -182,27 +186,27 @@
                   ⚡ Start Now (No Wait)
                 </button>
                 <button type="button" class="btn-card-action success" onclick="saveAdminSeasonTimer()" style="flex: 1; padding: 9px 14px; font-size: 0.8rem; font-weight: 900; background: linear-gradient(135deg, #facc15 0%, #eab308 100%); color: #000; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 3px 10px rgba(250, 204, 21, 0.35);">
-                  💾 Save Season &amp; Timers ✓
+                  💾 Save Season, VIP Price &amp; Timers ✓
                 </button>
               </div>
               <div id="adminSeasonTimerStatusMsg" style="font-size: 0.75rem; color: #34d399; margin-top: 6px; font-weight: 700; display: none;"></div>
             </div>
 
-            <!-- Mega Prize (₹1,000 Gift Card, 1-500 Pass) & 3 Circular Gift Events (Snow, Balloon, Kite) -->
+            <!-- Mega Prize (₹1,000 Gift Card, VIP Only, Levels 1-500) -->
             <div class="admin-event-card" id="adminMegaGiftEventsCard" style="margin-top: 0.85rem; background: linear-gradient(135deg, rgba(17, 24, 58, 0.96) 0%, rgba(10, 15, 38, 0.98) 100%); border: 1.5px solid rgba(168, 85, 247, 0.45); border-radius: 14px; padding: 1rem;">
               <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; gap: 8px; flex-wrap: wrap;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <img src="../../assets/stickers/sticker-gift.png" alt="Mega Prize" style="width: 24px; height: 24px; object-fit: contain; background: transparent; border: none;" decoding="async" />
-                  <span style="font-weight: 900; font-size: 0.92rem; color: #fde047;">Mega Prize (Lvl 1–500) &amp; Circle Event Gifts</span>
+                  <span style="font-weight: 900; font-size: 0.92rem; color: #fde047;">Mega Prize — ₹1,000 Gift Card (VIP Pass Only)</span>
                 </div>
-                <span style="font-size: 0.7rem; font-weight: 800; color: #e9d5ff; background: rgba(168, 85, 247, 0.22); border: 1px solid rgba(192, 132, 252, 0.45); padding: 2px 8px; border-radius: 999px;">Snow • Balloon • Kite</span>
+                <span style="font-size: 0.7rem; font-weight: 800; color: #fde047; background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.45); padding: 2px 8px; border-radius: 999px;">👑 VIP Only &bull; Lvl 1–500</span>
               </div>
               <div style="font-size: 0.72rem; color: #94a3b8; margin-bottom: 0.65rem;">
-                Edit the Level 1–500 Mega Gift Card winning prize and the 3 circular Gift Events (Snow, Balloon, Kite). When players reach an event level, they claim Credits and convert them to Coins.
+                Configure the Level 500 Grand Winning Mega Prize (<b>₹1,000 Gift Card</b>). When <b>VIP Pass Only</b> is enabled, only players with an active VIP Pass can claim this prize.
               </div>
 
               <!-- Mega Prize Gift Card Settings -->
-              <div style="display: grid; grid-template-columns: 1.25fr 0.75fr 0.7fr 0.8fr 0.8fr; gap: 6px; margin-bottom: 0.45rem;">
+              <div style="display: grid; grid-template-columns: 1.35fr 0.85fr 0.75fr 1.05fr; gap: 6px; margin-bottom: 0.5rem;">
                 <div>
                   <label class="admin-form-label" for="cfgMegaPrizeTitle" style="font-size: 0.64rem; color: #fde047;">🎁 Mega Prize Title</label>
                   <input type="text" id="cfgMegaPrizeTitle" class="admin-form-input font-bold" value="₹1,000 Gift Card" style="color: #fde047; font-size: 0.76rem; padding: 6px 8px;">
@@ -215,13 +219,11 @@
                   <label class="admin-form-label" for="cfgMegaPrizeTargetLevel" style="font-size: 0.64rem;">Target Lvl</label>
                   <input type="number" id="cfgMegaPrizeTargetLevel" class="admin-form-input font-bold" min="1" max="500" value="500" style="font-size: 0.76rem; padding: 6px 8px;">
                 </div>
-                <div>
-                  <label class="admin-form-label" for="cfgEvtCreditsPerLevel" style="font-size: 0.64rem; color: #34d399;">Credits / 1 Lvl</label>
-                  <input type="number" id="cfgEvtCreditsPerLevel" class="admin-form-input font-bold" min="1" value="1" style="color: #34d399; font-size: 0.76rem; padding: 6px 8px;">
-                </div>
-                <div>
-                  <label class="admin-form-label" for="cfgEventCoinsPerCredit" style="font-size: 0.64rem; color: #7dd3fc;">Coins / Credit</label>
-                  <input type="number" id="cfgEventCoinsPerCredit" class="admin-form-input font-bold" min="1" value="100" style="color: #fde047; font-size: 0.76rem; padding: 6px 8px;">
+                <div style="display:flex;align-items:flex-end;padding-bottom:3px;">
+                  <label style="font-size:0.74rem;font-weight:900;color:#fde047;display:flex;align-items:center;gap:6px;cursor:pointer;background:rgba(250,204,21,0.12);border:1px solid rgba(250,204,21,0.4);padding:6px 10px;border-radius:8px;width:100%;">
+                    <input type="checkbox" id="cfgMegaVipOnly" checked style="accent-color:#facc15;width:15px;height:15px;">
+                    <span>👑 VIP Only</span>
+                  </label>
                 </div>
               </div>
               <div style="display: grid; grid-template-columns: 0.75fr 0.75fr 1.45fr 1.05fr; gap: 6px; margin-bottom: 0.65rem;">
@@ -238,83 +240,13 @@
                   <input type="url" id="cfgMegaPrizeTaskLink" class="admin-form-input" value="https://t.me/TaskEarnChannel" placeholder="https://..." style="font-size: 0.74rem; padding: 5px 7px;">
                 </div>
                 <div>
-                  <label class="admin-form-label" for="cfgMegaPrizeVerifyCode" style="font-size: 0.62rem; color: #fde047;">Gift Win Code</label>
-                  <input type="text" id="cfgMegaPrizeVerifyCode" class="admin-form-input font-bold" value="GIFT1000" placeholder="Win Code" style="font-size: 0.74rem; padding: 5px 7px;">
-                </div>
-              </div>
-
-              <!-- 3 Circular Event Gifts Settings (1 Active at a Time for Player) -->
-              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 0.65rem;">
-                <div style="background: rgba(14, 165, 233, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 0.5rem;">
-                  <div style="font-size: 0.72rem; font-weight: 900; color: #7dd3fc; margin-bottom: 4px;">❄️ Circle 1 (Snow)</div>
-                  <label class="admin-form-label" for="cfgEvtSnowName" style="font-size: 0.6rem;">Label</label>
-                  <input type="text" id="cfgEvtSnowName" class="admin-form-input" value="Snow" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtSnowCost" style="font-size: 0.6rem;">Credits = 1 Snow</label>
-                  <input type="number" id="cfgEvtSnowCost" class="admin-form-input" min="1" value="5" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtSnowTimerMin" style="font-size: 0.6rem;">Gift Timer (Min)</label>
-                  <input type="number" id="cfgEvtSnowTimerMin" class="admin-form-input" min="1" value="60" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:3px; margin-bottom:4px;">
-                    <div><label class="admin-form-label" for="cfgEvtSnowRewardCoins" style="font-size: 0.56rem;">🪙 Coins</label><input type="number" id="cfgEvtSnowRewardCoins" class="admin-form-input" min="0" value="250" style="font-size: 0.68rem; padding: 3px 4px;"></div>
-                    <div><label class="admin-form-label" for="cfgEvtSnowRewardTickets" style="font-size: 0.56rem;">🎟️ Tick</label><input type="number" id="cfgEvtSnowRewardTickets" class="admin-form-input" min="0" value="2" style="font-size: 0.68rem; padding: 3px 4px;"></div>
-                    <div><label class="admin-form-label" for="cfgEvtSnowRewardDiamonds" style="font-size: 0.56rem;">💎 Diam</label><input type="number" id="cfgEvtSnowRewardDiamonds" class="admin-form-input" min="0" value="1" style="font-size: 0.68rem; padding: 3px 4px;"></div>
-                  </div>
-                  <label class="admin-form-label" for="cfgEvtSnowLink" style="font-size: 0.6rem;">Task Link</label>
-                  <input type="url" id="cfgEvtSnowLink" class="admin-form-input" value="https://t.me/TaskEarnChannel" placeholder="https://..." style="font-size: 0.7rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtSnowCode" style="font-size: 0.6rem;">Win Code</label>
-                  <input type="text" id="cfgEvtSnowCode" class="admin-form-input font-bold" value="SNOW250" placeholder="Code" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtSnowLevel" style="font-size: 0.6rem;">Milestone Lvl</label>
-                  <input type="number" id="cfgEvtSnowLevel" class="admin-form-input" min="1" max="500" value="10" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtSnowCredits" style="font-size: 0.6rem;">Bonus Credits</label>
-                  <input type="number" id="cfgEvtSnowCredits" class="admin-form-input" min="1" value="25" style="font-size: 0.72rem; padding: 4px 6px;">
-                </div>
-                <div style="background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(251, 113, 133, 0.35); border-radius: 10px; padding: 0.5rem;">
-                  <div style="font-size: 0.72rem; font-weight: 900; color: #fda4af; margin-bottom: 4px;">🎈 Circle 2 (Balloon)</div>
-                  <label class="admin-form-label" for="cfgEvtBalloonName" style="font-size: 0.6rem;">Label</label>
-                  <input type="text" id="cfgEvtBalloonName" class="admin-form-input" value="Balloon" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtBalloonCost" style="font-size: 0.6rem;">Credits = 1 Balloon</label>
-                  <input type="number" id="cfgEvtBalloonCost" class="admin-form-input" min="1" value="5" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtBalloonTimerMin" style="font-size: 0.6rem;">Gift Timer (Min)</label>
-                  <input type="number" id="cfgEvtBalloonTimerMin" class="admin-form-input" min="1" value="60" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:3px; margin-bottom:4px;">
-                    <div><label class="admin-form-label" for="cfgEvtBalloonRewardCoins" style="font-size: 0.56rem;">🪙 Coins</label><input type="number" id="cfgEvtBalloonRewardCoins" class="admin-form-input" min="0" value="400" style="font-size: 0.68rem; padding: 3px 4px;"></div>
-                    <div><label class="admin-form-label" for="cfgEvtBalloonRewardTickets" style="font-size: 0.56rem;">🎟️ Tick</label><input type="number" id="cfgEvtBalloonRewardTickets" class="admin-form-input" min="0" value="3" style="font-size: 0.68rem; padding: 3px 4px;"></div>
-                    <div><label class="admin-form-label" for="cfgEvtBalloonRewardDiamonds" style="font-size: 0.56rem;">💎 Diam</label><input type="number" id="cfgEvtBalloonRewardDiamonds" class="admin-form-input" min="0" value="2" style="font-size: 0.68rem; padding: 3px 4px;"></div>
-                  </div>
-                  <label class="admin-form-label" for="cfgEvtBalloonLink" style="font-size: 0.6rem;">Task Link</label>
-                  <input type="url" id="cfgEvtBalloonLink" class="admin-form-input" value="https://t.me/TaskEarnChannel" placeholder="https://..." style="font-size: 0.7rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtBalloonCode" style="font-size: 0.6rem;">Win Code</label>
-                  <input type="text" id="cfgEvtBalloonCode" class="admin-form-input font-bold" value="BALLOON400" placeholder="Code" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtBalloonLevel" style="font-size: 0.6rem;">Milestone Lvl</label>
-                  <input type="number" id="cfgEvtBalloonLevel" class="admin-form-input" min="1" max="500" value="50" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtBalloonCredits" style="font-size: 0.6rem;">Bonus Credits</label>
-                  <input type="number" id="cfgEvtBalloonCredits" class="admin-form-input" min="1" value="75" style="font-size: 0.72rem; padding: 4px 6px;">
-                </div>
-                <div style="background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 10px; padding: 0.5rem;">
-                  <div style="font-size: 0.72rem; font-weight: 900; color: #fde047; margin-bottom: 4px;">🪁 Circle 3 (Kite)</div>
-                  <label class="admin-form-label" for="cfgEvtKiteName" style="font-size: 0.6rem;">Label</label>
-                  <input type="text" id="cfgEvtKiteName" class="admin-form-input" value="Kite" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtKiteCost" style="font-size: 0.6rem;">Credits = 1 Kite</label>
-                  <input type="number" id="cfgEvtKiteCost" class="admin-form-input" min="1" value="5" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtKiteTimerMin" style="font-size: 0.6rem;">Gift Timer (Min)</label>
-                  <input type="number" id="cfgEvtKiteTimerMin" class="admin-form-input" min="1" value="60" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:3px; margin-bottom:4px;">
-                    <div><label class="admin-form-label" for="cfgEvtKiteRewardCoins" style="font-size: 0.56rem;">🪙 Coins</label><input type="number" id="cfgEvtKiteRewardCoins" class="admin-form-input" min="0" value="600" style="font-size: 0.68rem; padding: 3px 4px;"></div>
-                    <div><label class="admin-form-label" for="cfgEvtKiteRewardTickets" style="font-size: 0.56rem;">🎟️ Tick</label><input type="number" id="cfgEvtKiteRewardTickets" class="admin-form-input" min="0" value="5" style="font-size: 0.68rem; padding: 3px 4px;"></div>
-                    <div><label class="admin-form-label" for="cfgEvtKiteRewardDiamonds" style="font-size: 0.56rem;">💎 Diam</label><input type="number" id="cfgEvtKiteRewardDiamonds" class="admin-form-input" min="0" value="3" style="font-size: 0.68rem; padding: 3px 4px;"></div>
-                  </div>
-                  <label class="admin-form-label" for="cfgEvtKiteLink" style="font-size: 0.6rem;">Task Link</label>
-                  <input type="url" id="cfgEvtKiteLink" class="admin-form-input" value="https://t.me/TaskEarnChannel" placeholder="https://..." style="font-size: 0.7rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtKiteCode" style="font-size: 0.6rem;">Win Code</label>
-                  <input type="text" id="cfgEvtKiteCode" class="admin-form-input font-bold" value="KITE600" placeholder="Code" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtKiteLevel" style="font-size: 0.6rem;">Milestone Lvl</label>
-                  <input type="number" id="cfgEvtKiteLevel" class="admin-form-input" min="1" max="500" value="100" style="font-size: 0.72rem; padding: 4px 6px; margin-bottom: 4px;">
-                  <label class="admin-form-label" for="cfgEvtKiteCredits" style="font-size: 0.6rem;">Bonus Credits</label>
-                  <input type="number" id="cfgEvtKiteCredits" class="admin-form-input" min="1" value="150" style="font-size: 0.72rem; padding: 4px 6px;">
+                  <label class="admin-form-label" for="cfgMegaPrizeVerifyCode" style="font-size: 0.62rem; color: #fde047;">Gift Win Code (0-9)</label>
+                  <input type="text" id="cfgMegaPrizeVerifyCode" class="admin-form-input font-mono font-bold" inputmode="numeric" pattern="[0-9]*" value="1000" placeholder="Numeric Code" oninput="this.value=this.value.replace(/[^0-9]/g,'')" style="font-size: 0.74rem; padding: 5px 7px; color:#fde047;">
                 </div>
               </div>
 
               <button type="button" id="btnSaveAdminMegaEvents" onclick="saveAdminMegaEventsConfig()" style="width: 100%; padding: 9px 14px; font-size: 0.8rem; font-weight: 900; background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%); color: #fff; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 3px 10px rgba(139, 92, 246, 0.35);">
-                💾 Save Mega Prize &amp; Event Gifts ✓
+                💾 Save Mega Prize (₹1,000 VIP Only) ✓
               </button>
               <div id="adminMegaEventsStatusMsg" style="font-size: 0.75rem; color: #34d399; margin-top: 6px; font-weight: 700; display: none;"></div>
             </div>
@@ -332,11 +264,16 @@
               </div>
             </div>
             <div class="pass-tier-range-tabs" id="passTierRangeTabs">
-              <button type="button" class="filter-pill active" data-range="1" onclick="setPassTierRange(1, this)">1–100</button>
-              <button type="button" class="filter-pill" data-range="101" onclick="setPassTierRange(101, this)">101–200</button>
-              <button type="button" class="filter-pill" data-range="201" onclick="setPassTierRange(201, this)">201–300</button>
-              <button type="button" class="filter-pill" data-range="301" onclick="setPassTierRange(301, this)">301–400</button>
-              <button type="button" class="filter-pill" data-range="401" onclick="setPassTierRange(401, this)">401–500</button>
+              <button type="button" class="filter-pill active" data-range="1" onclick="setPassTierRange(1, this)">1–50</button>
+              <button type="button" class="filter-pill" data-range="51" onclick="setPassTierRange(51, this)">51–100</button>
+              <button type="button" class="filter-pill" data-range="101" onclick="setPassTierRange(101, this)">101–150</button>
+              <button type="button" class="filter-pill" data-range="151" onclick="setPassTierRange(151, this)">151–200</button>
+              <button type="button" class="filter-pill" data-range="201" onclick="setPassTierRange(201, this)">201–250</button>
+              <button type="button" class="filter-pill" data-range="251" onclick="setPassTierRange(251, this)">251–300</button>
+              <button type="button" class="filter-pill" data-range="301" onclick="setPassTierRange(301, this)">301–350</button>
+              <button type="button" class="filter-pill" data-range="351" onclick="setPassTierRange(351, this)">351–400</button>
+              <button type="button" class="filter-pill" data-range="401" onclick="setPassTierRange(401, this)">401–450</button>
+              <button type="button" class="filter-pill" data-range="451" onclick="setPassTierRange(451, this)">451–500</button>
             </div>
             <div class="pass-milestones-preview-grid" id="passMilestonesPreviewGrid"></div>
           </div>
@@ -580,8 +517,8 @@
             <input type="url" id="editPassTierTaskLink" class="admin-form-input font-mono" placeholder="https://..." />
           </div>
           <div class="admin-form-group">
-            <label class="admin-form-label" for="editPassTierVerifyCode">Verify Code (a-z, A-Z, 0-9)</label>
-            <input type="text" id="editPassTierVerifyCode" class="admin-form-input font-mono font-bold" maxlength="32" placeholder="Optional code" />
+            <label class="admin-form-label" for="editPassTierVerifyCode">Verify Code (Numeric 0-9 Only)</label>
+            <input type="text" id="editPassTierVerifyCode" class="admin-form-input font-mono font-bold" inputmode="numeric" pattern="[0-9]*" maxlength="12" placeholder="Optional 6-digit code" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
           </div>
         </div>
         <div class="admin-modal-footer" style="gap: 8px;">
