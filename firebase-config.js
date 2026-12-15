@@ -37,6 +37,9 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+try {
+  isAnalyticsSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
+} catch (e) {}
 let analytics = null;
 try {
   isAnalyticsSupported().then((ok) => {
