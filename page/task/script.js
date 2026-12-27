@@ -24,13 +24,29 @@ function setReward(t, val, rewardType) {
   }
 }
 
-function getTaskCost(t) {
-  return Math.max(0, Number(t.unlockCost ?? t.cost ?? t.coinCost ?? t.ticketCost ?? t.starCost ?? 0) || 0);
+function getTaskCostType(t) {
+  const cur = String(t.unlockCurrency || '').toLowerCase();
+  if (cur === 'tickets' || cur === 'ticket') return 'tickets';
+  if (cur === 'stars' || cur === 'star') return 'stars';
+  if (cur === 'coins' || cur === 'coin') return 'coins';
+  if (Number(t.ticketCost || 0) > 0) return 'tickets';
+  if (Number(t.starCost || 0) > 0) return 'stars';
+  return 'tickets';
 }
 
-function setTaskCost(t, costVal) {
+function getTaskCost(t) {
+  return Math.max(0, Number(t.unlockCost ?? t.cost ?? t.ticketCost ?? t.coinCost ?? t.starCost ?? 0) || 0);
+}
+
+function setTaskCost(t, costVal, costType) {
   const c = Math.max(0, Number(costVal || 0) || 0);
-  t.cost = c; t.unlockCost = c; t.coinCost = c; t.unlockCurrency = 'coins';
+  const ct = ['tickets', 'coins', 'stars'].includes(costType) ? costType : 'tickets';
+  t.cost = c;
+  t.unlockCost = c;
+  t.unlockCurrency = ct;
+  t.ticketCost = ct === 'tickets' ? c : 0;
+  t.coinCost = ct === 'coins' ? c : 0;
+  t.starCost = ct === 'stars' ? c : 0;
 }
 
 async function syncTasks() {
@@ -47,6 +63,7 @@ async function saveNewTask(e) {
   const title = document.getElementById('fTitle').value.trim() || 'Webtask';
   const popupCode = cleanCode(document.getElementById('fPopupCode').value);
   const verifyCode = cleanCode(document.getElementById('fVerifyCode').value);
+  const costType = document.getElementById('fCostType').value || 'tickets';
   const cost = Math.max(0, parseInt(document.getElementById('fCost').value || '0', 10) || 0);
   const rewardType = document.getElementById('fRewardType').value === 'stars' ? 'stars' : 'coins';
   const reward = Math.max(0, parseInt(document.getElementById('fReward').value || '0', 10) || 0);
@@ -63,7 +80,7 @@ async function saveNewTask(e) {
     verificationCode: verifyCode, code: verifyCode, secretCode: verifyCode,
     active: true, createdAt: now, updatedAt: now
   };
-  setTaskCost(t, cost);
+  setTaskCost(t, cost, costType);
   setReward(t, reward, rewardType);
   window.AdminApp.tasks.unshift(t);
   await syncTasks();
@@ -83,7 +100,7 @@ async function saveInlineTask(id) {
   t.placement = g('place').value === 'vip' ? 'vip' : 'home';
   t.isVip = t.placement === 'vip'; t.showOnHome = t.placement === 'home'; t.showInVip = t.placement === 'vip';
   t.updatedAt = Date.now();
-  setTaskCost(t, Math.max(0, parseInt(g('cost').value || '0', 10) || 0));
+  setTaskCost(t, Math.max(0, parseInt(g('cost').value || '0', 10) || 0), g('costType').value);
   t.adminRs = Math.max(0, parseInt(g('adminRs').value || '0', 10) || 0);
   setReward(t, Math.max(0, parseInt(g('reward').value || '0', 10) || 0), g('rewardType').value === 'stars' ? 'stars' : 'coins');
   await syncTasks();
@@ -120,7 +137,9 @@ function renderTasks() {
   box.innerHTML = list.map(t => {
     const place = (t.isVip || t.placement === 'vip' || t.showInVip) ? 'vip' : 'home';
     const on = t.active !== false;
+    const costType = getTaskCostType(t);
     const cost = getTaskCost(t);
+    const costIcon = costType === 'tickets' ? '🎟️' : (costType === 'stars' ? '⭐' : '🪙');
     const adminRs = Math.max(0, Number(t.adminRs || 0) || 0);
     const rType = getRewardType(t);
     const rew = getReward(t);
@@ -131,7 +150,7 @@ function renderTasks() {
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <strong>${esc(t.title || 'Webtask')}</strong>
             <span class="pill" style="color:#34d399;">Win: ${winBadge}</span>
-            <span class="pill" style="color:#c084fc;">Cost: ${cost}</span>
+            <span class="pill" style="color:#c084fc;">Cost: ${costIcon} ${cost}</span>
             <span class="pill" style="color:#38bdf8;">Admin ₹${adminRs}</span>
             <span class="pill ${place}">${place === 'vip' ? '👑 VIP' : '🏠 Home'}</span>
           </div>
@@ -141,6 +160,13 @@ function renderTasks() {
           <div><label>Task Title</label><input data-f="title" value="${esc(t.title || 'Webtask')}"></div>
           <div><label style="color:#7dd3fc;">Popup Code</label><input data-f="popup" value="${esc(t.popupCode || t.verificationCode || '')}" style="color:#7dd3fc;"></div>
           <div><label style="color:#fde047;">Verify Code</label><input data-f="verify" value="${esc(t.verificationCode || t.code || '')}" style="color:#fde047;"></div>
+          <div><label style="color:#c084fc;">Cost Type</label>
+            <select data-f="costType" style="color:#c084fc;">
+              <option value="tickets" ${costType === 'tickets' ? 'selected' : ''}>🎟️ Ticket</option>
+              <option value="coins" ${costType === 'coins' ? 'selected' : ''}>🪙 Coin</option>
+              <option value="stars" ${costType === 'stars' ? 'selected' : ''}>⭐ Star</option>
+            </select>
+          </div>
           <div><label style="color:#c084fc;">Cost</label><input type="number" min="0" data-f="cost" value="${cost}" style="color:#c084fc;"></div>
           <div><label style="color:#34d399;">Win Reward Type</label>
             <select data-f="rewardType" style="color:#34d399;">

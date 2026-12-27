@@ -6,8 +6,8 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <title>Admin Panel — Dashboard</title>
   <link rel="icon" href="../../assets/stickers/sticker-shield.png" type="image/png">
-  <link rel="stylesheet" href="../../style.css?v=20261227d">
-  <link rel="stylesheet" href="style.css?v=20261227d">
+  <link rel="stylesheet" href="../../style.css?v=20261227e">
+  <link rel="stylesheet" href="style.css?v=20261227e">
 </head>
 <body>
   <aside class="sidebar">
@@ -24,7 +24,14 @@
   </aside>
 
   <main class="main">
-    <div class="page-title"><img src="../../assets/stickers/sticker-bolt.png" alt="" />Dashboard</div>
+    <div class="dash-top-row">
+      <div class="page-title" style="margin-bottom:0;"><img src="../../assets/stickers/sticker-bolt.png" alt="" />Dashboard</div>
+      <div class="dash-tabs" role="tablist">
+        <button type="button" class="dash-tab-btn" id="tabBtn7d" onclick="setDashRange('7d')">7 Days</button>
+        <button type="button" class="dash-tab-btn active" id="tabBtn30d" onclick="setDashRange('30d')">30 Days</button>
+        <button type="button" class="dash-tab-btn" id="tabBtnMonthly" onclick="setDashRange('monthly')">Monthly</button>
+      </div>
+    </div>
 
     <div class="metrics">
       <div class="metric">
@@ -37,7 +44,7 @@
       <div class="metric">
         <img src="../../assets/stickers/sticker-web.png" alt="Opened" />
         <div>
-          <div class="metric-lbl">LINKS OPENED</div>
+          <div class="metric-lbl">TASKS OPENED</div>
           <div class="metric-val" style="color:#7dd3fc;" id="dashOpened">0</div>
         </div>
       </div>
@@ -46,6 +53,13 @@
         <div>
           <div class="metric-lbl">LINKS VERIFIED</div>
           <div class="metric-val" style="color:#38bdf8;" id="dashCompleted">0</div>
+        </div>
+      </div>
+      <div class="metric">
+        <img src="../../assets/stickers/sticker-star.png" alt="Login Today" />
+        <div>
+          <div class="metric-lbl">USERS LOGIN TODAY</div>
+          <div class="metric-val" style="color:#fde047;" id="dashLoginToday">0</div>
         </div>
       </div>
       <div class="metric">
@@ -59,7 +73,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>📅 30-Day Date-Wise Graph (Money Earning &amp; Verification)</span>
+        <span id="dashGraphTitle">📅 30-Day Date-Wise Graph (Money Earning &amp; Verification)</span>
         <span style="font-size:0.74rem;display:flex;gap:12px;">
           <span style="color:#22c55e;">● Money Earning (₹)</span>
           <span style="color:#38bdf8;">● Verification</span>
@@ -72,7 +86,7 @@
 
     <div class="graphs-grid">
       <div class="card">
-        <div class="card-title">📊 Activity Breakdown (Bar Graph)</div>
+        <div class="card-title" id="dashBarTitle">📊 Activity Breakdown (30 Days)</div>
         <div class="graph-box">
           <canvas id="dashBarGraph" style="width:100%;height:100%;display:block;"></canvas>
         </div>
@@ -84,11 +98,31 @@
         </div>
       </div>
     </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span id="dashTableTitle">📆 Day-Wise Data (Last 30 Days)</span>
+      </div>
+      <div class="dash-table-wrap">
+        <table class="dash-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Users Login</th>
+              <th>Tasks Opened</th>
+              <th>Verified</th>
+              <th>Money Earning (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="dashDailyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
   </main>
 
   <div class="toast" id="toast"></div>
-  <script type="module" src="../../firebase-config.js?v=20261227d"></script>
-  <script src="../../common.js?v=20261227d" defer></script>
-  <script src="script.js?v=20261227d" defer></script>
+  <script type="module" src="../../firebase-config.js?v=20261227e"></script>
+  <script src="../../common.js?v=20261227e" defer></script>
+  <script src="script.js?v=20261227e" defer></script>
 </body>
 </html>

@@ -1,9 +1,42 @@
-// Dashboard Page Script (30-Day Date-Wise Money & Verification Graphs)
+// Dashboard Page Script (7D / 30D / Monthly Date-Wise Graphs + Login Today + Activity Breakdown)
 const DAILY_STATS_KEY = 'tap_empire_daily_stats_30d_v1';
+let dashRange = '30d';
+
+function setDashRange(range) {
+  dashRange = ['7d', '30d', 'monthly'].includes(range) ? range : '30d';
+  document.getElementById('tabBtn7d')?.classList.toggle('active', dashRange === '7d');
+  document.getElementById('tabBtn30d')?.classList.toggle('active', dashRange === '30d');
+  document.getElementById('tabBtnMonthly')?.classList.toggle('active', dashRange === 'monthly');
+  renderDashboard();
+}
 
 function dateKey(ms) {
   const d = new Date(ms);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function parseUserDateKey(raw) {
+  if (!raw) return '';
+  if (typeof raw === 'number' && Number.isFinite(raw)) return dateKey(raw);
+  const s = String(raw).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  if (/^\d{10,13}$/.test(s)) return dateKey(Number(s.length === 10 ? Number(s) * 1000 : Number(s)));
+  const parsed = Date.parse(s);
+  return !isNaN(parsed) ? dateKey(parsed) : '';
+}
+
+function isUserLoggedInOnKey(u, targetKey) {
+  if (!u || !targetKey) return false;
+  const candidates = [
+    u.dailyRewardLastClaim,
+    u.lastClaimDate,
+    u.lastStreakDate,
+    u.streakLastClaimDate,
+    u.lastLoginDate,
+    u.lastActive,
+    u.updatedAt
+  ];
+  return candidates.some(c => parseUserDateKey(c) === targetKey);
 }
 
 function shortDateLabel(key) {
@@ -11,28 +44,61 @@ function shortDateLabel(key) {
   return new Date(y, (m || 1) - 1, d || 1).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-function build30DaySeries(todayMoney, todayVerified) {
+function buildDateSeries(todayMoney, todayOpened, todayVerified, todayLogins) {
   let stored = {};
   try { stored = JSON.parse(localStorage.getItem(DAILY_STATS_KEY) || '{}') || {}; } catch (e) {}
-  stored[dateKey(Date.now())] = { money: todayMoney, verified: todayVerified };
 
+  const todayKey = dateKey(Date.now());
+  stored[todayKey] = {
+    money: todayMoney,
+    opened: todayOpened,
+    verified: todayVerified,
+    logins: todayLogins
+  };
+
+  const users = window.AdminApp.users || [];
   const days = [];
-  for (let i = 29; i >= 0; i--) {
-    const dt = new Date();
-    dt.setHours(0, 0, 0, 0);
-    dt.setDate(dt.getDate() - i);
-    const k = dateKey(dt.getTime());
-    const entry = stored[k] || { money: 0, verified: 0 };
-    days.push({
-      key: k,
-      label: shortDateLabel(k),
-      money: Math.max(0, Number(entry.money || 0) || 0),
-      verified: Math.max(0, Number(entry.verified || 0) || 0)
-    });
+
+  if (dashRange === 'monthly') {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dt = new Date(year, month, day);
+      const k = dateKey(dt.getTime());
+      const entry = stored[k] || {};
+      const loginCountFromUsers = users.filter(u => isUserLoggedInOnKey(u, k)).length;
+      days.push({
+        key: k,
+        label: shortDateLabel(k),
+        money: Math.max(0, Number(entry.money || 0) || 0),
+        opened: Math.max(0, Number(entry.opened || 0) || 0),
+        verified: Math.max(0, Number(entry.verified || 0) || 0),
+        logins: Math.max(loginCountFromUsers, Number(entry.logins || 0) || 0)
+      });
+    }
+  } else {
+    const count = dashRange === '7d' ? 7 : 30;
+    for (let i = count - 1; i >= 0; i--) {
+      const dt = new Date();
+      dt.setHours(0, 0, 0, 0);
+      dt.setDate(dt.getDate() - i);
+      const k = dateKey(dt.getTime());
+      const entry = stored[k] || {};
+      const loginCountFromUsers = users.filter(u => isUserLoggedInOnKey(u, k)).length;
+      days.push({
+        key: k,
+        label: shortDateLabel(k),
+        money: Math.max(0, Number(entry.money || 0) || 0),
+        opened: Math.max(0, Number(entry.opened || 0) || 0),
+        verified: Math.max(0, Number(entry.verified || 0) || 0),
+        logins: Math.max(loginCountFromUsers, Number(entry.logins || 0) || 0)
+      });
+    }
   }
-  const keep = {};
-  days.forEach(d => { keep[d.key] = { money: d.money, verified: d.verified }; });
-  try { localStorage.setItem(DAILY_STATS_KEY, JSON.stringify(keep)); } catch (e) {}
+
+  try { localStorage.setItem(DAILY_STATS_KEY, JSON.stringify(stored)); } catch (e) {}
   return days;
 }
 
@@ -49,11 +115,10 @@ function sizeCanvas(canvas) {
   return { ctx, w, h };
 }
 
-function drawLineGraph(todayMoney, todayVerified) {
+function drawLineGraph(pts) {
   const canvas = document.getElementById('dashGraph');
   if (!canvas) return;
   const { ctx, w, h } = sizeCanvas(canvas);
-  const pts = build30DaySeries(todayMoney, todayVerified);
   const padL = 48, padR = 44, padT = 18, padB = 28;
   const pw = Math.max(40, w - padL - padR);
   const ph = Math.max(40, h - padT - padB);
@@ -97,14 +162,18 @@ function drawLineGraph(todayMoney, todayVerified) {
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '600 10px system-ui, sans-serif';
-  [0, 5, 10, 15, 20, 25, 29].forEach((idx, pos, arr) => {
+  const step = Math.max(1, Math.floor(pts.length / 6));
+  const tickIdxs = [];
+  for (let i = 0; i < pts.length; i += step) tickIdxs.push(i);
+  if (tickIdxs[tickIdxs.length - 1] !== pts.length - 1) tickIdxs.push(pts.length - 1);
+  tickIdxs.forEach((idx, pos) => {
     if (!pts[idx]) return;
-    ctx.textAlign = pos === 0 ? 'left' : (pos === arr.length - 1 ? 'right' : 'center');
+    ctx.textAlign = pos === 0 ? 'left' : (pos === tickIdxs.length - 1 ? 'right' : 'center');
     ctx.fillText(pts[idx].label, gx(idx), h - 8);
   });
 }
 
-function drawBarGraph(rsTotal, opened, completed, activeTasks) {
+function drawBarGraph(rsTotal, opened, completed, logins, activeTasks) {
   const canvas = document.getElementById('dashBarGraph');
   if (!canvas) return;
   const { ctx, w, h } = sizeCanvas(canvas);
@@ -112,12 +181,13 @@ function drawBarGraph(rsTotal, opened, completed, activeTasks) {
     { label: '₹ Rs', val: rsTotal, color: '#22c55e' },
     { label: 'Opened', val: opened, color: '#7dd3fc' },
     { label: 'Verified', val: completed, color: '#38bdf8' },
+    { label: 'Logins', val: logins, color: '#fde047' },
     { label: 'Tasks', val: activeTasks, color: '#c084fc' }
   ];
   const maxV = Math.max(5, ...items.map(i => i.val));
-  const padL = 24, padR = 24, padT = 22, padB = 28;
+  const padL = 18, padR = 18, padT = 22, padB = 28;
   const pw = w - padL - padR, ph = h - padT - padB;
-  const slot = pw / items.length, bw = Math.min(46, slot * 0.55);
+  const slot = pw / items.length, bw = Math.min(42, slot * 0.55);
 
   ctx.font = '700 11px system-ui, sans-serif';
   items.forEach((it, idx) => {
@@ -165,15 +235,31 @@ function drawPieGraph(tasks) {
   ctx.fillStyle = '#fbbf24'; ctx.fillText(`● VIP: ${vipCount}`, lx, cy + 16);
 }
 
+function renderDailyTable(pts) {
+  const tbody = document.getElementById('dashDailyTableBody');
+  if (!tbody) return;
+  tbody.innerHTML = pts.slice().reverse().map(p => `
+    <tr>
+      <td>${esc(p.label)}</td>
+      <td style="color:#fde047;">${p.logins.toLocaleString()}</td>
+      <td style="color:#7dd3fc;">${p.opened.toLocaleString()}</td>
+      <td style="color:#38bdf8;">${p.verified.toLocaleString()}</td>
+      <td style="color:#22c55e;">₹${p.money.toLocaleString()}</td>
+    </tr>`).join('');
+}
+
 function renderDashboard() {
   const users = window.AdminApp.users || [];
   const tasks = window.AdminApp.tasks || [];
-  let opened = 0, completed = 0, rsTotal = 0;
+  const todayKey = dateKey(Date.now());
+  let opened = 0, completed = 0, rsTotal = 0, loginToday = 0;
+
   users.forEach(u => {
     const st = getUserStats(u);
     opened += st.opened;
     completed += st.verified;
     rsTotal += st.rs;
+    if (isUserLoggedInOnKey(u, todayKey)) loginToday++;
   });
   rsTotal += tasks.reduce((sum, t) => sum + Math.max(0, Number(t && t.adminRs || 0) || 0), 0);
   const activeTasks = tasks.filter(t => t && t.active !== false).length;
@@ -181,11 +267,19 @@ function renderDashboard() {
   document.getElementById('dashRs').textContent = '₹' + rsTotal.toLocaleString();
   document.getElementById('dashOpened').textContent = opened.toLocaleString();
   document.getElementById('dashCompleted').textContent = completed.toLocaleString();
+  document.getElementById('dashLoginToday').textContent = String(loginToday);
   document.getElementById('dashPlayers').textContent = String(users.length);
 
-  drawLineGraph(rsTotal, completed);
-  drawBarGraph(rsTotal, opened, completed, activeTasks);
+  const rangeLabel = dashRange === '7d' ? '7 Days' : (dashRange === 'monthly' ? 'Monthly (Dates)' : '30 Days');
+  document.getElementById('dashGraphTitle').textContent = `📅 ${rangeLabel} Graph (Money Earning & Verification)`;
+  document.getElementById('dashBarTitle').textContent = `📊 Activity Breakdown (${rangeLabel})`;
+  document.getElementById('dashTableTitle').textContent = `📆 Day-Wise Data (${rangeLabel})`;
+
+  const pts = buildDateSeries(rsTotal, opened, completed, loginToday);
+  drawLineGraph(pts);
+  drawBarGraph(rsTotal, opened, completed, loginToday, activeTasks);
   drawPieGraph(tasks);
+  renderDailyTable(pts);
 }
 
 window.onAdminDataUpdated = renderDashboard;
