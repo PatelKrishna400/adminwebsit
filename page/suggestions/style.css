@@ -1,0 +1,4 @@
+/* Suggestions Page Styles */
+.sug-msg-col {
+  grid-column: span 2;
+}

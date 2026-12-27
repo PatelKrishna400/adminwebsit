@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>Admin Panel — Ads Manage</title>
+  <link rel="icon" href="../../assets/stickers/sticker-shield.png" type="image/png">
+  <link rel="stylesheet" href="../../style.css?v=20261227d">
+  <link rel="stylesheet" href="style.css?v=20261227d">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-left"><img src="../../assets/stickers/sticker-shield.png" alt="Admin" /><span>ADMIN</span></div>
+      <span class="fb-dot" id="fbStatus">Connecting</span>
+    </div>
+    <a class="nav-btn" href="../dashboard/index.html"><span class="nav-left"><img src="../../assets/stickers/sticker-bolt.png" alt="" />Dashboard</span></a>
+    <a class="nav-btn" href="../task/index.html"><span class="nav-left"><img src="../../assets/stickers/sticker-edit.png" alt="" />Task</span><span class="nav-count" id="taskCountBadge">0</span></a>
+    <a class="nav-btn" href="../users/index.html"><span class="nav-left"><img src="../../assets/stickers/sticker-crown.png" alt="" />Users</span><span class="nav-count" id="userCountBadge">0</span></a>
+    <a class="nav-btn" href="../requests/index.html"><span class="nav-left"><img src="../../assets/stickers/sticker-coin.png" alt="" />Requests</span><span class="nav-count" id="reqPendingBadge" style="background:rgba(251,191,36,0.25);color:#fde047;">0</span></a>
+    <a class="nav-btn" href="../suggestions/index.html"><span class="nav-left"><img src="../../assets/stickers/sticker-star.png" alt="" />Suggestions</span><span class="nav-count" id="sugCountBadge">0</span></a>
+    <a class="nav-btn active" href="../ads/index.html"><span class="nav-left"><img src="../../assets/stickers/sticker-web.png" alt="" />Ads Manage</span></a>
+  </aside>
+
+  <main class="main">
+    <div class="page-title"><img src="../../assets/stickers/sticker-web.png" alt="" />Ads Manage</div>
+
+    <div class="card">
+      <div class="card-title">Ads Config (Firebase)</div>
+      <form id="adsForm" onsubmit="saveAds(event); return false;" novalidate>
+        <div class="ads-toggle-bar">
+          <label class="ads-toggle-lbl" style="color:#34d399;">
+            <input type="checkbox" id="adEnabled" checked style="width:auto;"> Ads Active
+          </label>
+          <label class="ads-toggle-lbl" style="color:#7dd3fc;">
+            <input type="checkbox" id="adBanner" checked style="width:auto;"> Show Banner Ads
+          </label>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label for="adProvider">Ad Provider</label>
+            <select id="adProvider">
+              <option value="monetag">Monetag</option>
+              <option value="telegram_ads">Telegram Ads</option>
+              <option value="adsgram">Adsgram</option>
+              <option value="gigapub">GigaPub</option>
+              <option value="custom">Custom Script</option>
+            </select>
+          </div>
+          <div>
+            <label for="adZone">Rewarded Zone / Block ID</label>
+            <input type="text" id="adZone" value="11677609" placeholder="e.g. 11677609" />
+          </div>
+          <div>
+            <label for="adBannerZone">Banner Zone ID</label>
+            <input type="text" id="adBannerZone" placeholder="e.g. ban-67890" />
+          </div>
+        </div>
+
+        <div class="grid">
+          <div>
+            <label for="adScript">Script URL (Optional)</label>
+            <input type="url" id="adScript" value="https://libtl.com/sdk.js" placeholder="https://libtl.com/sdk.js" />
+          </div>
+          <div>
+            <label for="adLimit">Daily Ad Limit</label>
+            <input type="number" id="adLimit" min="0" value="20" />
+          </div>
+          <div>
+            <label for="adCooldown">Cooldown (Sec)</label>
+            <input type="number" id="adCooldown" min="0" value="30" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:0.75rem;">
+          <label for="adInterstitialCode" style="color:#fde047;">Rewarded Interstitial Code (User Panel)</label>
+          <textarea id="adInterstitialCode" rows="5" class="ads-code-box">// Rewarded interstitial
+
+show_11677609().then(() => {
+    // You need to add your user reward function here, which will be executed after the user watches the ad.
+    // For more details, please refer to the detailed instructions.
+    alert('You have seen an ad!');
+})</textarea>
+        </div>
+
+        <button type="submit" class="btn">💾 Save Ads Config</button>
+      </form>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="../../firebase-config.js?v=20261227d"></script>
+  <script src="../../common.js?v=20261227d" defer></script>
+  <script src="script.js?v=20261227d" defer></script>
+</body>
+</html>

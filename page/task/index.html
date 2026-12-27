@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>Admin Panel — Task</title>
+  <link rel="icon" href="../../assets/stickers/sticker-shield.png" type="image/png">
+  <link rel="stylesheet" href="../../style.css?v=20261227d">
+  <link rel="stylesheet" href="style.css?v=20261227d">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-left"><img src="../../assets/stickers/sticker-shield.png" alt="Admin" /><span>ADMIN</span></div>
+      <span class="fb-dot" id="fbStatus">Connecting</span>
+    </div>
+    <a class="nav-btn" href="../dashboard/index.html"><span class="nav-left"><img src="../../assets/stickers/sticker-bolt.png" alt="" />Dashboard</span></a>
+    <a class="nav-btn active" href="../task/index.html"><span class="nav-left"><img src="../../assets/stickers/sticker-edit.png" alt="" />Task</span><span class="nav-count" id="taskCountBadge">0</span></a>
+    <a class="nav-btn" href="../users/index.html"><span class="nav-left"><img src="../../assets/stickers/sticker-crown.png" alt="" />Users</span><span class="nav-count" id="userCountBadge">0</span></a>
+    <a class="nav-btn" href="../requests/index.html"><span class="nav-left"><img src="../../assets/stickers/sticker-coin.png" alt="" />Requests</span><span class="nav-count" id="reqPendingBadge" style="background:rgba(251,191,36,0.25);color:#fde047;">0</span></a>
+    <a class="nav-btn" href="../suggestions/index.html"><span class="nav-left"><img src="../../assets/stickers/sticker-star.png" alt="" />Suggestions</span><span class="nav-count" id="sugCountBadge">0</span></a>
+    <a class="nav-btn" href="../ads/index.html"><span class="nav-left"><img src="../../assets/stickers/sticker-web.png" alt="" />Ads Manage</span></a>
+  </aside>
+
+  <main class="main">
+    <div class="page-title"><img src="../../assets/stickers/sticker-edit.png" alt="" />Task</div>
+
+    <div class="card">
+      <div class="card-title">➕ Upload Task</div>
+      <form id="taskForm" onsubmit="saveNewTask(event); return false;" novalidate>
+        <div class="grid">
+          <div>
+            <label for="fTitle">Task Title</label>
+            <input type="text" id="fTitle" value="Webtask" placeholder="Webtask" />
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <label for="fPopupCode" style="margin:0;color:#7dd3fc;">Popup Code</label>
+              <button type="button" class="btn-sm" onclick="genCode('fPopupCode')">🎲</button>
+            </div>
+            <input type="text" id="fPopupCode" maxlength="12" style="color:#7dd3fc;" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <label for="fVerifyCode" style="margin:0;color:#fde047;">Verify Code</label>
+              <button type="button" class="btn-sm" onclick="genCode('fVerifyCode')">🎲</button>
+            </div>
+            <input type="text" id="fVerifyCode" maxlength="12" style="color:#fde047;" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+          </div>
+          <div>
+            <label for="fCost" style="color:#c084fc;">Cost</label>
+            <input type="number" id="fCost" min="0" value="0" style="color:#c084fc;" />
+          </div>
+          <div>
+            <label for="fRewardType" style="color:#34d399;">Win Reward Type</label>
+            <select id="fRewardType" style="color:#34d399;">
+              <option value="coins">🪙 Coin</option>
+              <option value="stars">⭐ Star</option>
+            </select>
+          </div>
+          <div>
+            <label for="fReward" style="color:#34d399;">Win Reward Value</label>
+            <input type="number" id="fReward" min="0" value="50" style="color:#34d399;" />
+          </div>
+          <div>
+            <label for="fAdminRs" style="color:#38bdf8;">₹ Rs (Admin Only)</label>
+            <input type="number" id="fAdminRs" min="0" value="0" style="color:#38bdf8;" />
+          </div>
+          <div>
+            <label for="fPlace" style="color:#facc15;">Show In (Home / VIP)</label>
+            <select id="fPlace" style="color:#facc15;">
+              <option value="home">Home</option>
+              <option value="vip">VIP</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn">💾 Save Task</button>
+      </form>
+    </div>
+
+    <div id="tasksList"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script type="module" src="../../firebase-config.js?v=20261227d"></script>
+  <script src="../../common.js?v=20261227d" defer></script>
+  <script src="script.js?v=20261227d" defer></script>
+</body>
+</html>
